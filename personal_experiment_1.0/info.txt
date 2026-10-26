@@ -1,0 +1,47 @@
+prompt da passare a perplexity
+dammi 50 isbn cosi a secco ,potenzialmente valutati in modo alto da momox
+torna solo gli isbn
+
+# BOOK BUSINESS - ARBITRAGGIO PIPELINE
+
+## SITI DI APPROVVIGIONAMENTO (MARKETPLACE)
+- eBay: Totalmente automatizzato (OAuth2 Token Caching + Browse API).
+- Vinted: Automatizzato tramite wrapper API (Giglium/vinted_scraper o intercettazione Playwright/curl_cffi).
+- Subito: Interrogazione API JSON diretta (bassa protezione).
+- Comprovendolibri: Scraping HTML (curl_cffi + BeautifulSoup) - ottimo per testi universitari da privati.
+- Libraccio: Ricerca su Outlet/Usato per arbitraggio rapido su surplus aziendale.
+
+## GESTIONE DATI (`momox_results.json`)
+Il file JSON conserva per ciascun ISBN sia la valutazione Momox sia i risultati
+degli scraper:
+- `status`, `price`, `title`, `error`: esito della valutazione Momox.
+- `best_listing`: annuncio con il prezzo più basso trovato, con prezzo, titolo,
+  marketplace, URL e spedizione.
+- `scrapers_searched`: scraper già eseguiti per l'ISBN. Se si aggiunge uno
+  scraper in un'esecuzione successiva, vengono interrogati solo quelli nuovi.
+- `valutato`: `true` quando tutti gli scraper selezionati sono stati eseguiti.
+- `esito`: `Profitto`, `Nessun Profitto` oppure `In Attesa`.
+
+Le voci JSON precedenti, prive dei campi degli scraper, restano valide e
+verranno aggiornate quando saranno elaborate.
+
+## UTILIZZO DEI PARAMETRI CLI (`test1.py`)
+Lo script accetta parametri per orchestrare la ricerca e aggiornare il JSON:
+
+Posizionali:
+  input                File con la lista ISBN di partenza (default: estrazione_libri/isbn_candidates.txt).
+
+Opzionali:
+  --limit INT          Numero max di annunci da esaminare per piattaforma (default: 200).
+  --scrapers LIST      Marketplace da interrogare (attualmente: vinted, ebay).
+  --output PATH        File JSON in cui salvare/leggere lo stato (default: momox_connector/momox_results.json).
+  
+Comandi di Ricalcolo e Reset (`test1.py`):
+  --reevaluate          Forza una nuova chiamata a Momox, mantenendo i risultati scraper.
+  --reset-status        Imposta valutato=false, esito="In Attesa" e cancella i dati scraper.
+  --reset-all           Azzera l'intero JSON e riesegue anche la valutazione Momox.
+
+Esempi:
+  python test1.py --reset-status
+  python test1.py --reevaluate
+  python test1.py --reset-all

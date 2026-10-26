@@ -1,0 +1,4997 @@
+{
+  "results": {
+    "9788821457142": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Netter. Atlante di anatomia umana",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821457135": {
+      "status": "offer",
+      "price": "40.64",
+      "title": "Netter. Atlante di anatomia umana",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Netter atlante copertina rigida",
+        "url": "https://www.vinted.it/items/10539147066-netter-atlante-copertina-rigida",
+        "price": "87.0",
+        "currency": "EUR",
+        "isbn": "9788821457135",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Netter atlante copertina rigida",
+          "url": "https://www.vinted.it/items/10539147066-netter-atlante-copertina-rigida",
+          "price": "87.0",
+          "currency": "EUR",
+          "isbn": "9788821457135",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821457111": {
+      "status": "offer",
+      "price": "25.34",
+      "title": "Netter. Atlante di anatomia umana",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "appunti genetica stampati",
+        "url": "https://www.vinted.it/items/9963154424-appunti-genetica-stampati",
+        "price": "5.0",
+        "currency": "EUR",
+        "isbn": "9788821457111",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "appunti genetica stampati",
+          "url": "https://www.vinted.it/items/9963154424-appunti-genetica-stampati",
+          "price": "5.0",
+          "currency": "EUR",
+          "isbn": "9788821457111",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821457098": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Netter. Atlante di anatomia umana sistematica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821454943": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821457173": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "Netter Gray. L'anatomia: Anatomia del Gray-Atlante di anatomia umana di Netter",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Harrison principi di medicina interna",
+        "url": "https://www.vinted.it/items/4927639730-harrison-principi-di-medicina-interna",
+        "price": "60.0",
+        "currency": "EUR",
+        "isbn": "9788821457173",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Harrison principi di medicina interna",
+          "url": "https://www.vinted.it/items/4927639730-harrison-principi-di-medicina-interna",
+          "price": "60.0",
+          "currency": "EUR",
+          "isbn": "9788821457173",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821449703": {
+      "status": "offer",
+      "price": "36.59",
+      "title": "Netter Gray. L'anatomia: Anatomia del Gray-Atlante di anatomia umana di Netter",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Netter Flashcards",
+        "url": "https://www.vinted.it/items/9505198530-netter-flashcards",
+        "price": "28.0",
+        "currency": "EUR",
+        "isbn": "9788821449703",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Netter Flashcards",
+          "url": "https://www.vinted.it/items/9505198530-netter-flashcards",
+          "price": "28.0",
+          "currency": "EUR",
+          "isbn": "9788821449703",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821449673": {
+      "status": "offer",
+      "price": "14.46",
+      "title": "Netter, Atlante di Anatomia Umana - sesta edizione - Telato - 3",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Netter atlante di anatomia umana",
+        "url": "https://www.vinted.it/items/10399200490-netter-atlante-di-anatomia-umana",
+        "price": "43.0",
+        "currency": "EUR",
+        "isbn": "9788821449673",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Netter atlante di anatomia umana",
+          "url": "https://www.vinted.it/items/10399200490-netter-atlante-di-anatomia-umana",
+          "price": "43.0",
+          "currency": "EUR",
+          "isbn": "9788821449673",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821449680": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Netter. Atlante di anatomia umana. Con quaderno degli esercizi di anatomia",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821458286": {
+      "status": "offer",
+      "price": "18.91",
+      "title": "Anatomia del Gray. I fondamenti",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Anatomia del GRAY",
+        "url": "https://www.vinted.it/items/9866604097-anatomia-del-gray",
+        "price": "34.0",
+        "currency": "EUR",
+        "isbn": "9788821458286",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Anatomia del GRAY",
+          "url": "https://www.vinted.it/items/9866604097-anatomia-del-gray",
+          "price": "34.0",
+          "currency": "EUR",
+          "isbn": "9788821458286",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454929": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Anatomia del Gray. Le basi anatomiche per la pratica clinica (Vol. 1-2)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821455629": {
+      "status": "offer",
+      "price": "47.36",
+      "title": "Robbins e Cotran. Le basi patologiche delle malattie",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuali Aims 2026 pdf",
+        "url": "https://www.vinted.it/items/10206965167-manuali-aims-2026-pdf",
+        "price": "7.0",
+        "currency": "EUR",
+        "isbn": "9788821455629",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuali Aims 2026 pdf",
+          "url": "https://www.vinted.it/items/10206965167-manuali-aims-2026-pdf",
+          "price": "7.0",
+          "currency": "EUR",
+          "isbn": "9788821455629",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821455605": {
+      "status": "offer",
+      "price": "22.76",
+      "title": "Robbins e Contran. Le basi patologiche delle malattie. Patologia generale (Vol. 1)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Robbins e cotran - le basi patologiche delle malattie",
+        "url": "https://www.vinted.it/items/10471481699-robbins-e-cotran-le-basi-patologiche-delle-malattie",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788821455605",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Robbins e cotran - le basi patologiche delle malattie",
+          "url": "https://www.vinted.it/items/10471481699-robbins-e-cotran-le-basi-patologiche-delle-malattie",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788821455605",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454677": {
+      "status": "offer",
+      "price": "7.00",
+      "title": "Robbins e Cotran. Atlante di anatomia patologica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821455414": {
+      "status": "offer",
+      "price": "27.25",
+      "title": "Fisiologia medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Fisiologia medica-  Guyton Hall- seconda edizione",
+        "url": "https://www.vinted.it/items/4432588988-fisiologia-medica-guyton-hall-seconda-edizione",
+        "price": "19.0",
+        "currency": "EUR",
+        "isbn": "9788821455414",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Fisiologia medica-  Guyton Hall- seconda edizione",
+          "url": "https://www.vinted.it/items/4432588988-fisiologia-medica-guyton-hall-seconda-edizione",
+          "price": "19.0",
+          "currency": "EUR",
+          "isbn": "9788821455414",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454356": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "Chirurgia: Basi teoriche e chirurgia generale-Chirurgia specialistica (Vol. 1-2)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Dionigi chirurgia",
+        "url": "https://www.vinted.it/items/8813423930-dionigi-chirurgia",
+        "price": "155.0",
+        "currency": "EUR",
+        "isbn": "9788821454356",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Dionigi chirurgia",
+          "url": "https://www.vinted.it/items/8813423930-dionigi-chirurgia",
+          "price": "155.0",
+          "currency": "EUR",
+          "isbn": "9788821454356",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821450952": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "Rugarli. Medicina interna sistematica (2 volumi)",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Preparazioni semestre filtro in digitale",
+        "url": "https://www.vinted.it/items/9727050174-preparazioni-semestre-filtro-in-digitale",
+        "price": "35.0",
+        "currency": "EUR",
+        "isbn": "9788821450952",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Preparazioni semestre filtro in digitale",
+          "url": "https://www.vinted.it/items/9727050174-preparazioni-semestre-filtro-in-digitale",
+          "price": "35.0",
+          "currency": "EUR",
+          "isbn": "9788821450952",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821455735": {
+      "status": "offer",
+      "price": "19.59",
+      "title": "Immunologia cellulare e molecolare",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "CERCO ultima edizione Immunologia Abbas",
+        "url": "https://www.vinted.it/items/8877255421-cerco-ultima-edizione-immunologia-abbas",
+        "price": "1.0",
+        "currency": "EUR",
+        "isbn": "9788821455735",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "CERCO ultima edizione Immunologia Abbas",
+          "url": "https://www.vinted.it/items/8877255421-cerco-ultima-edizione-immunologia-abbas",
+          "price": "1.0",
+          "currency": "EUR",
+          "isbn": "9788821455735",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821455209": {
+      "status": "offer",
+      "price": "19.38",
+      "title": "Genetica umana e medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale di genetica medica",
+        "url": "https://www.vinted.it/items/10414322692-manuale-di-genetica-medica",
+        "price": "15.0",
+        "currency": "EUR",
+        "isbn": "9788821455209",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale di genetica medica",
+          "url": "https://www.vinted.it/items/10414322692-manuale-di-genetica-medica",
+          "price": "15.0",
+          "currency": "EUR",
+          "isbn": "9788821455209",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454424": {
+      "status": "offer",
+      "price": "2.71",
+      "title": "Neuroanatomia. Sistema nervoso periferico",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821456299": {
+      "status": "offer",
+      "price": "1.23",
+      "title": "Atlante di neuroscienze di Netter",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821455285": {
+      "status": "offer",
+      "price": "9.88",
+      "title": "Fitzgerald. Neuroanatomia con riferimenti funzionali e clinici",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821454523": {
+      "status": "offer",
+      "price": "11.05",
+      "title": "Nolte. Anatomia del sistema nervoso centrale",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "NOLTE - Anatomia del sistema nervoso centrale",
+        "url": "https://www.vinted.it/items/9196015748-nolte-anatomia-del-sistema-nervoso-centrale",
+        "price": "25.0",
+        "currency": "EUR",
+        "isbn": "9788821454523",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "NOLTE - Anatomia del sistema nervoso centrale",
+          "url": "https://www.vinted.it/items/9196015748-nolte-anatomia-del-sistema-nervoso-centrale",
+          "price": "25.0",
+          "currency": "EUR",
+          "isbn": "9788821454523",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454592": {
+      "status": "offer",
+      "price": "8.40",
+      "title": "Larsen embriologia umana",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Embriologia umana Larsen",
+        "url": "https://www.vinted.it/items/10107343849-embriologia-umana-larsen",
+        "price": "18.0",
+        "currency": "EUR",
+        "isbn": "9788821454592",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Embriologia umana Larsen",
+          "url": "https://www.vinted.it/items/10107343849-embriologia-umana-larsen",
+          "price": "18.0",
+          "currency": "EUR",
+          "isbn": "9788821454592",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454578": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Gray. Atlante fotografico di dissezione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821454004": {
+      "status": "offer",
+      "price": "10.35",
+      "title": "Sherris. Microbiologia medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Sherris 7 Edizione Nuovissimo",
+        "url": "https://www.vinted.it/items/10488140187-sherris-7-edizione-nuovissimo",
+        "price": "49.0",
+        "currency": "EUR",
+        "isbn": "9788821454004",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Sherris 7 Edizione Nuovissimo",
+          "url": "https://www.vinted.it/items/10488140187-sherris-7-edizione-nuovissimo",
+          "price": "49.0",
+          "currency": "EUR",
+          "isbn": "9788821454004",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821453953": {
+      "status": "offer",
+      "price": "34.34",
+      "title": "Microbiologia medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Malattie Apparato Respiratorio - Harrison",
+        "url": "https://www.vinted.it/items/9946685346-malattie-apparato-respiratorio-harrison",
+        "price": "5.0",
+        "currency": "EUR",
+        "isbn": "9788821453953",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Malattie Apparato Respiratorio - Harrison",
+          "url": "https://www.vinted.it/items/9946685346-malattie-apparato-respiratorio-harrison",
+          "price": "5.0",
+          "currency": "EUR",
+          "isbn": "9788821453953",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821453823": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Biologia molecolare. Manuale per la formazione in medicina",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821453885": {
+      "status": "offer",
+      "price": "12.61",
+      "title": "Anatomia radiologica di Weir & Abrahams. Atlante di anatomia umana per bioimmagini",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro pneumologia",
+        "url": "https://www.vinted.it/items/10248002472-libro-pneumologia",
+        "price": "7.0",
+        "currency": "EUR",
+        "isbn": "9788821453885",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro pneumologia",
+          "url": "https://www.vinted.it/items/10248002472-libro-pneumologia",
+          "price": "7.0",
+          "currency": "EUR",
+          "isbn": "9788821453885",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821452468": {
+      "status": "offer",
+      "price": "18.71",
+      "title": "Manuale di semeiotica medica. Il metodo clinico passo dopo passo",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "moderni aspetti di semeiotica medica",
+        "url": "https://www.vinted.it/items/7628637838-moderni-aspetti-di-semeiotica-medica",
+        "price": "45.0",
+        "currency": "EUR",
+        "isbn": "9788821452468",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "moderni aspetti di semeiotica medica",
+          "url": "https://www.vinted.it/items/7628637838-moderni-aspetti-di-semeiotica-medica",
+          "price": "45.0",
+          "currency": "EUR",
+          "isbn": "9788821452468",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821453458": {
+      "status": "offer",
+      "price": "3.64",
+      "title": "Compendio di farmacologia generale e speciale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821453472": {
+      "status": "offer",
+      "price": "17.39",
+      "title": "Manuale di ortopedia e traumatologia. Con espansione online",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821450785": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Neurofisiologia",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821451119": {
+      "status": "offer",
+      "price": "2.99",
+      "title": "Manuale di malattie infettive",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821450976": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821452208": {
+      "status": "offer",
+      "price": "10.88",
+      "title": "Lo sviluppo prenatale dell'uomo. Embriologia ad orientamento clinico",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Lo sviluppo prenatale dell’uomo - Embriologia ad orientamento clinico",
+        "url": "https://www.vinted.it/items/9254177090-lo-sviluppo-prenatale-delluomo-embriologia-ad-orientamento-clinico",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788821452208",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Lo sviluppo prenatale dell’uomo - Embriologia ad orientamento clinico",
+          "url": "https://www.vinted.it/items/9254177090-lo-sviluppo-prenatale-delluomo-embriologia-ad-orientamento-clinico",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788821452208",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821449345": {
+      "status": "offer",
+      "price": "0.88",
+      "title": "Manuale di psichiatria",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821448829": {
+      "status": "offer",
+      "price": "5.21",
+      "title": "Manuale di geriatria",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821449550": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Nelson. Manuale di pediatria",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821458378": {
+      "status": "offer",
+      "price": "25.60",
+      "title": "Farmacologia generale e molecolare. Fondamenti",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821444777": {
+      "status": "offer",
+      "price": "41.76",
+      "title": "Gallo d'Amati. Anatomia patologica. La sistematica",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Anatomia Patologica - Gallo D’Amati",
+        "url": "https://www.vinted.it/items/9692089630-anatomia-patologica-gallo-damati",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788821444777",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Anatomia Patologica - Gallo D’Amati",
+          "url": "https://www.vinted.it/items/9692089630-anatomia-patologica-gallo-damati",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788821444777",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821447877": {
+      "status": "offer",
+      "price": "6.13",
+      "title": "Manuale di pediatria",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821447624": {
+      "status": "offer",
+      "price": "7.86",
+      "title": "Manuale di ginecologia e ostetricia",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821444579": {
+      "status": "offer",
+      "price": "6.62",
+      "title": "Fisiologia medica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821447730": {
+      "status": "offer",
+      "price": "6.72",
+      "title": "Medicina legale orientata per problemi",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821443800": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Anatomia microscopica. Guida pratica alla lettura del preparato istologico",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821440397": {
+      "status": "offer",
+      "price": "3.16",
+      "title": "Rang & Dale farmacologia",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821440908": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Neuroscienze cognitive. L'essenziale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821440502": {
+      "status": "offer",
+      "price": "27.43",
+      "title": "Neuroscienze. Esplorando il cervello",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "libri psicologia",
+        "url": "https://www.vinted.it/items/7275931615-libri-psicologia",
+        "price": "1.0",
+        "currency": "EUR",
+        "isbn": "9788821440502",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "libri psicologia",
+          "url": "https://www.vinted.it/items/7275931615-libri-psicologia",
+          "price": "1.0",
+          "currency": "EUR",
+          "isbn": "9788821440502",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821458699": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788808820372": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "Principi di medicina interna 20 ed.",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Harrison Principi di medicina interna",
+        "url": "https://www.vinted.it/items/9949457885-harrison-principi-di-medicina-interna",
+        "price": "2.0",
+        "currency": "EUR",
+        "isbn": "9788808820372",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Harrison Principi di medicina interna",
+          "url": "https://www.vinted.it/items/9949457885-harrison-principi-di-medicina-interna",
+          "price": "2.0",
+          "currency": "EUR",
+          "isbn": "9788808820372",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9781265979317": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "Harrison's principles of internal medicine: 1-2",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro principles of International medicine",
+        "url": "https://www.vinted.it/items/6361776180-libro-principles-of-international-medicine",
+        "price": "60.0",
+        "currency": "EUR",
+        "isbn": "9781265979317",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro principles of International medicine",
+          "url": "https://www.vinted.it/items/6361776180-libro-principles-of-international-medicine",
+          "price": "60.0",
+          "currency": "EUR",
+          "isbn": "9781265979317",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9781259644030": {
+      "status": "offer",
+      "price": "25.44",
+      "title": "Harrison's Principles of Internal Medicine (Medicina)",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Harrison's Principles of Internal Medicine 20th edition A*",
+        "url": "https://www.vinted.it/items/4182770988-harrisons-principles-of-internal-medicine-20th-edition-a",
+        "price": "14.9",
+        "currency": "EUR",
+        "isbn": "9781259644030",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Harrison's Principles of Internal Medicine 20th edition A*",
+          "url": "https://www.vinted.it/items/4182770988-harrisons-principles-of-internal-medicine-20th-edition-a",
+          "price": "14.9",
+          "currency": "EUR",
+          "isbn": "9781259644030",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788870518917": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Anatomia umana. Il Trattato e l'Atlante",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788870514582": {
+      "status": "offer",
+      "price": "19.50",
+      "title": "Anatomia umana. Atlante",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Anatomia Umana - Atlante (Anastasi Giuseppe, Eugenio Gaudio, Carlo Tacchetti)",
+        "url": "https://www.vinted.it/items/10483748673-anatomia-umana-atlante-anastasi-giuseppe-eugenio-gaudio-carlo-tacchetti",
+        "price": "40.0",
+        "currency": "EUR",
+        "isbn": "9788870514582",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Anatomia Umana - Atlante (Anastasi Giuseppe, Eugenio Gaudio, Carlo Tacchetti)",
+          "url": "https://www.vinted.it/items/10483748673-anatomia-umana-atlante-anastasi-giuseppe-eugenio-gaudio-carlo-tacchetti",
+          "price": "40.0",
+          "currency": "EUR",
+          "isbn": "9788870514582",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788836231539": {
+      "status": "offer",
+      "price": "34.65",
+      "title": "Prometheus. Atlante di anatomia",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro prometteva",
+        "url": "https://www.vinted.it/items/7816664528-libro-prometteva",
+        "price": "60.0",
+        "currency": "EUR",
+        "isbn": "9788836231539",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro prometteva",
+          "url": "https://www.vinted.it/items/7816664528-libro-prometteva",
+          "price": "60.0",
+          "currency": "EUR",
+          "isbn": "9788836231539",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821453939": {
+      "status": "offer",
+      "price": "23.65",
+      "title": "Guyton & Hall. Fisiologia medica. Con test di autovalutazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Guyton con test autovalutazione kit 2 vol",
+        "url": "https://www.vinted.it/items/10439046460-guyton-con-test-autovalutazione-kit-2-vol",
+        "price": "95.0",
+        "currency": "EUR",
+        "isbn": "9788821453939",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Guyton con test autovalutazione kit 2 vol",
+          "url": "https://www.vinted.it/items/10439046460-guyton-con-test-autovalutazione-kit-2-vol",
+          "price": "95.0",
+          "currency": "EUR",
+          "isbn": "9788821453939",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821454653": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "Robbins e Cotran. Le basi patologiche delle malattie-Test di autovalutazione-Klatt-Atlante di anatomia patologica",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Sbobbine - Appunti Anatomia Patologica - Robbins e Cotran - Gallo D'Amati",
+        "url": "https://www.vinted.it/items/8417465070-sbobbine-appunti-anatomia-patologica-robbins-e-cotran-gallo-damati",
+        "price": "8.0",
+        "currency": "EUR",
+        "isbn": "9788821454653",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Sbobbine - Appunti Anatomia Patologica - Robbins e Cotran - Gallo D'Amati",
+          "url": "https://www.vinted.it/items/8417465070-sbobbine-appunti-anatomia-patologica-robbins-e-cotran-gallo-damati",
+          "price": "8.0",
+          "currency": "EUR",
+          "isbn": "9788821454653",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788829935208": {
+      "status": "offer",
+      "price": "36.23",
+      "title": "Farmacologia generale e clinica",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Appunti/sbobine pdf Farmacologia e Farmacoterapia 1",
+        "url": "https://www.vinted.it/items/10201557557-appuntisbobine-pdf-farmacologia-e-farmacoterapia-1",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788829935208",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Appunti/sbobine pdf Farmacologia e Farmacoterapia 1",
+          "url": "https://www.vinted.it/items/10201557557-appuntisbobine-pdf-farmacologia-e-farmacoterapia-1",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788829935208",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788829932627": {
+      "status": "offer",
+      "price": "36.45",
+      "title": "Kumar & clark's medicina interna. Edizione italiana con adattamenti sulla X in lingua inglese",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Kumar & clark's medicina interna. Edizione italiana con adattamenti sulla X in lingua inglese",
+        "url": "https://www.vinted.it/items/10545000010-kumar-clarks-medicina-interna-edizione-italiana-con-adattamenti-sulla-x-in-lingua-inglese",
+        "price": "70.0",
+        "currency": "EUR",
+        "isbn": "9788829932627",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Kumar & clark's medicina interna. Edizione italiana con adattamenti sulla X in lingua inglese",
+          "url": "https://www.vinted.it/items/10545000010-kumar-clarks-medicina-interna-edizione-italiana-con-adattamenti-sulla-x-in-lingua-inglese",
+          "price": "70.0",
+          "currency": "EUR",
+          "isbn": "9788829932627",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788829935277": {
+      "status": "offer",
+      "price": "4.12",
+      "title": "Fisiologia cellulare e neurofisiologia",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788829934928": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Goodman e Snyder`s diagnosi differenziale per fisioterapisti. Screening for referral",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788829935246": {
+      "status": "offer",
+      "price": "26.26",
+      "title": "Ecografia. Point-of-care",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Ecografia point of care",
+        "url": "https://www.vinted.it/items/10521140951-ecografia-point-of-care",
+        "price": "38.0",
+        "currency": "EUR",
+        "isbn": "9788829935246",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Ecografia point of care",
+          "url": "https://www.vinted.it/items/10521140951-ecografia-point-of-care",
+          "price": "38.0",
+          "currency": "EUR",
+          "isbn": "9788829935246",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788829934942": {
+      "status": "offer",
+      "price": "14.51",
+      "title": "Atlante di tecniche di sutura. Approcci alle ferite chirurgiche e traumatiche e riparazioni estetiche",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788829935482": {
+      "status": "offer",
+      "price": "51.39",
+      "title": "ECG",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788872877043": {
+      "status": "offer",
+      "price": "16.03",
+      "title": "Il Washington Manual® di Terapia Medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Il Washington Manual® di Terapia Medica - Siri Ancha",
+        "url": "https://www.vinted.it/items/10342540822-il-washington-manualr-di-terapia-medica-siri-ancha",
+        "price": "45.0",
+        "currency": "EUR",
+        "isbn": "9788872877043",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Il Washington Manual® di Terapia Medica - Siri Ancha",
+          "url": "https://www.vinted.it/items/10342540822-il-washington-manualr-di-terapia-medica-siri-ancha",
+          "price": "45.0",
+          "currency": "EUR",
+          "isbn": "9788872877043",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788838659645": {
+      "status": "offer",
+      "price": "22.12",
+      "title": "Medicina interna",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788808499752": {
+      "status": "offer",
+      "price": "34.37",
+      "title": "Tecnologia farmaceutica. Con e-book",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821457814": {
+      "status": "offer",
+      "price": "60.00",
+      "title": "HOW TO DO IT Terapia implantare",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821458637": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Artroscopia dell'anca",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788895033426": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Neuropatologia e neuroimaging. Testo atlante",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9791281372016": {
+      "status": "offer",
+      "price": "43.80",
+      "title": "Risonanza magnetica. Testo atlante. Apparato muscoloscheletrico",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788855322850": {
+      "status": "offer",
+      "price": "33.13",
+      "title": "Audiologia protesica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788855322348": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Pediatria pratica. Fondamentali di pediatria generale e specialistica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788855322522": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Infezioni di difficile trattamento in terapia intensiva. Approccio clinico",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9781455710546": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788829934836": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Guida ai sentieri del corpo",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788829935161": {
+      "status": "offer",
+      "price": "33.09",
+      "title": "Fisiologia e sviluppo vegetale",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Fisiologia E Sviluppo Vegetale - Lincoln Taiz",
+        "url": "https://www.vinted.it/items/10407354932-fisiologia-e-sviluppo-vegetale-lincoln-taiz",
+        "price": "55.0",
+        "currency": "EUR",
+        "isbn": "9788829935161",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Fisiologia E Sviluppo Vegetale - Lincoln Taiz",
+          "url": "https://www.vinted.it/items/10407354932-fisiologia-e-sviluppo-vegetale-lincoln-taiz",
+          "price": "55.0",
+          "currency": "EUR",
+          "isbn": "9788829935161",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788829934294": {
+      "status": "offer",
+      "price": "6.95",
+      "title": "Piccin Nuova Libraria S.p.A. Vademecum di medicina interna",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788829927913": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821450525": {
+      "status": "offer",
+      "price": "2.50",
+      "title": "Netter. Atlante anatomia umana. Farmacia e CTF",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788808920140": {
+      "status": "offer",
+      "price": "34.21",
+      "title": "Harrison. Manuale di medicina. Con e-book",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuel de Médecine Péquignot André 1955",
+        "url": "https://www.vinted.it/items/8305655587-manuel-de-medecine-pequignot-andre-1955",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788808920140",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuel de Médecine Péquignot André 1955",
+          "url": "https://www.vinted.it/items/8305655587-manuel-de-medecine-pequignot-andre-1955",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788808920140",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788808199775": {
+      "status": "offer",
+      "price": "19.10",
+      "title": "Atlante tascabile di anatomia umana. Con e-book. Apparato locomotore (Vol. 1)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788877117267": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Minerva Anatomia umana. Atlante tascabile",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821442377": {
+      "status": "offer",
+      "price": "10.14",
+      "title": "Fisiologia medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Fisiologia medica Guyton e Hall",
+        "url": "https://www.vinted.it/items/10153768921-fisiologia-medica-guyton-e-hall",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788821442377",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Fisiologia medica Guyton e Hall",
+          "url": "https://www.vinted.it/items/10153768921-fisiologia-medica-guyton-e-hall",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788821442377",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821432293": {
+      "status": "offer",
+      "price": "13.01",
+      "title": "Fisiologia medica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Fisiologia medica",
+        "url": "https://www.vinted.it/items/8168755180-fisiologia-medica",
+        "price": "25.0",
+        "currency": "EUR",
+        "isbn": "9788821432293",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Fisiologia medica",
+          "url": "https://www.vinted.it/items/8168755180-fisiologia-medica",
+          "price": "25.0",
+          "currency": "EUR",
+          "isbn": "9788821432293",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788821444715": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Robbins e Cotran. Le basi patologiche delle malattie. Test di autovalutazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788821430527": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Robbins e Cotran. Le basi patologiche delle malattie. Test di autovalutazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788836232581": {
+      "status": "offer",
+      "price": "24.16",
+      "title": "Biologia cellulare e principi di Genetica. Manuale conforme al Syllabus per il semestre filtro 2026-2027. Con assistente virtuale (Universitario)",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libri usati scolastici",
+        "url": "https://www.vinted.it/items/10051623520-libri-usati-scolastici",
+        "price": "6.0",
+        "currency": "EUR",
+        "isbn": "9788836232581",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libri usati scolastici",
+          "url": "https://www.vinted.it/items/10051623520-libri-usati-scolastici",
+          "price": "6.0",
+          "currency": "EUR",
+          "isbn": "9788836232581",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788836232567": {
+      "status": "offer",
+      "price": "20.90",
+      "title": "Biologia e genetica. Manuale conforme al Syllabus per il semestre filtro 2026-2027. Con assistente virtuale",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Appunti biologia semestre filtro - file PDF",
+        "url": "https://www.vinted.it/items/10179008441-appunti-biologia-semestre-filtro-file-pdf",
+        "price": "5.0",
+        "currency": "EUR",
+        "isbn": "9788836232567",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Appunti biologia semestre filtro - file PDF",
+          "url": "https://www.vinted.it/items/10179008441-appunti-biologia-semestre-filtro-file-pdf",
+          "price": "5.0",
+          "currency": "EUR",
+          "isbn": "9788836232567",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788836232635": {
+      "status": "offer",
+      "price": "21.36",
+      "title": "Chimica e Propedeutica Biochimica. Manuale conforme al Syllabus per il semestre filtro 2026-2027. Con assistente virtuale",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "vendo libri a 3€ il pezzo",
+        "url": "https://www.vinted.it/items/9597826439-vendo-libri-a-3eur-il-pezzo",
+        "price": "3.0",
+        "currency": "EUR",
+        "isbn": "9788836232635",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "vendo libri a 3€ il pezzo",
+          "url": "https://www.vinted.it/items/9597826439-vendo-libri-a-3eur-il-pezzo",
+          "price": "3.0",
+          "currency": "EUR",
+          "isbn": "9788836232635",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788836232598": {
+      "status": "offer",
+      "price": "17.64",
+      "title": "Fisica generale e biomedica. Manuale conforme al Syllabus per il semestre filtro 2026-2027. Con assistente virtuale",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Fisica generale e biomedica EDISES",
+        "url": "https://www.vinted.it/items/10165749210-fisica-generale-e-biomedica-edises",
+        "price": "10.0",
+        "currency": "EUR",
+        "isbn": "9788836232598",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Fisica generale e biomedica EDISES",
+          "url": "https://www.vinted.it/items/10165749210-fisica-generale-e-biomedica-edises",
+          "price": "10.0",
+          "currency": "EUR",
+          "isbn": "9788836232598",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788836232277": {
+      "status": "offer",
+      "price": "15.11",
+      "title": "Fisica generale basato sull’opera di E. Ragozzino. Manuale completo per il semestre filtro CdL in Medicina, Odontoiatria e Veterinaria. Con espansione online",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Fisica Generale",
+        "url": "https://www.vinted.it/items/10034928151-fisica-generale",
+        "price": "8.0",
+        "currency": "EUR",
+        "isbn": "9788836232277",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Fisica Generale",
+          "url": "https://www.vinted.it/items/10034928151-fisica-generale",
+          "price": "8.0",
+          "currency": "EUR",
+          "isbn": "9788836232277",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788836232604": {
+      "status": "offer",
+      "price": "18.06",
+      "title": "Fisica generale basato sull’opera di E. Ragozzino. Manuale conforme al Syllabus per il semestre filtro 2026- 2027. Con assistente virtuale",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libri semestre filtro medicina Edises",
+        "url": "https://www.vinted.it/items/10222223247-libri-semestre-filtro-medicina-edises",
+        "price": "10.0",
+        "currency": "EUR",
+        "isbn": "9788836232604",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libri semestre filtro medicina Edises",
+          "url": "https://www.vinted.it/items/10222223247-libri-semestre-filtro-medicina-edises",
+          "price": "10.0",
+          "currency": "EUR",
+          "isbn": "9788836232604",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788893628433": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788893628440": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788893628624": {
+      "status": "offer",
+      "price": "45.64",
+      "title": "EdiTest. Kit test professioni sanitarie completo. 2ª edizione 2026. Con software di simulazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Kit test 3 libri professioni sanitarie completo. 2ª edizione.",
+        "url": "https://www.vinted.it/items/8488415542-kit-test-3-libri-professioni-sanitarie-completo-2a-edizione",
+        "price": "88.9",
+        "currency": "EUR",
+        "isbn": "9788893628624",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Kit test 3 libri professioni sanitarie completo. 2ª edizione.",
+          "url": "https://www.vinted.it/items/8488415542-kit-test-3-libri-professioni-sanitarie-completo-2a-edizione",
+          "price": "88.9",
+          "currency": "EUR",
+          "isbn": "9788893628624",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788893628464": {
+      "status": "offer",
+      "price": "22.23",
+      "title": "TOLC-I 2026: Kit completo per il test di Ingegneria. Con software di simulazione e video lezioni",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Tolc-I ingegneria",
+        "url": "https://www.vinted.it/items/9966593121-tolc-i-ingegneria",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788893628464",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Tolc-I ingegneria",
+          "url": "https://www.vinted.it/items/9966593121-tolc-i-ingegneria",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788893628464",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788893628631": {
+      "status": "offer",
+      "price": "19.40",
+      "title": "EdiTEST. Kit completo scienze psicologiche. Con software di simulazione. Con video-corso",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788893628198": {
+      "status": "offer",
+      "price": "13.52",
+      "title": "Test Medicina in inglese: manuale di teoria e test. Con espansione online. Con software di simulazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale preparazione IMAT Medicina in inglese",
+        "url": "https://www.vinted.it/items/9913538891-manuale-preparazione-imat-medicina-in-inglese",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788893628198",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale preparazione IMAT Medicina in inglese",
+          "url": "https://www.vinted.it/items/9913538891-manuale-preparazione-imat-medicina-in-inglese",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788893628198",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788824479356": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Raccolta di leggi amministrative fondamentali",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891411235": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824457323": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Diritto civile 2010-Diritto penale. Parte generale 2010-Diritto amministrativo 2010-Diritto amministrativo. Appendice di aggiornamento 2010 (Studi superiori. Università e specializz.)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891419996": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Diritto civile-Appendice di aggiornamento diritto civile 2019. Con Contenuto digitale per download (Studi superiori)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824455725": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codice civile. Leggi complementari. Codici del Regno d'Italia-Diritto civile",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824435017": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codice delle leggi amministrative-Diritto amministrativo",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445865": {
+      "status": "offer",
+      "price": "10.07",
+      "title": "Manuale di diritto processuale civile",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824463584": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codici del Regno d'Italia, Codici non commentati (I codici storici)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824473415": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Il contratto. Con CD-ROM. Elementi essenziali ed accidentali (Vol. 1) (Studi superiori)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444004": {
+      "status": "offer",
+      "price": "15.37",
+      "title": "Quattro codici: Civile-Procedura civile-Penale-Procedura penale. Con APP CODICI SIMONE per un codice sempre aggiornato (Codici. Collana legislativa)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Quattro codici 2026",
+        "url": "https://www.vinted.it/items/10155757717-quattro-codici-2026",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788891444004",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Quattro codici 2026",
+          "url": "https://www.vinted.it/items/10155757717-quattro-codici-2026",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788891444004",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445551": {
+      "status": "offer",
+      "price": "14.83",
+      "title": "Codice penale esplicato. Spiegato articolo per articolo con Leggi complementari. Con app Codici Simone",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824466219": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Proprietà, possesso, diritti reali. Con CD-ROM",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891406125": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891411839": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824463850": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codice delle leggi amministrative (I Codici Orientati)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824461726": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Le successioni. Con CD-ROM (Strumenti multimediali per studio diritto)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824472470": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Il contratto. Con CD-ROM. Principi generali dell'attività negoziale (Vol. 2) (Studi superiori)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824478977": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824466943": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Diritto penale. I principali reati previsti in leggi speciali",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824481748": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Corso di diritto processuale civile e tributario (Studi superiori. Università e specializz.)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824471220": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Diritto commerciale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824455718": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codice penale e leggi complementari. Codice Zanardelli-Diritto penale. Parte generale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891430366": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891434135": {
+      "status": "offer",
+      "price": "8.58",
+      "title": "4100 quiz ministeriali per i test di ammissione a Medicina, Odontoiatria e Veterinaria. Con espansione online. Con software di simulazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Quiz ministeriali per i test di ammissione",
+        "url": "https://www.vinted.it/items/5096655398-quiz-ministeriali-per-i-test-di-ammissione",
+        "price": "2.0",
+        "currency": "EUR",
+        "isbn": "9788891434135",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Quiz ministeriali per i test di ammissione",
+          "url": "https://www.vinted.it/items/5096655398-quiz-ministeriali-per-i-test-di-ammissione",
+          "price": "2.0",
+          "currency": "EUR",
+          "isbn": "9788891434135",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891434098": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891434111": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Chimica per i test di ammissione medico-sanitari. Manuale per la preparazione ai test di ingresso a Medicina, Odontoiatria, Professioni sanitarie e Veterinaria. Con espansioni online",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891434104": {
+      "status": "offer",
+      "price": "2.69",
+      "title": "Matematica e fisica per i test di ammissione medico-sanitari. Manuale per la preparazione ai test di ingresso a Medicina, Odontoiatria, Professioni sanitarie e Veterinaria",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891434081": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Logica per i test di ammissione medico-sanitari. Manuale per la preparazione ai test di ingresso a Medicina, Odontoiatria, Professioni sanitarie e ... Con espansione online. Con software ... (Wau)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891437167": {
+      "status": "offer",
+      "price": "5.60",
+      "title": "Ipercompendio diritto dell'Unione Europea",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445124": {
+      "status": "offer",
+      "price": "7.33",
+      "title": "Compendio di diritto civile",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891430830": {
+      "status": "offer",
+      "price": "3.23",
+      "title": "Compendio di Storia d'Italia dall'Unità ai giorni nostri",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443557": {
+      "status": "offer",
+      "price": "4.68",
+      "title": "Ipercompendio di istituzioni di diritto privato (diritto civile). Fondamenti della disciplina. Glossario dei principali argomenti d'esame",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891430540": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Schemi & schede di istituzioni di diritto romano. Metodo schematico Simone",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891437013": {
+      "status": "offer",
+      "price": "4.71",
+      "title": "Compendio di diritto consolare",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446916": {
+      "status": "offer",
+      "price": "2.32",
+      "title": "Ipercompendio di diritto amministrativo",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891438423": {
+      "status": "offer",
+      "price": "5.12",
+      "title": "Il nuovo CCNL Scuola 2019/2021 firmato il 18 gennaio 2024. Testo integrato con le norme contrattuali vigenti",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436474": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Regione Emilia Romagna 54 istruttori profilo assistente amministrativo contabile. Manuale e quiz per la prova, scritta e orale. Con ... di simulazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891423320": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Comune di Roma 200 istruttori e 80 funzionari servizi tecnici. Manuale per la prova scritta e orale. Teoria e quiz. Con espansione online. Con software di simulazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891425508": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Quesiti a risposta aperta. Matematica e fisica. Matematica e scienze. Scienze naturali, chimica e biologia. Classi di concorso A20-A26-A27-A28-A50",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891438188": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Agenzia delle Dogane e dei Monopoli 72 Funzionari Tecnico-professionali cod. ADM/ING - La Prova Scritta",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436672": {
+      "status": "offer",
+      "price": "0.22",
+      "title": "Compendio di Economia Politica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891432926": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso ASP Trapani 50 Collaboratori Amministrativi Professionali - Manuale completo per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436641": {
+      "status": "offer",
+      "price": "6.76",
+      "title": "2000 quiz di cultura generale e logica per tutti i concorsi. Con software di simulazione. Con videolezioni di logica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442406": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436931": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Manuale di Diritto Tributario",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436894": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Agenzia delle Entrate - Elementi di Diritto Processuale Civile – 530 Funzionari per servizi pubblicità immobiliare Manuale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436597": {
+      "status": "offer",
+      "price": "9.00",
+      "title": "La Prova Teorico-pratica dei concorsi negli Enti Locali - Tracce ufficiali e atti amministrativi svolti (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro concorso enti locali, prova teorico-pratica",
+        "url": "https://www.vinted.it/items/6601526794-libro-concorso-enti-locali-prova-teorico-pratica",
+        "price": "15.0",
+        "currency": "EUR",
+        "isbn": "9788891436597",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro concorso enti locali, prova teorico-pratica",
+          "url": "https://www.vinted.it/items/6601526794-libro-concorso-enti-locali-prova-teorico-pratica",
+          "price": "15.0",
+          "currency": "EUR",
+          "isbn": "9788891436597",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891436627": {
+      "status": "offer",
+      "price": "9.49",
+      "title": "Il management nelle strutture sanitarie. Dalla rilevazione dei bisogni all'efficacia e all'efficienza delle prestazioni. Con ebook",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436436": {
+      "status": "offer",
+      "price": "0.57",
+      "title": "Manuale di Diritto dell'Unione Europea",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443663": {
+      "status": "offer",
+      "price": "1.54",
+      "title": "Concorso Comune di Cagliari - 90 Istruttori Amministrativo Contabili - Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443601": {
+      "status": "offer",
+      "price": "3.82",
+      "title": "Concorso Ministero della Giustizia 370 Funzionari UNEP - Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443496": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso ATS Ambiti Territoriali Sociali - 736 Funzionari Contabili (Codice B) - Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443250": {
+      "status": "offer",
+      "price": "10.23",
+      "title": "Concorso Corpo nazionale dei Vigili del Fuoco 38 Vice Direttori Tecnici - Manuale per la preparazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443045": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Ministero del Turismo 180 Posti – 20 Assistenti Economico-finanziario-contabili (cod. TUR-AE FC) – Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442901": {
+      "status": "offer",
+      "price": "10.41",
+      "title": "Concorso Roma Capitale 808 Posti - 225 Istruttori servizi tecnici (cod. RC/IT) - 125 Funzionari tecnici (cod. RC/FT) - Manuale per la preparazione delle prove scritta e orale",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro concorso Simone",
+        "url": "https://www.vinted.it/items/8217000278-libro-concorso-simone",
+        "price": "5.0",
+        "currency": "EUR",
+        "isbn": "9788891442901",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro concorso Simone",
+          "url": "https://www.vinted.it/items/8217000278-libro-concorso-simone",
+          "price": "5.0",
+          "currency": "EUR",
+          "isbn": "9788891442901",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891442055": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441775": {
+      "status": "offer",
+      "price": "11.88",
+      "title": "Concorso Ministero della Giustizia - 54 Dirigenti - Dipartimento dell’Organizzazione Giudiziaria del Personale e dei Servizi - Manuale per la preparazione alle prove preselettiva e scritte",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "manuale Concorso dirigenti Ministero della Giustizia",
+        "url": "https://www.vinted.it/items/10439515764-manuale-concorso-dirigenti-ministero-della-giustizia",
+        "price": "8.0",
+        "currency": "EUR",
+        "isbn": "9788891441775",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "manuale Concorso dirigenti Ministero della Giustizia",
+          "url": "https://www.vinted.it/items/10439515764-manuale-concorso-dirigenti-ministero-della-giustizia",
+          "price": "8.0",
+          "currency": "EUR",
+          "isbn": "9788891441775",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891441638": {
+      "status": "offer",
+      "price": "4.43",
+      "title": "Concorso Ministero dell’Istruzione e del Merito 145 Dirigenti tecnici Discipline socio-pedagogiche e legislazione scolastica - Manuale per la preparazione – Tomo II: Vol. 2",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441072": {
+      "status": "offer",
+      "price": "3.89",
+      "title": "Concorso 2200 Funzionari RIPAM Coesione SUD – 615 Specialisti economico statistici (Codice B.2) - Manuale completo per la preparazione al concorso",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891440709": {
+      "status": "offer",
+      "price": "10.20",
+      "title": "6001 quiz di cultura generale e logica per tutti i concorsi. Con software di simulazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "6001 quiz di cultura generale e logica",
+        "url": "https://www.vinted.it/items/9894016735-6001-quiz-di-cultura-generale-e-logica",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891440709",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "6001 quiz di cultura generale e logica",
+          "url": "https://www.vinted.it/items/9894016735-6001-quiz-di-cultura-generale-e-logica",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891440709",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891443052": {
+      "status": "offer",
+      "price": "7.45",
+      "title": "Concorso Ministero del Turismo 180 posti. 5 funzionari area comunicazione istituzionale (cod. TUR-CI). Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891430700": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso ATS Sardegna 223 assistenti amministrativi",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891435156": {
+      "status": "offer",
+      "price": "7.41",
+      "title": "Teorie e Tecniche di Comunicazione Pubblica e Istituzionale per i concorsi pubblici (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891432391": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Città Metropolitana di Milano 75 Operatori del Mercato del Lavoro - Manuale per la preparazione al concorso",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891438911": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Comune di Messina 100 Agenti di Polizia Locale Area Istruttori – Manuale per tutte le prove",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891430236": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "KIT di preparazione prova attitudinale: Concorso Agenzia delle entrate. 2320 Funzionari amministrativo-tributari. La prova attitudinale-La prova tecnico-professionale. Con espansione online",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436382": {
+      "status": "offer",
+      "price": "9.28",
+      "title": "Concorso Regione Toscana 31 Istruttori Amministrativi (Area degli istruttori) - Manuale e Quiz per la preparazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Istruttori amministrativi",
+        "url": "https://www.vinted.it/items/7161435224-istruttori-amministrativi",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891436382",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Istruttori amministrativi",
+          "url": "https://www.vinted.it/items/7161435224-istruttori-amministrativi",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891436382",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891434210": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso RAP Risorse Ambiente Palermo 306 Operai - Manuale per la preparazione al concorso - Teoria e quiz",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891430557": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Esame per agente immobiliare. Quiz",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891439314": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Ministero dell’Interno 1248 Funzionari – 49 Funzionari statistici – 182 Funzionari informatici – 3 Funzionari tecnici – 150 Funzionari linguistici - Materie comuni ai vari profili",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891433299": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Elementi di contabilità di stato e degli enti pubblici. Nozioni di base per esami e concorsi",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891436429": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Regione Emilia Romagna 56 Funzionari. Profilo specialista giuridico amministrativo. Manuale e quiz per la prova scritta e orale. Con ... di simulazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891431455": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Arpal Umbria. 92 posti per laureati e diplomati. Manuale con le materie comuni a tutti i profili per le prove preselettiva e scritta. Con espansione online. Con software di simulazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891432292": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Regione Sardegna 18 Funzionari consiliari e 12 Referendari consiliari - Manuale completo per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442352": {
+      "status": "offer",
+      "price": "10.36",
+      "title": "Concorsi dirigente amministrativo-contabile nelle Regioni e negli Enti locali. Manuale per tutte le prove. Con approfondimenti e Normativa di interesse. Con espansione online. Con software online ...",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445575": {
+      "status": "offer",
+      "price": "8.44",
+      "title": "Compendio di diritto amministrativo",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Compendio di diritto amministrativo 2026 - Ed.Simone",
+        "url": "https://www.vinted.it/items/10498107464-compendio-di-diritto-amministrativo-2026-edsimone",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891445575",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Compendio di diritto amministrativo 2026 - Ed.Simone",
+          "url": "https://www.vinted.it/items/10498107464-compendio-di-diritto-amministrativo-2026-edsimone",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891445575",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445520": {
+      "status": "offer",
+      "price": "5.32",
+      "title": "Compendio di istituzioni di diritto romano",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445384": {
+      "status": "offer",
+      "price": "17.08",
+      "title": "Concorsi istruttore e collaboratore professionale enti locali area amministrativa degli istruttori e degli operatori esperti. Teoria e quiz per la ... scritta e orale (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Concorso Istruttore Collaboratore Amministrativo - Edizione 2026",
+        "url": "https://www.vinted.it/items/10487347139-concorso-istruttore-collaboratore-amministrativo-edizione-2026",
+        "price": "27.0",
+        "currency": "EUR",
+        "isbn": "9788891445384",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Concorso Istruttore Collaboratore Amministrativo - Edizione 2026",
+          "url": "https://www.vinted.it/items/10487347139-concorso-istruttore-collaboratore-amministrativo-edizione-2026",
+          "price": "27.0",
+          "currency": "EUR",
+          "isbn": "9788891445384",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445377": {
+      "status": "offer",
+      "price": "22.84",
+      "title": "Esame per consulente finanziario. Manuale di base. Programma completo per la prova d'esame. Con nel software i quiz ufficiali OCF (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445360": {
+      "status": "offer",
+      "price": "7.02",
+      "title": "Concorso EPSO 1490 Amministratori nell'Unione Europea (AD 5). Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445117": {
+      "status": "offer",
+      "price": "8.96",
+      "title": "Concorsi RIPAM Sapienza Università di Roma 75 posti, 33 collaboratori, 42 funzionari. Manuale per la preparazione con materie comuni ai vari profili",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445131": {
+      "status": "offer",
+      "price": "5.06",
+      "title": "Concorso RIPAM 130 funzionari e assistenti. Ordinamento della Presidenza del Consiglio dei Ministri e Protezione civile. Manuale complementare con le materie comuni a tutti i profili",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445216": {
+      "status": "offer",
+      "price": "10.12",
+      "title": "Concorsi 2026 profili tecnici, ingegneri, architetti, geometri. Manuale complementare con alcune delle materie specialistiche",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale concorsi 2026 profili tecnici",
+        "url": "https://www.vinted.it/items/9438439148-manuale-concorsi-2026-profili-tecnici",
+        "price": "28.0",
+        "currency": "EUR",
+        "isbn": "9788891445216",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale concorsi 2026 profili tecnici",
+          "url": "https://www.vinted.it/items/9438439148-manuale-concorsi-2026-profili-tecnici",
+          "price": "28.0",
+          "currency": "EUR",
+          "isbn": "9788891445216",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445148": {
+      "status": "offer",
+      "price": "7.91",
+      "title": "Concorsi 2026 profili informatici. 1341 posti per assistenti, collaboratori e funzionari. Manuale complementare con le materie specialistiche (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446367": {
+      "status": "offer",
+      "price": "7.34",
+      "title": "Progettazione, organizzazione e gestione degli enti del Terzo Settore (Serie L. Professionale)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891439031": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "La trasformazione digitale per città più sicure. Linee guida per l'uso della tecnologia video IP applicata alla sicurezza pubblica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891438966": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso 41 Posti Segretariato Generale Giustizia Amministrativa 24 Funzionari amministrativi, giuridici, economici - 17 Assistenti Informatici - Elaborati per la prova scritta",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442130": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Esame per consulente finanziario. Manuale di base. Programma completo per la prova d'esame. Con software con i quiz ufficiali OCF (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442048": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Agenzia delle Dogane e dei Monopoli 2025. 39 funzionari tecnico informatici. Manuale per la preparazione al concorso. Con espansioni online. Con software di simulazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788850503667": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Arma dei Carabinieri 626 allievi marescialli. Manuale per la prova preliminare e della prova scritta di italiano. Con estensioni online. Con software di simulazione. Con videolezioni",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442031": {
+      "status": "offer",
+      "price": "10.97",
+      "title": "Insegnante di sostegno nelle scuole secondarie. Manuale disciplinare per la preparazione ai concorsi scuola. Con espansioni online",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro indispensabile per prepararsi ai concorsi",
+        "url": "https://www.vinted.it/items/7693202175-libro-indispensabile-per-prepararsi-ai-concorsi",
+        "price": "22.0",
+        "currency": "EUR",
+        "isbn": "9788891442031",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro indispensabile per prepararsi ai concorsi",
+          "url": "https://www.vinted.it/items/7693202175-libro-indispensabile-per-prepararsi-ai-concorsi",
+          "price": "22.0",
+          "currency": "EUR",
+          "isbn": "9788891442031",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891441973": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Corpo nazionale dei Vigili del fuoco - 69 Vice Direttori logico-gestionali - Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441621": {
+      "status": "offer",
+      "price": "13.92",
+      "title": "Concorso Ministero dell’Istruzione e del Merito 145 Dirigenti Tecnici Discipline giuridiche e contabili - Manuale per la preparazione – Tomo I: Vol. 1",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442024": {
+      "status": "offer",
+      "price": "27.76",
+      "title": "Concorsi area tecnica enti locali. Istruttori. Funzionari dell'elevata qualificazione. Geometra-Ingegnere-Architetto. Kit di preparazione. Con software di simulazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441768": {
+      "status": "offer",
+      "price": "2.49",
+      "title": "Concorso Agenzia Dogane e Monopoli - 415 Assistenti Amministrativi Tributari - Manuale completo per la prova selettiva unica",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824464833": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Nuovo Dizionario Giuridico-Dizionario di Economia e Gestione aziendale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788824466141": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446671": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446480": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442451": {
+      "status": "offer",
+      "price": "7.83",
+      "title": "Manuale di legislazione universitaria. Nuova ediz.",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445063": {
+      "status": "offer",
+      "price": "18.15",
+      "title": "Concorso INPS 2026. 49 dirigenti di seconda fascia. Manuale per la preparazione. Con espansioni di approfondimento. Con software",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro concorso inps dirigenti 2026",
+        "url": "https://www.vinted.it/items/9225272843-libro-concorso-inps-dirigenti-2026",
+        "price": "40.0",
+        "currency": "EUR",
+        "isbn": "9788891445063",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro concorso inps dirigenti 2026",
+          "url": "https://www.vinted.it/items/9225272843-libro-concorso-inps-dirigenti-2026",
+          "price": "40.0",
+          "currency": "EUR",
+          "isbn": "9788891445063",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445025": {
+      "status": "offer",
+      "price": "14.17",
+      "title": "Concorso MEF 548 posti. 69 funzionari amministrativo-contabili. 111 funzionari economico-finanziari. Manuale per la preparazione. Con espansioni online. Con software online per la simulazione dell...",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444516": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso ANSFISA 54 funzionari 12 geometri 12 collaboratori 9 ingegneri 4 dirigenti. Manuale completo per la prova preselettiva comune ai vari profili",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444363": {
+      "status": "offer",
+      "price": "9.83",
+      "title": "Concorso Ministero della Cultura 1800 assistenti. 1500 assistenti per la tutela, accoglienza e vigilanza per il patrimonio e i servizi culturali (Cod. 01). Quiz commentati per la prova scritta unica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro quiz commentati ministero della cultura",
+        "url": "https://www.vinted.it/items/10268500123-libro-quiz-commentati-ministero-della-cultura",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891444363",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro quiz commentati ministero della cultura",
+          "url": "https://www.vinted.it/items/10268500123-libro-quiz-commentati-ministero-della-cultura",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891444363",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891440532": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Comune di Napoli 2024. 130 Posti Istruttori Tecnici (cod. TEC/C 2024 TI). Manuale completo per la prova preselettiva e scritta. Con espansioni online. Con software di simulazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891440594": {
+      "status": "offer",
+      "price": "3.93",
+      "title": "Concorso Ministero della Difesa 1000 Posti vari profili - Manuale per la preparazione con le materie comuni ai vari profili",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891440617": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442857": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445667": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso MEF. 15 unità al Ministero dell'Economia e delle Finanze. Manuale per la preparazione. Con espansioni online. Con software online per la simulazione della prova",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443632": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443717": {
+      "status": "offer",
+      "price": "10.03",
+      "title": "Concorso Ministero della Cultura 1500 Assistenti - Addetti alla vigilanza, assistenza e custodia - Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Concorso mic addetti vigilanza",
+        "url": "https://www.vinted.it/items/10188940671-concorso-mic-addetti-vigilanza",
+        "price": "14.0",
+        "currency": "EUR",
+        "isbn": "9788891443717",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Concorso mic addetti vigilanza",
+          "url": "https://www.vinted.it/items/10188940671-concorso-mic-addetti-vigilanza",
+          "price": "14.0",
+          "currency": "EUR",
+          "isbn": "9788891443717",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891440426": {
+      "status": "offer",
+      "price": "3.91",
+      "title": "Concorso 1435 DSGA Direttore dei Servizi Generali e Amministrativi. Manuale per la preparazione. Diritto costituzionale e diritto amministrativo, con riferimento al diritto dell'Unione europea. Di...",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445872": {
+      "status": "offer",
+      "price": "11.21",
+      "title": "Concorso Corte dei Conti. 13 funzionari economico-finanziari-statistici. Manuale per la preparazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Concorso corte dei conti manuale  per funzionari",
+        "url": "https://www.vinted.it/items/10533613708-concorso-corte-dei-conti-manuale-per-funzionari",
+        "price": "17.0",
+        "currency": "EUR",
+        "isbn": "9788891445872",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Concorso corte dei conti manuale  per funzionari",
+          "url": "https://www.vinted.it/items/10533613708-concorso-corte-dei-conti-manuale-per-funzionari",
+          "price": "17.0",
+          "currency": "EUR",
+          "isbn": "9788891445872",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445841": {
+      "status": "offer",
+      "price": "13.16",
+      "title": "Concorso Polizia di Stato 220 Commissari. Manuale di preparazione per la prova preselettiva e le prove scritte. Con Videolezioni gratuite online. Con espansione online sulle prove di efficienza fi...",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "manuale commissario di polizia 2026",
+        "url": "https://www.vinted.it/items/10028118098-manuale-commissario-di-polizia-2026",
+        "price": "30.0",
+        "currency": "EUR",
+        "isbn": "9788891445841",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "manuale commissario di polizia 2026",
+          "url": "https://www.vinted.it/items/10028118098-manuale-commissario-di-polizia-2026",
+          "price": "30.0",
+          "currency": "EUR",
+          "isbn": "9788891445841",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891445896": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Selezione Risorse per Roma. 191 posti in ambito tecnico, giuridico e amministrativo. Manuale delle materie comuni a tutti i profili. Con espansioni online (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445735": {
+      "status": "offer",
+      "price": "6.80",
+      "title": "TFA XI Ciclo 2026 Sostegno - Manuale di Sintesi",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445827": {
+      "status": "offer",
+      "price": "7.21",
+      "title": "Concorso ASL Napoli 1. 50 EPSS Educatore professionale socio-sanitario. Quiz commentati per la preparazione alle prove concorsuali",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445810": {
+      "status": "offer",
+      "price": "10.53",
+      "title": "Manuale di contabilità e finanza degli enti locali",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445766": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorsi collaboratore e assistente amministrativo nelle aziende sanitarie locali. Kit di preparazione 2026. Con espansioni semplificate e ... in materia sa... (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445803": {
+      "status": "offer",
+      "price": "10.20",
+      "title": "Concorso ENEA - 30 Collaboratori di Amministrazione - 8 Funzionari di Amministrazione - Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445704": {
+      "status": "offer",
+      "price": "7.85",
+      "title": "TFA Sostegno La Prova Scritta - Quesiti Svolti per i percorsi di specializzazione per il sostegno Infanzia e Primaria e Scuola secondaria",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891440280": {
+      "status": "offer",
+      "price": "12.71",
+      "title": "Esame per Agenti in Attività Finanziaria e mediatori Creditizi - Manuale e Quiz per l'Esame e l'aggiornamento professionale",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Esame broker creditizio - esame per agenti in attività finanziaria e mediatori creditizi",
+        "url": "https://www.vinted.it/items/9804308485-esame-broker-creditizio-esame-per-agenti-in-attivita-finanziaria-e-mediatori-creditizi",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891440280",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Esame broker creditizio - esame per agenti in attività finanziaria e mediatori creditizi",
+          "url": "https://www.vinted.it/items/9804308485-esame-broker-creditizio-esame-per-agenti-in-attivita-finanziaria-e-mediatori-creditizi",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891440280",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891440402": {
+      "status": "offer",
+      "price": "6.51",
+      "title": "Concorso INL Ispettorato Nazionale Lavoro. 750 ispettori tecnici. Manuale per la preparazione. Teoria e quiz. Con espansione online. Con software di simulazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441102": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso 2200 Funzionari RIPAM Coesione SUD – 5 Specialisti di settore scientifico tecnologico (Competenze statistiche) - Manuale completo per la preparazione al concorso – Teoria e Quiz",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441164": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Ministero della Giustizia 77 Funzionari Contabili DAP Dipartimento dell'Amministrazione Penitenziaria - Manuale completo per la preparazione al concorso (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441263": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso 587 Dirigenti Scolastici – La Prova Orale (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441454": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Agenzia delle Entrate - 190 Funzionari - 60 Funzionari per servizi tecnici e processi di logistica (60FT/TL) - Manuale per la preparazione al concorso (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441836": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442321": {
+      "status": "offer",
+      "price": "11.36",
+      "title": "Scienze naturali, chimiche e biologiche. Classe di concorso A50 (ex A060). Manuale disciplinare completo per le prove scritte e orali dei concorsi a cattedra. Con espansione online",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale concorsi scienze naturali, chimiche e biologiche",
+        "url": "https://www.vinted.it/items/10370944971-manuale-concorsi-scienze-naturali-chimiche-e-biologiche",
+        "price": "27.0",
+        "currency": "EUR",
+        "isbn": "9788891442321",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale concorsi scienze naturali, chimiche e biologiche",
+          "url": "https://www.vinted.it/items/10370944971-manuale-concorsi-scienze-naturali-chimiche-e-biologiche",
+          "price": "27.0",
+          "currency": "EUR",
+          "isbn": "9788891442321",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891442284": {
+      "status": "offer",
+      "price": "12.85",
+      "title": "Manuale Disciplinare Filosofia e Scienze Umane - Classe di concorso A18 - Manuale di preparazione ai concorsi a cattedra",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Vendesi manuali per preparazione concorsi scuola",
+        "url": "https://www.vinted.it/items/9827773962-vendesi-manuali-per-preparazione-concorsi-scuola",
+        "price": "100.0",
+        "currency": "EUR",
+        "isbn": "9788891442284",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Vendesi manuali per preparazione concorsi scuola",
+          "url": "https://www.vinted.it/items/9827773962-vendesi-manuali-per-preparazione-concorsi-scuola",
+          "price": "100.0",
+          "currency": "EUR",
+          "isbn": "9788891442284",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891442666": {
+      "status": "offer",
+      "price": "5.09",
+      "title": "Concorso Agenzia delle Entrate. 250 funzionari tecnici. Manuale per la preparazione alla prova scritta unica. Con espansioni online. Con software per la simulazione della prova",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442796": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442376": {
+      "status": "offer",
+      "price": "17.82",
+      "title": "Tecnologia - Classe di concorso A60 - Manuale per la preparazione ai concorsi a cattedra",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442277": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "L’esame di Avvocato 2024 - 2025 – Tracce e Casi Svolti per la Prova Orale - Diritto Penale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442192": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorsi Università Personale amministrativo e contabile (cat. C e D) - Collaboratori e Funzionari - Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442123": {
+      "status": "offer",
+      "price": "12.37",
+      "title": "Scienze economico aziendali. Classe di Concorso A45. Manuale di preparazione ai concorsi a cattedra. Con espansioni online",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale concorso scienze economico-aziendali",
+        "url": "https://www.vinted.it/items/10042747023-manuale-concorso-scienze-economico-aziendali",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891442123",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale concorso scienze economico-aziendali",
+          "url": "https://www.vinted.it/items/10042747023-manuale-concorso-scienze-economico-aziendali",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891442123",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891440433": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso 1435 DSGA Direttore dei servizi generali e amministrativi. Quiz commentati per la prova scritta. Con software per la simulazione della prova (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442208": {
+      "status": "offer",
+      "price": "14.15",
+      "title": "Concorsi vigile urbano. Agenti e ufficiali di polizia locale, municipale e provinciale. Manuale completo per concorsi e aggiornamento professionale. ... chi non ha mai ... (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro polizia municipale",
+        "url": "https://www.vinted.it/items/9213338532-libro-polizia-municipale",
+        "price": "10.0",
+        "currency": "EUR",
+        "isbn": "9788891442208",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro polizia municipale",
+          "url": "https://www.vinted.it/items/9213338532-libro-polizia-municipale",
+          "price": "10.0",
+          "currency": "EUR",
+          "isbn": "9788891442208",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891442581": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso 196 Commissari Polizia di Stato. Manuale. Con espansione online sulle prove di efficienza fisica e attitudinali. Con software con quiz ufficiali del precedente concorso",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442512": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codice civile esplicato. Spiegato articolo per articolo. Con leggi complementari",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442536": {
+      "status": "offer",
+      "price": "7.37",
+      "title": "Concorso INPS 394 Ispettori di Vigilanza. Manuale per la preparazione. Con espansioni online. Con software con 12.000 quiz per infinite simulazioni",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442550": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso MAECI 35 Segretari di Legazione – Quiz commentati",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442543": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorsi istruttore e istruttore direttivo contabile. Enti locali. Area economico-finanziaria degli istruttori, dei funzionari e dell'elevata ... Nuova edi... (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446534": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446756": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891447005": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446954": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891447128": {
+      "status": "offer",
+      "price": "7.26",
+      "title": "Camera di Commercio Roma 47 Istruttori Profilo professionale di \"Assistente ai servizi amministrativi e di supporto\". Manuale per la preparazione. Per ... Manuale e quiz (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891447111": {
+      "status": "offer",
+      "price": "6.68",
+      "title": "Roma Capitale 80 insegnanti scuola dell'infanzia area dei funzionari e dell'elevata qualificazione. Manuale per la preparazione per tutte le prove. Manuale + quiz (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446985": {
+      "status": "offer",
+      "price": "8.35",
+      "title": "L'assistente sociale. Concorsi e abilitazione. Area dei Funzionari e dell'Elevata qualificazione. Manuale per la preparazione. (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446992": {
+      "status": "offer",
+      "price": "8.66",
+      "title": "Comune di Napoli 110 Funzionari - 24 Educatori Professionali (COD. EDUP/D-2026) - Manuale per la Preparazione - Prova Scritta Unica - Manuale + Quiz (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro Concorso Comune di Napoli 110 funzionari",
+        "url": "https://www.vinted.it/items/10548509925-libro-concorso-comune-di-napoli-110-funzionari",
+        "price": "35.0",
+        "currency": "EUR",
+        "isbn": "9788891446992",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro Concorso Comune di Napoli 110 funzionari",
+          "url": "https://www.vinted.it/items/10548509925-libro-concorso-comune-di-napoli-110-funzionari",
+          "price": "35.0",
+          "currency": "EUR",
+          "isbn": "9788891446992",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446893": {
+      "status": "offer",
+      "price": "18.95",
+      "title": "Kit concorso OSS operatori socio-sanitari. Per i concorsi e l'aggiornamento professionale. Manuale per la preparazione + quiz commentati. Con ... per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446763": {
+      "status": "offer",
+      "price": "6.89",
+      "title": "Concorsi OSS operatore socio-sanitario (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446794": {
+      "status": "offer",
+      "price": "18.05",
+      "title": "Concorsi dirigente amministrativo-contabile nelle Regioni e negli Enti locali. Manuale per tutte le prove. Con approfondimenti e normativa di interesse. Con software per esercitarsi in vista della...",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446008": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442246": {
+      "status": "offer",
+      "price": "10.62",
+      "title": "Manuale di Servizi di Cancelleria",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale Di Servizi Di Cancelleria - Giuseppe Cutolo",
+        "url": "https://www.vinted.it/items/10316969998-manuale-di-servizi-di-cancelleria-giuseppe-cutolo",
+        "price": "10.0",
+        "currency": "EUR",
+        "isbn": "9788891442246",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale Di Servizi Di Cancelleria - Giuseppe Cutolo",
+          "url": "https://www.vinted.it/items/10316969998-manuale-di-servizi-di-cancelleria-giuseppe-cutolo",
+          "price": "10.0",
+          "currency": "EUR",
+          "isbn": "9788891442246",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891442499": {
+      "status": "offer",
+      "price": "6.46",
+      "title": "Concorso ATS Ambiti Territoriali Sociali 979 Funzionari Psicologi – Manuale (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442765": {
+      "status": "offer",
+      "price": "9.14",
+      "title": "Concorso 1435 DSGA - Direttori dei Servizi Generali e Amministrativi - La Prova Orale",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Concorso dsga",
+        "url": "https://www.vinted.it/items/6693960700-concorso-dsga",
+        "price": "18.0",
+        "currency": "EUR",
+        "isbn": "9788891442765",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Concorso dsga",
+          "url": "https://www.vinted.it/items/6693960700-concorso-dsga",
+          "price": "18.0",
+          "currency": "EUR",
+          "isbn": "9788891442765",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891442895": {
+      "status": "offer",
+      "price": "10.44",
+      "title": "Concorso Roma Capitale 808 Posti - 225 Istruttori amministrativi (cod. RC/IA) - 125 Funzionari amministrativi (cod. RC/FA) - Manuale per la preparazione delle prove scritta e orale",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale concorso Roma Capitale istruttori funzionari amministrativi",
+        "url": "https://www.vinted.it/items/9829313722-manuale-concorso-roma-capitale-istruttori-funzionari-amministrativi",
+        "price": "16.0",
+        "currency": "EUR",
+        "isbn": "9788891442895",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale concorso Roma Capitale istruttori funzionari amministrativi",
+          "url": "https://www.vinted.it/items/9829313722-manuale-concorso-roma-capitale-istruttori-funzionari-amministrativi",
+          "price": "16.0",
+          "currency": "EUR",
+          "isbn": "9788891442895",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891443007": {
+      "status": "offer",
+      "price": "4.21",
+      "title": "Concorso Ministero del Turismo 180 Posti - 40 Funzionari (cod. TUR-GA) 20 Assistenti (cod. TUR-GA) Area giuridico-amministrativa - Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443021": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443038": {
+      "status": "offer",
+      "price": "9.68",
+      "title": "Concorso Ministero del Turismo 180 Posti - 35 Funzionari Area valorizzazione e sostegno del turismo (cod. TUR-VS) - Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro Concorso Ministero del Turismo",
+        "url": "https://www.vinted.it/items/10305735244-libro-concorso-ministero-del-turismo",
+        "price": "6.0",
+        "currency": "EUR",
+        "isbn": "9788891443038",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro Concorso Ministero del Turismo",
+          "url": "https://www.vinted.it/items/10305735244-libro-concorso-ministero-del-turismo",
+          "price": "6.0",
+          "currency": "EUR",
+          "isbn": "9788891443038",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891443304": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso ARPAL Puglia 40 Istruttori del Mercato del Lavoro - Area degli istruttori - Manuale per la preparazione",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443458": {
+      "status": "offer",
+      "price": "9.17",
+      "title": "Concorso Regione Sicilia 79 Funzionari - 63 Funzionari economico-finanziari (cod. ECOFI) - 16 Funzionari di controllo di gestione (cod. COGE) - Manuale per la preparazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Funzionari Regione Siciliana",
+        "url": "https://www.vinted.it/items/10126728099-funzionari-regione-siciliana",
+        "price": "8.0",
+        "currency": "EUR",
+        "isbn": "9788891443458",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Funzionari Regione Siciliana",
+          "url": "https://www.vinted.it/items/10126728099-funzionari-regione-siciliana",
+          "price": "8.0",
+          "currency": "EUR",
+          "isbn": "9788891443458",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891443410": {
+      "status": "offer",
+      "price": "10.86",
+      "title": "Manuale di Diritto degli Enti Locali",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444134": {
+      "status": "offer",
+      "price": "7.43",
+      "title": "Concorso 448 Ispettori di Vigilanza – 355 Ispettori INPS 93 Ispettori INAIL – Quiz commentati",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444400": {
+      "status": "offer",
+      "price": "10.59",
+      "title": "Concorso Ministero della Cultura 577 Funzionari - 100 Architetti (cod. 01) - 10 Archeologi (cod. 04) - Manuale con le materie comuni",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro concorso ministero della cultura funzionari. NUOVO. mai usato",
+        "url": "https://www.vinted.it/items/9592723408-libro-concorso-ministero-della-cultura-funzionari-nuovo-mai-usato",
+        "price": "34.0",
+        "currency": "EUR",
+        "isbn": "9788891444400",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro concorso ministero della cultura funzionari. NUOVO. mai usato",
+          "url": "https://www.vinted.it/items/9592723408-libro-concorso-ministero-della-cultura-funzionari-nuovo-mai-usato",
+          "price": "34.0",
+          "currency": "EUR",
+          "isbn": "9788891444400",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446640": {
+      "status": "offer",
+      "price": "12.21",
+      "title": "Concorso MAECI 95 Posti - 60 Funzionari attività di amministrazione, contabili e consolari (COD. ACC) - Manuale per la preparazione per tutte le prove - Manuale + Quiz (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "concorso MAECI 95 posti nuovo",
+        "url": "https://www.vinted.it/items/10548182334-concorso-maeci-95-posti-nuovo",
+        "price": "25.0",
+        "currency": "EUR",
+        "isbn": "9788891446640",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "concorso MAECI 95 posti nuovo",
+          "url": "https://www.vinted.it/items/10548182334-concorso-maeci-95-posti-nuovo",
+          "price": "25.0",
+          "currency": "EUR",
+          "isbn": "9788891446640",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446527": {
+      "status": "offer",
+      "price": "8.44",
+      "title": "Concorso Ufficiale d’Anagrafe e di Stato Civile - Manuale teorico-pratico",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891442147": {
+      "status": "offer",
+      "price": "8.76",
+      "title": "Arte e immagine, disegno e storia dell'arte. Classi di concorso A01 - A54. Manuale disciplinare per la preparazione ai concorsi scuola. Con espansioni online",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891441737": {
+      "status": "offer",
+      "price": "16.90",
+      "title": "Concorso INPS 16 Avvocati. Professionisti legali. Manuale per la preparazione. Ampliato a 43 posti complessivi. Con espansioni online. Con software di simulazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro per concorso Inps Avvocati",
+        "url": "https://www.vinted.it/items/10228366932-libro-per-concorso-inps-avvocati",
+        "price": "20.0",
+        "currency": "EUR",
+        "isbn": "9788891441737",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro per concorso Inps Avvocati",
+          "url": "https://www.vinted.it/items/10228366932-libro-per-concorso-inps-avvocati",
+          "price": "20.0",
+          "currency": "EUR",
+          "isbn": "9788891441737",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446336": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "RIPAM Piccoli Comuni 178 posti - Manuale per la Preparazione prova scritta unica - Manuale + Quiz- 36 Funzionari con Competenze Giuridiche",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446329": {
+      "status": "offer",
+      "price": "8.22",
+      "title": "Guida Turistica La Prova Orale Tecnico Pratica - MANUALE per la PROVA TECNICO PRATICA dell’esame di abilitazione 2026",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Guida Turistica - Prova orale tecnico pratica",
+        "url": "https://www.vinted.it/items/10315843001-guida-turistica-prova-orale-tecnico-pratica",
+        "price": "18.0",
+        "currency": "EUR",
+        "isbn": "9788891446329",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Guida Turistica - Prova orale tecnico pratica",
+          "url": "https://www.vinted.it/items/10315843001-guida-turistica-prova-orale-tecnico-pratica",
+          "price": "18.0",
+          "currency": "EUR",
+          "isbn": "9788891446329",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446206": {
+      "status": "offer",
+      "price": "11.33",
+      "title": "Concorsi Istruttore e Istruttore Direttivo Contabile - Enti Locali - Area economico-finanziaria, Area degli Istruttori, Area dei Funzionari e dell'Elevata qualificazione - Quiz commentati",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446190": {
+      "status": "offer",
+      "price": "10.56",
+      "title": "Concorsi impiegato amministrativo nelle Regioni e negli enti locali. Quiz con risposta commentata",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Impiegato amministrativo",
+        "url": "https://www.vinted.it/items/10445016832-impiegato-amministrativo",
+        "price": "28.0",
+        "currency": "EUR",
+        "isbn": "9788891446190",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Impiegato amministrativo",
+          "url": "https://www.vinted.it/items/10445016832-impiegato-amministrativo",
+          "price": "28.0",
+          "currency": "EUR",
+          "isbn": "9788891446190",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446176": {
+      "status": "offer",
+      "price": "8.39",
+      "title": "Concorso Agenzia delle Entrate. 622 assistenti gestionali. Categorie protette. Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale Concorso Agenzia Dell’Entrate",
+        "url": "https://www.vinted.it/items/10481958453-manuale-concorso-agenzia-dellentrate",
+        "price": "10.0",
+        "currency": "EUR",
+        "isbn": "9788891446176",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale Concorso Agenzia Dell’Entrate",
+          "url": "https://www.vinted.it/items/10481958453-manuale-concorso-agenzia-dellentrate",
+          "price": "10.0",
+          "currency": "EUR",
+          "isbn": "9788891446176",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446039": {
+      "status": "offer",
+      "price": "9.12",
+      "title": "Concorso Banca d'Italia 50 Tecnici - Manuale per la preparazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446084": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Camera dei Deputati. 20 ragionieri. Manuale per la preparazione. Con espansioni online. Con software per la simulazione della prova",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446169": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Codice tributario 2026. Appendice normativa. Tributi gestiti dall'Agenzia delle Dogane e dei Monopoli (Codici. Collana legislativa)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891443649": {
+      "status": "offer",
+      "price": "11.98",
+      "title": "Guida turistica. Tutti i siti del programma d'esame (sezione I, II e IV). Manuale per la prova scritta e orale dell'esame di abilitazione, aggiornato al programma ministeriale del 7 luglio 2025. C...",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Guida d' Italia",
+        "url": "https://www.vinted.it/items/8981865534-guida-d-italia",
+        "price": "4.0",
+        "currency": "EUR",
+        "isbn": "9788891443649",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Guida d' Italia",
+          "url": "https://www.vinted.it/items/8981865534-guida-d-italia",
+          "price": "4.0",
+          "currency": "EUR",
+          "isbn": "9788891443649",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446077": {
+      "status": "offer",
+      "price": "12.22",
+      "title": "Concorsi Università Personale amministrativo e contabile Collaboratori e Funzionari - Manuale per la preparazione",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Manuale concorso Università personale amministrativo",
+        "url": "https://www.vinted.it/items/10545983149-manuale-concorso-universita-personale-amministrativo",
+        "price": "27.0",
+        "currency": "EUR",
+        "isbn": "9788891446077",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Manuale concorso Università personale amministrativo",
+          "url": "https://www.vinted.it/items/10545983149-manuale-concorso-universita-personale-amministrativo",
+          "price": "27.0",
+          "currency": "EUR",
+          "isbn": "9788891446077",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446657": {
+      "status": "offer",
+      "price": "10.50",
+      "title": "Concorso MAECI 95 posti. 15 funzionari architetti/ingegneri (COD. ARCH/ING). Manuale per la preparazione per tutte le prove. Manuale + quiz",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Funzionari architetti/ingegneri SIMONE",
+        "url": "https://www.vinted.it/items/10303247997-funzionari-architettiingegneri-simone",
+        "price": "22.0",
+        "currency": "EUR",
+        "isbn": "9788891446657",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Funzionari architetti/ingegneri SIMONE",
+          "url": "https://www.vinted.it/items/10303247997-funzionari-architettiingegneri-simone",
+          "price": "22.0",
+          "currency": "EUR",
+          "isbn": "9788891446657",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446626": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "MASE - 50 Funzionari Amministrativi - 36 Funzionari Amministrativi con competenze giuridiche - 14 Funzionari amministrativi con competenze ... . Quiz commentati (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446381": {
+      "status": "offer",
+      "price": "5.88",
+      "title": "Concorso INPS 1695 funzionari PECS. Prova scritta. Manuale + Quesiti",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446589": {
+      "status": "offer",
+      "price": "9.09",
+      "title": "1500 Funzionari Ministero della Giustizia - Procedura di Progressione dall'Area degli Assistenti a quella dei Funzionari - Manuale per la Preparazione - Manuale + Quiz",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891445780": {
+      "status": "error",
+      "price": null,
+      "title": null,
+      "error": "Momox response contains no price",
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891440525": {
+      "status": "offer",
+      "price": "0.15",
+      "title": "Concorso Agenzia delle Entrate Riscossione 2024 470 Posti - Quiz commentati per la prova scritta tecnico-professionale",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444431": {
+      "status": "offer",
+      "price": "7.57",
+      "title": "Concorso Banca d'Italia La Prova Preselettiva Quiz Commentati - 45 Esperti (profilo A) discipline economiche - 45 Assistenti (profilo B) discipline economiche",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891444424": {
+      "status": "offer",
+      "price": "11.84",
+      "title": "Concorso Banca d'Italia 45 esperti (profilo A) con orientamento nelle discipline economiche. Manuale per la preparazione (Concorsi e abilitazioni)",
+      "error": null,
+      "valutato": true,
+      "esito": "Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Concorso Banca d'Italia 45 Esperti - Profilo A",
+        "url": "https://www.vinted.it/items/8434237288-concorso-banca-ditalia-45-esperti-profilo-a",
+        "price": "7.0",
+        "currency": "EUR",
+        "isbn": "9788891444424",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Concorso Banca d'Italia 45 Esperti - Profilo A",
+          "url": "https://www.vinted.it/items/8434237288-concorso-banca-ditalia-45-esperti-profilo-a",
+          "price": "7.0",
+          "currency": "EUR",
+          "isbn": "9788891444424",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891443885": {
+      "status": "offer",
+      "price": "14.96",
+      "title": "Concorsi impiegato comunale. Manuale completo per i concorsi nel Comune. Con Instant Video Simone. Con approfondimenti e normativa di interesse. Con espansioni semplificate",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro per concorsi \"Impiegato comunale\" ed. SIMONE",
+        "url": "https://www.vinted.it/items/10507290229-libro-per-concorsi-impiegato-comunale-ed-simone",
+        "price": "15.0",
+        "currency": "EUR",
+        "isbn": "9788891443885",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro per concorsi \"Impiegato comunale\" ed. SIMONE",
+          "url": "https://www.vinted.it/items/10507290229-libro-per-concorsi-impiegato-comunale-ed-simone",
+          "price": "15.0",
+          "currency": "EUR",
+          "isbn": "9788891443885",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    },
+    "9788891446343": {
+      "status": "offer",
+      "price": "8.12",
+      "title": "Concorso RIPAM piccoli comuni. 178 posti 32 Funzionari con competenze digitali. Manuale per la preparazione. Prova scritta unica",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446350": {
+      "status": "offer",
+      "price": "7.98",
+      "title": "Concorso ANAC Autorità Nazionale Anticorruzione. 19 funzionari amministrativi. Manuale per la preparazione. Con Espansioni online. Con Software online",
+      "error": null,
+      "valutato": false,
+      "esito": "In Attesa",
+      "scrapers_searched": [],
+      "best_listing": null,
+      "best_listings": {}
+    },
+    "9788891446374": {
+      "status": "offer",
+      "price": "12.14",
+      "title": "Concorso ASL Roma 3 e altre istituzioni sanitarie. 131 assistenti amministrativi (area degli assistenti). Manuale per la preparazione per tutte le prove",
+      "error": null,
+      "valutato": true,
+      "esito": "Nessun Profitto",
+      "scrapers_searched": [
+        "vinted"
+      ],
+      "best_listing": {
+        "title": "Libro Asl Roma 3",
+        "url": "https://www.vinted.it/items/10360935140-libro-asl-roma-3",
+        "price": "28.0",
+        "currency": "EUR",
+        "isbn": "9788891446374",
+        "shipping_cost": null,
+        "marketplace": "Vinted"
+      },
+      "best_listings": {
+        "vinted": {
+          "title": "Libro Asl Roma 3",
+          "url": "https://www.vinted.it/items/10360935140-libro-asl-roma-3",
+          "price": "28.0",
+          "currency": "EUR",
+          "isbn": "9788891446374",
+          "shipping_cost": null,
+          "marketplace": "Vinted"
+        }
+      }
+    }
+  }
+}
