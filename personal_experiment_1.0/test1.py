@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import tempfile
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from dotenv import load_dotenv
 
 from book_business.buyback.base import ProviderConfigurationError
 from book_business.buyback.momox import MomoxClient
+from book_business.isbn import normalize_isbn
 from book_business.models import Listing
 from book_business.scrapers.market_source import EbayBrowseScraper, EbayConfigurationError
 # TODO: Assicurati che l'import del tuo VintedScraper punti al file corretto
@@ -24,11 +27,74 @@ from momox_connector.reverse_search import (
 MINIMUM_MARGIN = Decimal("4.00")
 
 
+def merge_candidate_sources(
+    input_paths: list[Path], potential_csv: Path, output_path: Path
+) -> int:
+    """Write unique ISBNs from text inputs and the extraction CSV."""
+    seen_isbns: set[str] = set()
+    seen_invalid_lines: set[str] = set()
+    count = 0
+
+    def write_candidate(
+        destination: TextIO, raw_isbn: str, title: str = ""
+    ) -> None:
+        nonlocal count
+        isbn = normalize_isbn(raw_isbn)
+        if isbn is None:
+            invalid_line = f"{raw_isbn} | {title}" if title else raw_isbn
+            if invalid_line and invalid_line not in seen_invalid_lines:
+                destination.write(f"{invalid_line}\n")
+                seen_invalid_lines.add(invalid_line)
+            return
+        if isbn in seen_isbns:
+            return
+        destination.write(f"{isbn} | {title}\n" if title else f"{isbn}\n")
+        seen_isbns.add(isbn)
+        count += 1
+
+    with output_path.open("w", encoding="utf-8") as destination:
+        for input_path in input_paths:
+            if not input_path.is_file():
+                raise FileNotFoundError(f"File titoli e ISBN non trovato: {input_path}")
+            with input_path.open(encoding="utf-8") as source:
+                for line in source:
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    if "|" in line:
+                        raw_isbn, title = (
+                            part.strip() for part in line.split("|", maxsplit=1)
+                        )
+                    else:
+                        raw_isbn, title = line, ""
+                    write_candidate(destination, raw_isbn, title)
+
+        if potential_csv.is_file():
+            with potential_csv.open(encoding="utf-8", newline="") as source:
+                reader = csv.DictReader(source)
+                if not reader.fieldnames or "isbn13" not in reader.fieldnames:
+                    raise ValueError(
+                        f"Il CSV dei libri potenziali non contiene la colonna 'isbn13': "
+                        f"{potential_csv}"
+                    )
+                for row in reader:
+                    raw_isbn = (row.get("isbn13") or "").strip()
+                    if not raw_isbn:
+                        continue
+                    title = (row.get("titolo") or "").strip()
+                    write_candidate(destination, raw_isbn, title)
+        else:
+            print(f"[!] CSV dei libri potenziali non trovato, salto: {potential_csv}")
+
+    return count
+
+
 def find_cheapest_listings(
     valuable_books: dict[str, list[Decimal | str]],
     scrapers: dict[str, Any],
     limit: int = 200,
     output_path: Path | None = None,
+    force_search: bool = False,
 ) -> dict[str, Listing]:
     """Find or reuse the lowest-priced listing for each valued book."""
     if limit < 1:
@@ -58,7 +124,7 @@ def find_cheapest_listings(
         pending_scrapers = {
             name: scraper
             for name, scraper in scrapers.items()
-            if name not in searched_scrapers
+            if force_search or name not in searched_scrapers
         }
         if not pending_scrapers:
             print(f"[=] Ricerca scraper già completata per {isbn}; uso il risultato salvato.")
@@ -282,7 +348,12 @@ def main() -> int:
     parser.add_argument(
         "--reevaluate",
         action="store_true",
-        help="Rivaluta gli ISBN già presenti nel file dei risultati.",
+        help="Rivaluta Momox e ripete le ricerche marketplace anche per gli ISBN già cercati.",
+    )
+    parser.add_argument(
+        "--retry-errors",
+        action="store_true",
+        help="Riprova solo gli ISBN con un errore Momox salvato; --reevaluate rivaluta tutti.",
     )
     parser.add_argument(
         "--reset-status",
@@ -315,15 +386,39 @@ def main() -> int:
             parser.error(str(exc))
 
     load_dotenv()
-    
-    try:
-        # 1. Valutazione Momox
-        valuable_books = evaluate_candidates(
-            args.input,
-            MomoxClient(),
-            output_path=args.output,
-            reevaluate=args.reevaluate or args.reset_all,
+
+    default_input = Path(__file__).with_name("estrazione_libri") / "isbn_candidates.txt"
+    potential_csv = (
+        Path(__file__).with_name("estrazione_libri") / "isbn_potenziali.csv"
+    )
+    input_paths = list(
+        dict.fromkeys(
+            path.resolve()
+            for path in (args.input, default_input)
         )
+    )
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="gp-arbitrage-isbns-") as temp_dir:
+            merged_input = Path(temp_dir) / "isbn_candidates_merged.txt"
+            isbn_count = merge_candidate_sources(
+                input_paths, potential_csv, merged_input
+            )
+            print(
+                f"[*] {isbn_count} ISBN univoci raccolti da "
+                f"{', '.join(str(path) for path in input_paths)}"
+                f" e {potential_csv}"
+            )
+
+            # 1. Valutazione Momox: gli ISBN già valutati vengono riutilizzati
+            # dal file dei risultati, salvo richiesta esplicita di rivalutazione.
+            valuable_books = evaluate_candidates(
+                merged_input,
+                MomoxClient(),
+                output_path=args.output,
+                reevaluate=args.reevaluate or args.reset_all,
+                retry_errors=args.retry_errors,
+            )
         
         if not valuable_books:
             save_opportunities(args.opportunities_output, {}, {})
@@ -347,6 +442,7 @@ def main() -> int:
             active_scrapers,
             limit=args.limit,
             output_path=args.output,
+            force_search=args.reevaluate or args.reset_all,
         )
         save_opportunities(
             args.opportunities_output,

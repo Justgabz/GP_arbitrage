@@ -5,13 +5,12 @@ from __future__ import annotations
 import base64
 import logging
 import os
-import re
 from decimal import Decimal, InvalidOperation
 from typing import Any, Callable
 
 from curl_cffi.requests import RequestsError, Session
 
-from book_business.isbn import find_isbn
+from book_business.isbn import find_isbns, normalize_isbn
 from book_business.models import Listing
 from book_business.scrapers.base import MarketplaceScraper
 
@@ -36,7 +35,7 @@ class EbayBrowseScraper(MarketplaceScraper):
         marketplace_id: str = "EBAY_IT",
         environment: str | None = None,
         session: Session | None = None,
-        delay_range: tuple[float, float] = (1.5, 3.5),
+        delay_range: tuple[float, float] = (0.1, 0.1),
         sleep: Any = None,
         rng: Any = None,
         progress_callback: Callable[[str], None] | None = None,
@@ -105,6 +104,7 @@ class EbayBrowseScraper(MarketplaceScraper):
         page_number = 0
         seen_item_ids: set[str] = set()
         listings: list[Listing] = []
+        requested_isbn = normalize_isbn(query)
 
         while len(listings) < target:
             page_number += 1
@@ -150,14 +150,18 @@ class EbayBrowseScraper(MarketplaceScraper):
                 if price is None:
                     continue
 
-                isbn = _extract_structural_isbn_summary(item)
+                isbn = _extract_structural_isbn_summary(item, requested_isbn)
                 if not isbn and item_id_text:
                     self._report_progress(
                         f"eBay: controllo ISBN nei dettagli dell'annuncio {item_id_text}."
                     )
-                    isbn = self._fetch_isbn_with_fallback(item_id_text, item)
+                    isbn = self._fetch_isbn_with_fallback(
+                        item_id_text, item, requested_isbn
+                    )
                 if not isbn:
                     continue
+                if requested_isbn:
+                    isbn = requested_isbn
 
                 shipping = _shipping_cost(item.get("shippingOptions", []))
                 try:
@@ -176,7 +180,7 @@ class EbayBrowseScraper(MarketplaceScraper):
                     continue
 
             self._report_progress(
-                f"eBay: trovati {len(listings)} annunci con ISBN verificabile su {target} richiesti."
+                f"eBay: trovati {len(listings)} annunci con ISBN corrispondente su {target} richiesti."
             )
             if data.get("total") is not None:
                 total = int(data["total"])
@@ -188,8 +192,13 @@ class EbayBrowseScraper(MarketplaceScraper):
 
         return listings[:target]
 
-    def _fetch_isbn_with_fallback(self, item_id: str, summary_item: dict[str, Any]) -> str | None:
-        """Search ISBNs in the item detail payload and then in all text extracted from the item."""
+    def _fetch_isbn_with_fallback(
+        self,
+        item_id: str,
+        summary_item: dict[str, Any],
+        requested_isbn: str | None = None,
+    ) -> str | None:
+        """Find the requested ISBN anywhere in the item details or summary."""
         detail: dict[str, Any] | None = None
         try:
             resp = self.request(
@@ -203,13 +212,13 @@ class EbayBrowseScraper(MarketplaceScraper):
             resp.raise_for_status()
             if resp.status_code == 200:
                 detail = resp.json()
-                isbn = _extract_isbn_from_detail(detail)
+                isbn = _extract_isbn_from_detail(detail, requested_isbn)
                 if isbn:
                     return isbn
         except (RequestsError, ValueError) as exc:
             logger.warning("Could not fetch eBay item details for %s: %s", item_id, exc)
 
-        return _extract_isbn_from_text(summary_item, detail)
+        return _extract_isbn_from_text(summary_item, detail, requested_isbn)
 
     def _get_access_token(self) -> str:
         if not self.client_id or not self.client_secret:
@@ -228,50 +237,36 @@ class EbayBrowseScraper(MarketplaceScraper):
         return str(response.json()["access_token"])
 
 
-def _extract_structural_isbn_summary(item: dict[str, Any]) -> str | None:
-    """Search the summary payload for ISBN-like values and return the first valid one."""
-    for value in _iter_string_values(item):
-        if (isbn := _extract_isbn_from_text({"text": value}, None)) is not None:
-            return isbn
-    gtin = item.get("gtin") or item.get("upc") or item.get("isbn")
-    if gtin:
-        cleaned = _clean_isbn(gtin)
-        if _is_valid_isbn_candidate(cleaned):
-            return cleaned
-    return None
+def _extract_structural_isbn_summary(
+    item: dict[str, Any], requested_isbn: str | None = None
+) -> str | None:
+    """Search every string in the summary, preferring the requested ISBN."""
+    return _select_isbn(_extract_isbns_from_text(item), requested_isbn)
 
 
-def _extract_isbn_from_detail(detail: dict[str, Any] | None) -> str | None:
+def _extract_isbn_from_detail(
+    detail: dict[str, Any] | None, requested_isbn: str | None = None
+) -> str | None:
     if not isinstance(detail, dict):
         return None
 
-    for key in ("isbn", "isbn13", "ean", "gtin", "upc", "barcode"):
-        value = detail.get(key)
-        if value is None:
-            continue
-        cleaned = _clean_isbn(str(value))
-        if _is_valid_isbn_candidate(cleaned):
-            return cleaned
-
-    for aspect in detail.get("localizedAspects", []) or []:
-        if not isinstance(aspect, dict):
-            continue
-        name = str(aspect.get("name", "")).strip().upper()
-        if name in {"ISBN", "EAN", "UPC", "GTIN", "CODICE ISBN"}:
-            cleaned = _clean_isbn(str(aspect.get("value", "")))
-            if _is_valid_isbn_candidate(cleaned):
-                return cleaned
-
-    for key in ("title", "description", "shortDescription", "subtitle", "productDescription"):
-        candidate = _extract_isbn_from_text({"text": detail.get(key)}, None)
-        if candidate:
-            return candidate
-
-    return _extract_isbn_from_text(detail, None)
+    return _select_isbn(_extract_isbns_from_text(detail), requested_isbn)
 
 
-def _extract_isbn_from_text(item: dict[str, Any] | str, full_description: Any = None) -> str | None:
+def _extract_isbn_from_text(
+    item: dict[str, Any] | str,
+    full_description: Any = None,
+    requested_isbn: str | None = None,
+) -> str | None:
     """Join all text payloads on the item and try ISBN extraction anywhere inside them."""
+    return _select_isbn(
+        _extract_isbns_from_text(item, full_description), requested_isbn
+    )
+
+
+def _extract_isbns_from_text(
+    item: dict[str, Any] | str, full_description: Any = None
+) -> list[str]:
     chunks: list[str] = []
     if isinstance(item, str):
         chunks.append(item)
@@ -280,9 +275,35 @@ def _extract_isbn_from_text(item: dict[str, Any] | str, full_description: Any = 
     if full_description:
         chunks.extend(_iter_string_values(full_description))
     text = " ".join(filter(None, chunks))
-    if not text:
+    return find_isbns(text)
+
+
+def _select_isbn(isbns: list[str], requested_isbn: str | None) -> str | None:
+    if requested_isbn:
+        return next(
+            (isbn for isbn in isbns if _same_isbn(isbn, requested_isbn)),
+            None,
+        )
+    return isbns[0] if isbns else None
+
+
+def _same_isbn(first: str, second: str) -> bool:
+    return _isbn13_for_comparison(first) == _isbn13_for_comparison(second)
+
+
+def _isbn13_for_comparison(isbn: str) -> str | None:
+    normalized = normalize_isbn(isbn)
+    if normalized is None:
         return None
-    return find_isbn(text)
+    if len(normalized) == 13:
+        return normalized
+
+    stem = f"978{normalized[:9]}"
+    checksum = sum(
+        int(digit) * (1 if index % 2 == 0 else 3)
+        for index, digit in enumerate(stem)
+    )
+    return f"{stem}{(10 - checksum % 10) % 10}"
 
 
 def _iter_string_values(value: Any) -> list[str]:
@@ -299,19 +320,6 @@ def _iter_string_values(value: Any) -> list[str]:
             values.extend(_iter_string_values(child))
         return values
     return []
-
-def _clean_isbn(raw: str) -> str:
-    return re.sub(r"[^0-9Xx]", "", str(raw).upper())
-
-
-def _is_valid_isbn_candidate(val: str) -> bool:
-    cleaned = _clean_isbn(val)
-    if len(cleaned) not in (10, 13):
-        return False
-    if len(cleaned) == 10:
-        return cleaned[:-1].isdigit() and cleaned[-1] in "0123456789Xx" and cleaned[:9].isdigit()
-    return cleaned.isdigit()
-
 
 def _decimal_at(value: Any) -> Decimal | None:
     if value is None:

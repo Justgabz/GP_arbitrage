@@ -33,6 +33,7 @@ def evaluate_candidates(
     minimum_price: Decimal = MINIMUM_PRICE,
     output_path: Path = DEFAULT_OUTPUT,
     reevaluate: bool = False,
+    retry_errors: bool = False,
 ) -> dict[str, list[Decimal | str]]:
     """Return valuable ISBNs and persist Momox lookup results for later runs."""
     if not input_path.is_file():
@@ -43,6 +44,8 @@ def evaluate_candidates(
     results = _load_results(output_path)
     valuable_books: dict[str, list[Decimal | str]] = {}
     seen_isbns: set[str] = set()
+    reused_results = 0
+    skipped_errors = 0
 
     with input_path.open(encoding="utf-8") as candidates:
         for line_number, line in enumerate(candidates, start=1):
@@ -70,7 +73,15 @@ def evaluate_candidates(
                 "no_offer",
             }:
                 _add_valuable_book(valuable_books, isbn, previous_result, minimum_price)
-                print(f"[=] ISBN {isbn} già valutato; uso il risultato salvato.")
+                reused_results += 1
+                continue
+            if (
+                not reevaluate
+                and not retry_errors
+                and previous_result
+                and previous_result["status"] == "error"
+            ):
+                skipped_errors += 1
                 continue
 
             print(f"[*] Valutazione ISBN {isbn}...")
@@ -116,6 +127,15 @@ def evaluate_candidates(
             )
             _save_results(output_path, results)
             _add_valuable_book(valuable_books, isbn, results[isbn], minimum_price)
+
+    if reused_results or skipped_errors:
+        summary = f"[=] Momox: riutilizzate {reused_results} valutazioni salvate"
+        if skipped_errors:
+            summary += (
+                f"; saltati {skipped_errors} ISBN con errori memorizzati "
+                "(usa --retry-errors per riprovarli)"
+            )
+        print(f"{summary}.")
 
     return valuable_books
 
@@ -348,6 +368,11 @@ def main() -> int:
         action="store_true",
         help="Rivaluta gli ISBN già presenti nel file dei risultati.",
     )
+    parser.add_argument(
+        "--retry-errors",
+        action="store_true",
+        help="Riprova solo gli ISBN con un errore Momox salvato; --reevaluate rivaluta tutti.",
+    )
     args = parser.parse_args()
 
     load_dotenv()
@@ -357,6 +382,7 @@ def main() -> int:
             MomoxClient(),
             output_path=args.output,
             reevaluate=args.reevaluate,
+            retry_errors=args.retry_errors,
         )
     except (FileNotFoundError, OSError, ProviderConfigurationError, ValueError) as exc:
         parser.error(str(exc))

@@ -29,7 +29,7 @@ class MomoxClient(BuybackProvider):
         api_token: str | None = None,
         client_version: str | None = None,
         session: Any | None = None,
-        delay_range: tuple[float, float] = (1.5, 3.5),
+        delay_range: tuple[float, float] = (0.5, 1.0),
         sleep: Any | None = None,
     ) -> None:
         # Use a persistent session for normal cookies, without impersonation or
@@ -63,7 +63,9 @@ class MomoxClient(BuybackProvider):
         if self.client_version:
             headers["X-CLIENT-VERSION"] = self.client_version
 
-        self._sleep(self._rng.uniform(*self.delay_range))
+        if self._has_requested:
+            self._sleep(self._rng.uniform(*self.delay_range))
+        self._has_requested = True
         try:
             response = self.session.get(
                 self.endpoint,

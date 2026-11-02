@@ -18,17 +18,20 @@ def normalize_isbn(value: str) -> str | None:
 
 def find_isbn(value: str) -> str | None:
     """Find the first checksum-valid ISBN in arbitrary listing text."""
+    isbns = find_isbns(value)
+    return isbns[0] if isbns else None
+
+
+def find_isbns(value: str) -> list[str]:
+    """Find all unique checksum-valid ISBNs in arbitrary listing text."""
     candidates = re.findall(r"(?<!\d)(?:97[89][-\s]?)?(?:\d[-\s]?){9}[\dXx](?!\d)", value)
+    candidates.extend(re.findall(r"(?<!\d)97[89](?:[-\s]?\d){10}(?!\d)", value))
+    isbns: list[str] = []
     for candidate in candidates:
         normalized = normalize_isbn(candidate)
-        if normalized:
-            return normalized
-    candidates_13 = re.findall(r"(?<!\d)97[89](?:[-\s]?\d){10}(?!\d)", value)
-    for candidate in candidates_13:
-        normalized = normalize_isbn(candidate)
-        if normalized:
-            return normalized
-    return None
+        if normalized and normalized not in isbns:
+            isbns.append(normalized)
+    return isbns
 
 
 def _is_valid_isbn10(value: str) -> bool:

@@ -25,23 +25,41 @@ degli scraper:
 Le voci JSON precedenti, prive dei campi degli scraper, restano valide e
 verranno aggiornate quando saranno elaborate.
 
-## UTILIZZO DEI PARAMETRI CLI (`test1.py`)
-Lo script accetta parametri per orchestrare la ricerca e aggiornare il JSON:
+## USO RAPIDO
 
-Posizionali:
-  input                File con la lista ISBN di partenza (default: estrazione_libri/isbn_candidates.txt).
+`test1.py` valuta gli ISBN con Momox e cerca annunci su Vinted/eBay. Per
+impostazione predefinita unisce l'input indicato (o `estrazione_libri/isbn_candidates.txt`)
+con gli ISBN in `estrazione_libri/isbn_potenziali.csv`; riusa i risultati già
+salvati in `momox_connector/momox_results.json`.
 
-Opzionali:
-  --limit INT          Numero max di annunci da esaminare per piattaforma (default: 200).
-  --scrapers LIST      Marketplace da interrogare (attualmente: vinted, ebay).
-  --output PATH        File JSON in cui salvare/leggere lo stato (default: momox_connector/momox_results.json).
-  
-Comandi di Ricalcolo e Reset (`test1.py`):
-  --reevaluate          Forza una nuova chiamata a Momox, mantenendo i risultati scraper.
-  --reset-status        Imposta valutato=false, esito="In Attesa" e cancella i dati scraper.
-  --reset-all           Azzera l'intero JSON e riesegue anche la valutazione Momox.
+  python test1.py [file_isbn] [--scrapers vinted ebay] [--limit 200]
+  --scrapers       sceglie i marketplace (default: entrambi)
+  --limit          massimo di annunci per piattaforma
+  --output         percorso alternativo del JSON
+  --opportunities-output  percorso alternativo del file occasioni
+  --reevaluate     rivaluta Momox e ripete le ricerche marketplace
+  --retry-errors   riprova solo gli ISBN con errori Momox salvati
+  --reset-status   azzera i risultati marketplace, conserva le valutazioni Momox
+  --reset-all      azzera tutto il JSON e rivaluta gli ISBN
 
-Esempi:
-  python test1.py --reset-status
-  python test1.py --reevaluate
-  python test1.py --reset-all
+Gli errori Momox salvati vengono saltati di default. Usa `--retry-errors` per
+riprovarli; `--reevaluate` rivaluta invece tutti gli ISBN.
+
+Le richieste consecutive a Momox ed eBay attendono casualmente 0,5-1 secondo;
+la prima richiesta non attende. Se il servizio risponde con accesso negato o
+rate limit, interrompi la scansione.
+
+`estrai_altri_libri.py` raccoglie nuovi ISBN e salva CSV/TXT, saltando i
+duplicati. Senza `--catalog` parte da Concorsi Simone, poi Universitaria,
+Novità e infine le 30 ricerche Open Library. Open Library cerca soprattutto
+testi medici e giuridici; le pagine dei libri contribuiscono al punteggio.
+
+  python estrazione_libri/estrai_altri_libri.py [--catalog tutti|concorsi|universitaria|novita|openlibrary] [--limit N]
+  --catalog       sceglie la fonte; `openlibrary` esegue solo le ricerche OL
+  --limit         massimo di nuovi ISBN (senza limite, continua fino alla fine)
+  --resume        riprende dal checkpoint, comportamento predefinito
+  --restart       ignora il checkpoint, senza cancellare ISBN già salvati
+  --list-catalogs mostra le fonti configurate
+
+I risultati dello scraper sono candidati: verifica sempre il prezzo su Momox.
+Per tutte le opzioni: aggiungi `--help` al comando.

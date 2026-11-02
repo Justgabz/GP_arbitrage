@@ -10,8 +10,10 @@ principale in `../src/book_business/`.
 - **Momox**: cerca il prezzo di riacquisto per ISBN e conserva anche le risposte
   senza offerta e gli errori.
 - **Vinted**: cerca gli annunci usando `vinted_scraper`.
-- **eBay**: cerca tramite Browse API e accetta solo gli annunci il cui ISBN
-  verificato corrisponde a quello richiesto.
+- **eBay**: cerca tramite Browse API e accetta gli annunci in cui l'ISBN cercato
+  (anche nella forma equivalente ISBN-10/ISBN-13) compare nei dati testuali o
+  strutturati restituiti per l'annuncio. I risultati restano da verificare
+  manualmente.
 - **Subito**: non è ancora integrato nel flusso. `subito_connector/` è vuota e
   `test1.py` al momento accetta solo `vinted` ed `ebay`.
 
@@ -92,6 +94,11 @@ un'API pubblica supportata: usalo solo se sei autorizzato. Se il servizio
 nega l'accesso o applica un rate limit, interrompi l'uso; il progetto non
 aggira CAPTCHA o blocchi.
 
+Le richieste consecutive a Momox ed eBay hanno una pausa casuale predefinita
+tra 0,5 e 1 secondo; la prima richiesta non attende. Se ricevi risposte di
+accesso negato o rate limit, interrompi la scansione invece di ridurre ancora
+la pausa.
+
 ## File di input
 
 Il file predefinito è `estrazione_libri/isbn_candidates.txt`, relativo alla
@@ -102,6 +109,33 @@ validi vengono ignorati; gli ISBN duplicati sono elaborati una volta sola.
 Se Momox restituisce il titolo del prodotto, quello ha la precedenza sul titolo
 del file. Senza titolo disponibile viene usato il valore
 `TITOLO_NON_TROVATO`.
+
+### Cercare nuovi ISBN potenzialmente di alto valore
+
+`estrazione_libri/estrai_altri_libri.py` mantiene la scansione dei cataloghi
+Edizioni Simone e aggiunge 30 ricerche mirate su Open Library, filtrate per
+lingua italiana o inglese in base al titolo. Le ricerche coprono soprattutto
+manuali e atlanti medici (medicina interna, anatomia,
+chirurgia, patologia e farmacologia), oltre a codici giuridici e testi per le
+professioni sanitarie, aree emerse tra le offerte Momox più alte già raccolte.
+Il punteggio dà priorità anche ai libri corposi quando Open Library indica il
+numero di pagine. È una stima per ordinare i candidati, non una previsione del
+prezzo Momox: ISBN e disponibilità vanno verificati da Momox.
+
+Per avviare subito le nuove ricerche, senza riscorrere prima Simone:
+
+```bash
+python estrazione_libri/estrai_altri_libri.py --catalog openlibrary --limit 50
+```
+
+Il limite è il numero di nuovi ISBN per esecuzione. Le ricerche usano il
+checkpoint esistente, non cancellano i risultati e saltano ISBN già nel CSV/TXT.
+Per vedere le fonti e le opzioni:
+
+```bash
+python estrazione_libri/estrai_altri_libri.py --list-catalogs
+python estrazione_libri/estrai_altri_libri.py --help
+```
 
 ### Arricchire gli ISBN con i titoli (facoltativo)
 
@@ -190,6 +224,11 @@ Per passare un file diverso o ignorare le valutazioni Momox già salvate:
 python -m momox_connector.reverse_search ./estrazione_libri/altri_isbn.txt
 python -m momox_connector.reverse_search --reevaluate
 ```
+
+Gli ISBN con errori Momox già salvati vengono saltati per impostazione
+predefinita, come le altre voci in cache, e non sono considerati offerte.
+Usa `--retry-errors` per riprovare solo questi ISBN; `--reevaluate` ripete
+invece tutte le valutazioni.
 
 Questi comandi non cercano annunci sui marketplace. `test1.py` esegue invece
 prima la valutazione Momox e poi la ricerca degli annunci.

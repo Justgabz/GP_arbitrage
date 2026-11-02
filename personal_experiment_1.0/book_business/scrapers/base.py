@@ -21,7 +21,7 @@ class MarketplaceScraper(ABC):
         self,
         *,
         session: Session | None = None,
-        delay_range: tuple[float, float] = (1.5, 3.5),
+        delay_range: tuple[float, float] = (0.5, 1.0),
         sleep: Any = time.sleep,
         rng: Any = random,
     ) -> None:
