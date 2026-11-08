@@ -314,9 +314,11 @@ def _scan_loop(
     min_price: Decimal | None,
     min_price_by_type: dict[str, Decimal],
     default_min_price: Decimal,
+    csv_path: Path | None = None,
 ) -> int:
     print("Modalità scanner: invia un ISBN/EAN e premi Invio. Ctrl+D per uscire.")
     selected: list[MediaItem] = []
+    total = Decimal("0")
     while True:
         try:
             raw = input("> ").strip()
@@ -337,7 +339,8 @@ def _scan_loop(
             reevaluate=False,
             retry_errors=True,
         )
-        save_results(results, output_path)
+        if not item.cached:
+            save_results(results, output_path)
         if item.available:
             threshold = (
                 min_price
@@ -351,6 +354,7 @@ def _scan_loop(
             )
             if marker == "OK":
                 selected.append(item)
+                total += item.price
         elif item.status == "no_offer":
             print(f"[no offerta] {item.item_type}: {item.title}")
         else:
@@ -359,6 +363,9 @@ def _scan_loop(
         print(f"\nCandidati sopra soglia in questa sessione: {len(selected)}")
         for item in selected:
             print(f"  €{item.price:.2f}  {item.item_type:<8} {item.identifier}  {item.title}")
+        print(f"Totale Momox stimato: €{total:.2f}")
+        if csv_path:
+            export_csv(selected, csv_path)
     return 0
 
 
@@ -464,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.min_price,
                 min_price_by_type,
                 default_min_price,
+                csv_path=args.csv,
             )
 
         candidates = parse_candidates(args.input)

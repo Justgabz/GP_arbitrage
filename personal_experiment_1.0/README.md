@@ -463,8 +463,13 @@ python global_arbitrage.py --scan
 
 La modalità `--scan` è pensata per un lettore di codici a barre (USB o Bluetooth):
 è utile nei mercatini e nei negozi dell'usato per sapere subito quanto paga
-Momox. Il comando mostra tipo, prezzo, `demand_rating` e titolo, e tiene un
-riepilogo dei candidati sopra soglia della sessione.
+Momox. Il comando mostra tipo, prezzo, `demand_rating` e titolo, tiene un
+riepilogo dei candidati sopra soglia e un totale Momox stimato. Con `--csv`
+esporta la lista della sessione:
+
+```bash
+python global_arbitrage.py --scan --types game,cd,dvd --csv data/scan_oggi.csv
+```
 
 Le soglie sono in `config/settings.toml`:
 

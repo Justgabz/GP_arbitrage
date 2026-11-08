@@ -44,7 +44,7 @@ vinili. Per valutare codici a barre generici usa `global_arbitrage.py`.
   python global_arbitrage.py estrazione_libri/ean_candidates.txt --types game --csv data/opportunita_media.csv
 
   # modalità scanner per lettore di codici a barre: ogni Invio valuta un codice
-  python global_arbitrage.py --scan
+  python global_arbitrage.py --scan --csv data/scan_oggi.csv
 
   # correggi i vecchi falsi errori "Momox response contains no price"
   python global_arbitrage.py --reclassify-errors
