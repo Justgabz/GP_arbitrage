@@ -24,7 +24,7 @@ def main() -> int:
         help="ID categoria eBay (anche più ID separati da virgola; vuoto per nessun filtro).",
     )
     parser.add_argument("--currency", default="EUR", help="Valuta del prezzo; vuoto per tutte.")
-    parser.add_argument("--condition", default="USED|VERY_GOOD|GOOD|ACCEPTABLE|LIKE_NEW", help="Condizione eBay; vuoto per tutte.")
+    parser.add_argument("--condition", default="USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE", help="Condizione eBay; vuoto per tutte.")
     parser.add_argument(
         "--buying-option",
         action="append",

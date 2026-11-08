@@ -75,9 +75,12 @@ class EbayBrowseScraper(MarketplaceScraper):
         min_price: float = 0,
         category_ids: str | None = "171243",
         currency: str | None = "EUR",
-        condition: str | None = "USED",
+        condition: str | None = (
+            "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
+        ),
         buying_options: tuple[str, ...] = ("FIXED_PRICE",),
         sort: str | None = "bestMatch",
+        require_isbn: bool = True,
     ) -> list[Listing]:
         if not self.client_id or not self.client_secret:
             raise EbayConfigurationError("Set EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to use eBay Browse API.")
@@ -151,15 +154,22 @@ class EbayBrowseScraper(MarketplaceScraper):
                     continue
 
                 isbn = _extract_structural_isbn_summary(item, requested_isbn)
-                if not isbn and item_id_text:
-                    self._report_progress(
-                        f"eBay: controllo ISBN nei dettagli dell'annuncio {item_id_text}."
-                    )
-                    isbn = self._fetch_isbn_with_fallback(
-                        item_id_text, item, requested_isbn
-                    )
-                if not isbn:
-                    continue
+                if require_isbn:
+                    if not isbn and item_id_text:
+                        self._report_progress(
+                            f"eBay: controllo ISBN nei dettagli dell'annuncio {item_id_text}."
+                        )
+                        isbn = self._fetch_isbn_with_fallback(
+                            item_id_text, item, requested_isbn
+                        )
+                    if not isbn:
+                        continue
+                elif not isbn:
+                    # Nessuna verifica extra: se stiamo cercando un ISBN,
+                    # consideriamo valido l'annuncio restituito dalla query.
+                    isbn = requested_isbn
+                    if not isbn:
+                        continue
                 if requested_isbn:
                     isbn = requested_isbn
 

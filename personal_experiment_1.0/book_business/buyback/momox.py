@@ -7,6 +7,7 @@ developer API. Use it only when authorized, and stop if Momox denies access.
 from __future__ import annotations
 
 import json
+import logging
 import os
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -17,6 +18,9 @@ from curl_cffi.requests import RequestsError, Session
 from book_business.buyback.base import BuybackProvider, ProviderConfigurationError
 from book_business.isbn import normalize_isbn
 from book_business.models import BuybackResult
+from book_business.rate_limit import AdaptiveDelay
+
+logger = logging.getLogger(__name__)
 
 
 class MomoxClient(BuybackProvider):
@@ -29,21 +33,32 @@ class MomoxClient(BuybackProvider):
         api_token: str | None = None,
         client_version: str | None = None,
         session: Any | None = None,
-        delay_range: tuple[float, float] = (0.5, 1.0),
+        min_delay: float = 0.2,
+        max_delay: float = 10.0,
+        retries: int = 3,
         sleep: Any | None = None,
     ) -> None:
+        if retries < 0:
+            raise ValueError("retries non può essere negativo")
         # Use a persistent session for normal cookies, without impersonation or
         # challenge-page/bootstrap workarounds.
         super().__init__(
             None,
             session=session or Session(impersonate="chrome"),
-            attempts=1,
-            delay_range=delay_range,
+            attempts=retries + 1,
+            delay_range=(min_delay, max_delay),
             **({"sleep": sleep} if sleep is not None else {}),
         )
         token = os.getenv("MOMOX_API_TOKEN", "") if api_token is None else api_token
         self.api_token = token.strip()
         self.client_version = (client_version or os.getenv("MOMOX_CLIENT_VERSION", "")).strip()
+        self.retries = retries
+        self.throttle = AdaptiveDelay(
+            min_delay=min_delay,
+            max_delay=max_delay,
+            sleep=self._sleep,
+            rng=self._rng,
+        )
 
     def lookup(self, isbn: str ) -> BuybackResult:
         normalized = normalize_isbn(isbn)
@@ -63,24 +78,43 @@ class MomoxClient(BuybackProvider):
         if self.client_version:
             headers["X-CLIENT-VERSION"] = self.client_version
 
-        if self._has_requested:
-            self._sleep(self._rng.uniform(*self.delay_range))
-        self._has_requested = True
-        try:
-            response = self.session.get(
-                self.endpoint,
-                params={"ean": ean},
-                headers=headers,
-                timeout=10,
-            )
-        except RequestsError as exc:
-            return self._failure(normalized, f"network error: {exc}")
+        response = None
+        for attempt in range(self.retries + 1):
+            self.throttle.wait()
+            try:
+                response = self.session.get(
+                    self.endpoint,
+                    params={"ean": ean},
+                    headers=headers,
+                    timeout=10,
+                )
+            except RequestsError as exc:
+                if attempt < self.retries:
+                    self.throttle.slow_down()
+                    logger.warning(
+                        "Momox: errore di rete per %s, riprovo tra poco: %s",
+                        normalized,
+                        exc,
+                    )
+                    continue
+                return self._failure(normalized, f"network error: {exc}")
 
-        if response.status_code in (403, 429):
-            return self._failure(
-                normalized,
-                f"HTTP {response.status_code} (access denied or rate limited); request stopped",
-            )
+            if response.status_code in (403, 429) or response.status_code >= 500:
+                if attempt < self.retries:
+                    self.throttle.slow_down()
+                    logger.warning(
+                        "Momox: HTTP %s per %s, rallento e riprovo.",
+                        response.status_code,
+                        normalized,
+                    )
+                    continue
+                return self._failure(
+                    normalized,
+                    f"HTTP {response.status_code} (access denied or rate limited); request stopped",
+                )
+            break
+
+        self.throttle.speed_up()
         try:
             response.raise_for_status()
             data = response.json()

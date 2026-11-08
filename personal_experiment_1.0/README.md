@@ -20,7 +20,7 @@ principale in `../src/book_business/`.
 Il flusso principale è in `test1.py`; i modelli condivisi sono in
 `book_business/models.py`, la ricerca eBay in
 `book_business/scrapers/market_source.py` e le valutazioni Momox in
-`momox_connector/reverse_search.py`.
+`momox_connector/momox_search.py`.
 
 ## Requisiti
 
@@ -94,10 +94,51 @@ un'API pubblica supportata: usalo solo se sei autorizzato. Se il servizio
 nega l'accesso o applica un rate limit, interrompi l'uso; il progetto non
 aggira CAPTCHA o blocchi.
 
-Le richieste consecutive a Momox ed eBay hanno una pausa casuale predefinita
-tra 0,5 e 1 secondo; la prima richiesta non attende. Se ricevi risposte di
-accesso negato o rate limit, interrompi la scansione invece di ridurre ancora
-la pausa.
+Le richieste consecutive a Momox ed eBay hanno pause configurabili. Per Momox
+fanno fede `momox.request_delay` e `momox.request_max_delay` in
+`config/settings.toml`; eBay applica una pausa casuale predefinita tra 0,5 e 1
+secondo. Se ricevi risposte di accesso negato o rate limit, interrompi la
+scansione invece di ridurre ancora la pausa.
+
+## Configurazione applicativa
+
+Le impostazioni non segrete stanno in `config/settings.toml` (formato TOML) e
+vengono lette all'avvio di ogni script. Credenziali e token restano invece nel
+file `.env`.
+
+```toml
+[momox]
+# Soglia Momox per passare alla ricerca annunci (test1.py).
+search_min_price = 6.50
+# Soglia usata dalla scansione Vinted in --mode evaluate.
+potential_min_price = 6.00
+
+[opportunities]
+min_gross_margin = 4.00
+
+[catalogs.vinted]
+max_pages = 10
+request_delay = 1.5
+```
+
+Le sezioni `revaluation`, `title_lookup` e `catalogs.vinted.searches` sono già
+presenti come predisposizione: `revaluation` non è ancora usata da nessuno
+script, mentre `title_lookup` e `catalogs.vinted` alimentano i valori
+predefiniti di `vinted_reverse_search.py` (sovrascrivibili da CLI). Per
+sostituire le query Vinted predefinite basta popolare `catalogs.vinted.searches`.
+
+Comandi di supporto:
+
+```bash
+python config_cli.py validate       # controlla sintassi e valori
+python config_cli.py show           # mostra la configurazione effettiva
+python config_cli.py path           # indica il file usato
+python config_cli.py get momox.search_min_price
+```
+
+Il percorso del file può essere cambiato con la variabile d'ambiente
+`ARBITRAGE_CONFIG` (utile per profili o test). Dopo una modifica riavvia lo
+script: i valori vengono letti una sola volta per processo.
 
 ## File di input
 
@@ -105,6 +146,15 @@ Il file predefinito è `estrazione_libri/isbn_candidates.txt`, relativo alla
 directory `personal_experiment/`. Accetta un ISBN per riga oppure il formato
 `ISBN | Titolo`. Le righe vuote, quelle che iniziano con `#` e gli ISBN non
 validi vengono ignorati; gli ISBN duplicati sono elaborati una volta sola.
+
+Per impostazione predefinita `test1.py` unisce sempre anche
+`estrazione_libri/isbn_candidates.txt` e `estrazione_libri/isbn_potenziali.csv`.
+Usa `--no-extra-inputs` per elaborare **solo** il file indicato, senza le due
+fonti aggiuntive:
+
+```bash
+python test1.py estrazione_libri/isbn_potenziali.txt --no-extra-inputs
+```
 
 Se Momox restituisce il titolo del prodotto, quello ha la precedenza sul titolo
 del file. Senza titolo disponibile viene usato il valore
@@ -170,11 +220,18 @@ python test1.py
 Il comando:
 
 1. controlla gli ISBN con Momox;
-2. considera per la ricerca di annunci le offerte Momox superiori a 8 euro;
+2. considera per la ricerca di annunci le offerte Momox superiori alla soglia
+   `momox.search_min_price` (default €6,50);
 3. interroga Vinted ed eBay (entrambi sono selezionati per impostazione
-   predefinita);
-4. salva i risultati nel JSON e le occasioni con margine lordo superiore a 4
-   euro nel file `occasioni.txt`.
+   predefinita, salvo disattivazione in `config/settings.toml`);
+4. salva i risultati nel JSON e tutti gli annunci con margine lordo superiore
+   a `opportunities.min_gross_margin` (default €4,00) nel file `occasioni.txt`
+   (non solo il più economico per ISBN), ordinati per rapporto costo/Momox
+   crescente.
+
+`occasioni.txt` mette in cima le occasioni con il rapporto più basso tra prezzo
+di acquisto e valutazione Momox (es. 3/15 prima di 50/80). A parità di rapporto
+viene prima il margine assoluto maggiore.
 
 Per scegliere gli scraper:
 
@@ -185,10 +242,16 @@ python test1.py --scrapers vinted ebay
 ```
 
 `--limit` imposta il numero massimo di annunci eBay da esaminare per ISBN; lo
-scraper Vinted attuale non applica questo limite. eBay non limita il prezzo
-massimo alla valutazione Momox. Il margine riportato è lordo e non sottrae i
-costi di spedizione. Il file delle occasioni usa il miglior annuncio
-complessivo, non genera una sezione separata per ogni marketplace.
+scraper Vinted non applica questo limite perché scorre tutte le pagine
+disponibili (fino a `catalogs.vinted.max_pages`, default 10, con pausa
+`catalogs.vinted.request_delay` e stop su HTTP 400, pagina vuota o pagina
+ripetuta). eBay non limita il prezzo massimo alla valutazione Momox. Il margine
+riportato è lordo e non sottrae i costi di spedizione. La soglia è strettamente
+superiore a `opportunities.min_gross_margin` (default €4,00). Il JSON conserva
+tutti gli annunci trovati per ISBN, oltre ai campi preesistenti con il miglior
+annuncio complessivo e il migliore per marketplace. Gli archivi creati prima di questa modifica
+contengono solo i migliori annunci; per ricercare di nuovo i marketplace senza
+cancellare le valutazioni Momox, esegui `python test1.py --reset-status`.
 
 Opzioni utili:
 
@@ -202,14 +265,48 @@ python test1.py ./estrazione_libri/altri_isbn.txt
 python test1.py --limit 50 \
   --output ./momox_connector/risultati.json \
   --opportunities-output ./occasioni_personalizzate.txt
+
+# Testa la paginazione Vinted su un solo ISBN (senza Momox/eBay)
+python test1.py --test-vinted-isbn 9788891444301
+
+# Forza 1 annuncio per pagina per verificare più pagine
+python test1.py --test-vinted-isbn 9788891444301 --vinted-per-page 1
+
+# Regola il throttle adattivo di Momox
+python test1.py --momox-delay 0.2 --momox-max-delay 10 --momox-retries 3
 ```
+
+Momox usa un ritardo adattivo: parte da `--momox-delay` (default 0,2 s, prima
+richiesta immediata), raddoppia su HTTP 403/429/5xx o errori di rete fino a
+`--momox-max-delay` (default 10 s), riprova fino a `--momox-retries` volte
+(default 3) e poi recupera gradualmente. Un intervallo fisso di 0,5 s non
+garantisce di evitare i blocchi.
+
+`--test-vinted-isbn` stampa il numero di annunci letto per ogni pagina e termina
+senza interrogare Momox o eBay. `--vinted-max-pages` (default 10) e
+`--vinted-per-page` (default: 96, dimensione scelta da Vinted) controllano la
+paginazione anche nel flusso normale.
+
+## Selftest
+
+`selftest.py` controlla moduli e scraper senza modificare i dati:
+
+```bash
+python selftest.py            # offline, nessuna rete
+python selftest.py --live     # aggiunge Vinted, eBay, Momox, Comprovendolibri
+python selftest.py --list     # elenca i controlli
+```
+
+Ogni controllo riporta `[ OK ]`, `[SKIP]` o `[FAIL]`; l'exit code è 1 se
+almeno un controllo fallisce. `subito` risulta SKIP perché il connettore non è
+ancora implementato.
 
 ## Valutazioni Momox senza ricerca marketplace
 
 Per valutare l'elenco predefinito senza avviare gli scraper:
 
 ```bash
-python -m momox_connector.reverse_search
+python -m momox_connector.momox_search
 ```
 
 Per controllare un singolo ISBN:
@@ -218,11 +315,14 @@ Per controllare un singolo ISBN:
 python -m momox_connector.momox_lookup 9780306406157
 ```
 
+Il modulo si chiama ora `momox_search.py`; `reverse_search.py` resta come
+compatibilità per gli import e i comandi precedenti.
+
 Per passare un file diverso o ignorare le valutazioni Momox già salvate:
 
 ```bash
-python -m momox_connector.reverse_search ./estrazione_libri/altri_isbn.txt
-python -m momox_connector.reverse_search --reevaluate
+python -m momox_connector.momox_search ./estrazione_libri/altri_isbn.txt
+python -m momox_connector.momox_search --reevaluate
 ```
 
 Gli ISBN con errori Momox già salvati vengono saltati per impostazione
@@ -232,6 +332,113 @@ invece tutte le valutazioni.
 
 Questi comandi non cercano annunci sui marketplace. `test1.py` esegue invece
 prima la valutazione Momox e poi la ricerca degli annunci.
+
+## Ricerca inversa: Vinted verso ISBN/Momox
+
+Lo script è nella root del progetto: `vinted_reverse_search.py`.
+
+Il flusso predefinito **non scarica le pagine dettaglio degli annunci**. Prende
+i titoli restituiti dalla ricerca Vinted, prova a ricavare l'ISBN dal titolo con
+Google Books (se `GOOGLE_BOOKS_API_KEY` è configurata) e poi con Open Library,
+e salva i risultati in `estrazione_libri/isbn_potenziali.txt`:
+
+```bash
+python vinted_reverse_search.py
+```
+
+Per estrarre e valutare subito con Momox, aggiornando anche il JSON:
+
+```bash
+python vinted_reverse_search.py --mode evaluate
+```
+
+Per valutare in un secondo momento gli ISBN estratti con `test1.py`:
+
+```bash
+python test1.py estrazione_libri/isbn_potenziali.txt
+```
+
+`--output` cambia il JSON delle valutazioni (usato solo da `--mode evaluate`);
+`--potentials-output` cambia il TXT dei potenziali:
+
+```bash
+python vinted_reverse_search.py --mode evaluate \
+  --output ./momox_connector/momox_results.json \
+  --potentials-output ./estrazione_libri/isbn_potenziali.txt
+```
+
+Le ricerche partono da `concorso`, `universita` e `medicina`, poi proseguono con
+altri argomenti accademici, medici e giuridici nell'ordine definito nello
+script, limitandosi al catalogo Vinted "Libri e media". Per ogni ricerca esamina
+fino a 10 pagine: Vinted ha rifiutato la pagina 11 con HTTP 400. `--max-pages`
+riduce il numero di pagine per ricerca.
+
+Perché non si scaricano più le pagine dettaglio: la ricerca Vinted restituisce
+solo il titolo, quindi la versione precedente apriva una pagina `/items/{id}` per
+ogni annuncio senza ISBN nel titolo. Con 96 annunci per pagina, 10 pagine e
+decine di ricerche sono migliaia di richieste ravvicinate: DataDome le
+interpreta come traffico automatico e risponde `403`/`429`. I lunghi cooldown
+rendevano anche lo script apparentemente bloccato. La risoluzione del titolo usa
+API pubbliche e la cache, quindi non tocca le pagine annuncio.
+
+`--title-source` sceglie la fonte (`auto`, `google`, `openlibrary`, `none`),
+`--title-delay` regola l'attesa tra le richieste ai cataloghi,
+`--title-min-score` imposta il filtro di somiglianza del titolo e
+`--title-cache` cambia il file
+`estrazione_libri/title_isbn_cache.json`. Ogni titolo viene cercato una sola
+volta; le risposte senza corrispondenza sicura vengono memorizzate e non
+riprovate. Con `--title-source none` vengono salvati solo gli ISBN scritti
+direttamente nei titoli.
+
+Di default vengono salvati **tutti i candidati** trovati per ogni titolo, cioè
+tutte le edizioni: è la modalità "più ISBN possibili". Qualche ISBN potrà essere
+di un'edizione diversa o non pertinente, ma verrà comunque valutato e potrà
+essere scartato dopo. Il filtro predefinito è `0` (restano esclusi solo i
+risultati senza almeno due parole in comune); usa `--title-min-score` per alzarlo.
+
+```bash
+# default: tutte le edizioni, nessun filtro (soglia 0)
+python vinted_reverse_search.py
+
+# tutte le edizioni ma solo con somiglianza >= 0.65
+python vinted_reverse_search.py --title-min-score 0.65
+
+# al massimo 5 ISBN per titolo, solo Google Books (una richiesta per titolo)
+python vinted_reverse_search.py --max-editions 5 --title-source google
+
+# vecchio comportamento: un solo ISBN per titolo (miglior match)
+python vinted_reverse_search.py --best-only
+```
+
+`--max-editions N` limita quanti ISBN salvare per singolo titolo (`0` = nessun
+limite). `--best-only` ripristina la scelta del singolo ISBN migliore e riporta
+la soglia predefinita a `0.65`. `--all-editions` resta accettato per
+compatibilità, ma è già il comportamento predefinito.
+
+La cache esistente viene aggiornata al primo passaggio: i titoli già risolti con
+la vecchia modalità vengono ricercati di nuovo una volta per recuperare tutte le
+edizioni. **Gli ISBN già presenti nel TXT vengono letti all'avvio e saltati**:
+non vengono riscritti né rivalutati con Momox. Anche i duplicati trovati nella
+stessa esecuzione vengono salvati una sola volta.
+
+In `--mode evaluate` ogni ISBN nuovo comporta una chiamata Momox: per
+massimizzare la raccolta conviene usare la modalità `isbn` e valutare in seguito
+con `test1.py`.
+
+`--details` riattiva il vecchio download delle pagine dettaglio (sconsigliato:
+è la causa dei blocchi). In quel caso `--detail-delay`, `--detail-workers`,
+`--max-vinted-price` e `--item-cache` regolano il comportamento. Le pagine
+dettaglio non vengono più ritentate a lungo su `403`; al primo blocco la
+scansione si ferma e conserva la cache parziale.
+
+In `--mode evaluate` gli ISBN validi trovati vengono valutati una sola volta per
+esecuzione; `--momox-delay`, `--momox-max-delay` e `--momox-retries` regolano il
+throttle adattivo di Momox. Le valutazioni Momox già salvate in
+`momox_connector/momox_results.json` vengono riutilizzate, mentre quelle
+mancanti vengono richieste e salvate nel JSON subito dopo ogni singolo ISBN. Gli
+ISBN sopra soglia sono aggiunti al TXT senza duplicati. `Ctrl+C` interrompe la
+scansione senza perdere le valutazioni e la cache titoli già completate; in caso
+di accesso negato o rate limit Momox la scansione si ferma.
 
 ## Ricerca eBay indipendente
 
@@ -354,7 +561,9 @@ restituisce annunci con ISBN verificato e supporta `limit` e ordinamento per
 prezzo.
 
 `vinted_connector/scraper_working.py` è l'implementazione Vinted usata dal
-flusso. `scraper.py`, `scraper3.py` e `scraper_No1.py` sono prove alternative e
+flusso e scorre automaticamente le pagine dei risultati (fino a 10, con stop su
+HTTP 400, pagina vuota o pagina ripetuta). `scraper.py`, `scraper3.py` e
+`scraper_No1.py` sono prove alternative e
 non vengono selezionate. Anche `comprovendolibri_connector/` non è integrato:
 per usarlo nel flusso servono un'interfaccia compatibile con `Listing` e le
 modifiche elencate sopra.

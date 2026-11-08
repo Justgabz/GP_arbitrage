@@ -1,0 +1,4 @@
+cose da analizzare:
+1)come salva gli isbn potenziali e secondo quale criterio nel file txt
+2)cosa usa e come fa effettivamente a trovare gli isbn dato il titolo(specialmente se per un titolo ci sono piu edizioni)
+3)cosa indica (google,x%)

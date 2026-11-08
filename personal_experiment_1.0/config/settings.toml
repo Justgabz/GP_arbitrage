@@ -1,0 +1,93 @@
+# Configurazione applicativa di GP Arbitrage.
+#
+# Questo file contiene impostazioni NON segrete.
+# Token e credenziali restano in .env.
+# Dopo una modifica, riavvia lo script per applicare i nuovi valori.
+#
+# Verifica la configurazione con:
+#   python config_cli.py validate
+#   python config_cli.py show
+#   python config_cli.py get momox.search_min_price
+
+version = 1
+
+[general]
+currency = "EUR"
+timezone = "UTC"
+
+[momox]
+# Soglia minima di offerta Momox per passare alla ricerca annunci.
+# Usata da test1.py: sotto questa soglia il libro non viene cercato sui marketplace.
+search_min_price = 6.50
+
+# Soglia usata dalla scansione Vinted in --mode evaluate per salvare un ISBN
+# tra i potenziali. Non è la soglia di ricerca marketplace.
+potential_min_price = 6.00
+
+# Parametri del client Momox.
+request_delay = 0.2
+request_max_delay = 10.0
+retries = 3
+
+[opportunities]
+# Margine lordo minimo (Momox - prezzo annuncio) per salvare un'occasione.
+min_gross_margin = 4.00
+
+[revaluation]
+# Predisposto per il futuro: al momento nessuno script usa ancora questi valori.
+# enabled = false significa che la rivalutazione periodica non è attiva.
+enabled = false
+no_offer_days = 180
+error_backoff_days = 7
+
+# Fasce di rivalutazione, dalla più alta alla più bassa.
+# Serviranno quando verrà implementato lo scheduler del triage.
+[[revaluation.tiers]]
+name = "hot"
+min_price = 20.00
+days = 14
+
+[[revaluation.tiers]]
+name = "warm"
+min_price = 8.00
+days = 30
+
+[[revaluation.tiers]]
+name = "watch"
+min_price = 3.00
+days = 60
+
+[[revaluation.tiers]]
+name = "dormant"
+min_price = 0.00
+days = 180
+
+[catalogs.vinted]
+enabled = true
+max_pages = 10
+per_page = 96
+book_catalog_id = "2309"
+request_delay = 1.5
+# Vuoto = usa le query predefinite in vinted_reverse_search.py.
+# Popola la lista per sostituirle completamente.
+searches = []
+
+[catalogs.ebay]
+enabled = true
+
+[title_lookup]
+# Predisposto per il futuro.
+sources = ["auto"]
+delay = 1.0
+min_score = 0.0
+max_editions = 0
+
+[paths]
+candidates = "estrazione_libri/isbn_candidates.txt"
+potential_csv = "estrazione_libri/isbn_potenziali.csv"
+potentials = "estrazione_libri/isbn_potenziali.txt"
+results = "momox_connector/momox_results.json"
+item_cache = "estrazione_libri/vinted_item_cache.json"
+title_cache = "estrazione_libri/title_isbn_cache.json"
+opportunities = "occasioni.txt"
+data_dir = "data"
