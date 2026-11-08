@@ -5,3 +5,5 @@ __pycache__/
 .env
 .env.*
 !.env.example
+personal_experiment_1.0/estrazione_libri/vinted_item_cache.json
+personal_experiment_1.0/estrazione_libri/title_isbn_cache.json
