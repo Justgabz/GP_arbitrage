@@ -109,8 +109,12 @@ def find_listings(
 
     for isbn, momox_data in valuable_books.items():
         title = str(momox_data[1])
-        print(f"\n[*] Ricerca globale per ISBN {isbn} ({title})...")
         saved_book = saved_results.get(isbn, {})
+        item_type = saved_book.get("item_type") or ("book" if isbn.startswith(("978", "979")) else "unknown")
+        if item_type != "book":
+            print(f"[=] Salto {isbn}: è un elemento '{item_type}', non un libro.")
+            continue
+        print(f"\n[*] Ricerca globale per ISBN {isbn} ({title})...")
         searched_scrapers = set(saved_book.get("scrapers_searched", []))
         all_matching_listings: list[Listing] = []
         best_listings: dict[str, dict[str, str | None]] = saved_book.get(

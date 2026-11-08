@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from curl_cffi.requests import RequestsError, Session
 
-from book_business.isbn import normalize_isbn
+from book_business.identifiers import normalize_identifier
 from book_business.models import BuybackResult
 
 logger = logging.getLogger(__name__)
@@ -49,9 +49,9 @@ class BuybackProvider(ABC):
         self._has_requested = False
 
     def lookup(self, isbn: str) -> BuybackResult:
-        normalized = normalize_isbn(isbn)
+        normalized = normalize_identifier(isbn)
         if normalized is None:
-            raise ValueError(f"Invalid ISBN: {isbn!r}")
+            raise ValueError(f"Invalid ISBN/EAN: {isbn!r}")
         if not self.endpoint_template or "{isbn}" not in self.endpoint_template:
             raise ProviderConfigurationError(
                 f"{self.provider_name} endpoint is not configured. Set its endpoint-template environment variable."

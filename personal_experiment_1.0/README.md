@@ -7,8 +7,11 @@ principale in `../src/book_business/`.
 
 ## Funzionalità e stato
 
-- **Momox**: cerca il prezzo di riacquisto per ISBN e conserva anche le risposte
-  senza offerta e gli errori.
+- **Momox**: cerca il prezzo di riacquisto per ISBN/EAN e conserva anche le
+  risposte senza offerta e gli errori. Supporta libri, videogiochi, CD, DVD,
+  Blu-ray e vinili; il tipo viene salvato nel risultato.
+- **Arbitraggio globale**: `global_arbitrage.py` valuta codici a barre di media
+  non-libro, con modalità scanner per mercatini e negozi dell'usato.
 - **Vinted**: cerca gli annunci usando `vinted_scraper`.
 - **eBay**: cerca tramite Browse API e accetta gli annunci in cui l'ISBN cercato
   (anche nella forma equivalente ISBN-10/ISBN-13) compare nei dati testuali o
@@ -440,6 +443,62 @@ ISBN sopra soglia sono aggiunti al TXT senza duplicati. `Ctrl+C` interrompe la
 scansione senza perdere le valutazioni e la cache titoli già completate; in caso
 di accesso negato o rate limit Momox la scansione si ferma.
 
+## Arbitraggio globale: libri, videogiochi, CD, DVD e vinili
+
+L'endpoint Momox è già multi-categoria: oltre ai libri restituisce il tipo
+(`book`, `game`, `cd`, `dvd`, `blu-ray`, `vinyl`). Per valutare qualsiasi codice
+a barre senza passare dal flusso libri usa `global_arbitrage.py`.
+
+```bash
+# Valuta un file di ISBN/EAN (formato: codice oppure "codice | titolo")
+python global_arbitrage.py estrazione_libri/ean_candidates.txt --types game
+
+# Solo videogiochi e CD sopra la soglia configurata, con export CSV
+python global_arbitrage.py estrazione_libri/ean_candidates.txt \
+  --types game,cd --csv data/opportunita_media.csv
+
+# Modalità scanner: ogni codice inviato con Invio viene valutato al volo
+python global_arbitrage.py --scan
+```
+
+La modalità `--scan` è pensata per un lettore di codici a barre (USB o Bluetooth):
+è utile nei mercatini e nei negozi dell'usato per sapere subito quanto paga
+Momox. Il comando mostra tipo, prezzo, `demand_rating` e titolo, e tiene un
+riepilogo dei candidati sopra soglia della sessione.
+
+Le soglie sono in `config/settings.toml`:
+
+```toml
+[items]
+enabled_types = ["book", "game", "cd", "dvd", "blu-ray", "vinyl"]
+
+[items.min_price_by_type]
+book = 6.50
+game = 8.00
+cd = 4.00
+dvd = 4.00
+"blu-ray" = 5.00
+vinyl = 6.00
+```
+
+Se un tipo non è elencato, viene usata `momox.search_min_price`. I risultati
+finiscono nello stesso `momox_connector/momox_results.json` usato da `test1.py`,
+così la cache è condivisa e le valutazioni già fatte non vengono ripetute.
+`test1.py` continua a cercare annunci marketplace solo per gli ISBN dei libri;
+per gli altri tipi la ricerca marketplace sarà aggiunta in una fase successiva.
+
+Per correggere i vecchi record classificati come `error` ma in realtà privi di
+offerta (`Momox response contains no price`):
+
+```bash
+python global_arbitrage.py --reclassify-errors
+```
+
+**Vestiti**: `momox.it` gestisce libri e media. L'abbigliamento passa da momox
+fashion, che è un servizio separato e non usa questo endpoint. L'integrazione
+richiede un adapter dedicato (marca/taglia/condizioni, non un semplice EAN) e
+non è ancora disponibile.
+
 ## Ricerca eBay indipendente
 
 Per fare una ricerca eBay generica, non collegata alla valutazione Momox:
@@ -476,6 +535,9 @@ Per impostazione predefinita, i risultati vengono salvati in
       "status": "offer",
       "price": "20.00",
       "title": "Titolo del libro",
+      "item_type": "book",
+      "demand_rating": 4,
+      "warehouse_status": 1,
       "error": null,
       "valutato": true,
       "esito": "Profitto",

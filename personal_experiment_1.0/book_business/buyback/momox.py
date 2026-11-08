@@ -16,11 +16,15 @@ from typing import Any
 from curl_cffi.requests import RequestsError, Session
 
 from book_business.buyback.base import BuybackProvider, ProviderConfigurationError
-from book_business.isbn import normalize_isbn
+from book_business.identifiers import normalize_identifier
 from book_business.models import BuybackResult
 from book_business.rate_limit import AdaptiveDelay
 
 logger = logging.getLogger(__name__)
+
+# Stati con cui Momox dichiara che non c'è un'offerta di riacquisto. Non sono
+# errori di rete e non vanno ritentati come tali.
+NO_OFFER_STATUSES = {"rejected", "no_offer", "product_error", "not_found"}
 
 
 class MomoxClient(BuybackProvider):
@@ -60,10 +64,10 @@ class MomoxClient(BuybackProvider):
             rng=self._rng,
         )
 
-    def lookup(self, isbn: str ) -> BuybackResult:
-        normalized = normalize_isbn(isbn)
+    def lookup(self, identifier: str) -> BuybackResult:
+        normalized = normalize_identifier(identifier)
         if normalized is None:
-            raise ValueError(f"Invalid ISBN: {isbn!r}")
+            raise ValueError(f"Invalid ISBN/EAN: {identifier!r}")
         if not self.api_token:
             raise ProviderConfigurationError(
                 "Momox API token is not configured. Set MOMOX_API_TOKEN in the project .env file."
@@ -123,8 +127,28 @@ class MomoxClient(BuybackProvider):
 
         if not isinstance(data, dict):
             return self._failure(normalized, "Momox returned an unexpected response format")
-        if str(data.get("status", "")).lower() == "rejected":
-            return BuybackResult(provider=self.provider_name, isbn=normalized, price=None)
+
+        product_info = data.get("product")
+        product = product_info if isinstance(product_info, dict) else {}
+        raw_title = product.get("title")
+        title = raw_title.strip() if isinstance(raw_title, str) and raw_title.strip() else None
+        item_type = _optional_str(product.get("type"))
+        description = _optional_str(product.get("description"))
+        demand_rating = _optional_int(data.get("demand_rating"))
+        warehouse_status = _optional_int(data.get("warehouse_status"))
+
+        status = str(data.get("status", "")).lower()
+        common = {
+            "provider": self.provider_name,
+            "isbn": normalized,
+            "title": title,
+            "item_type": item_type,
+            "demand_rating": demand_rating,
+            "warehouse_status": warehouse_status,
+            "description": description,
+        }
+        if status in NO_OFFER_STATUSES:
+            return BuybackResult(**common, price=None)
 
         raw_price = data.get("price")
         if raw_price is None:
@@ -136,21 +160,33 @@ class MomoxClient(BuybackProvider):
         except (InvalidOperation, ValueError):
             return self._failure(normalized, "Momox returned an invalid price")
 
-        product_info = data.get("product")
-        raw_title = product_info.get("title") if isinstance(product_info, dict) else None
-        title = raw_title.strip() if isinstance(raw_title, str) and raw_title.strip() else None
-
         return BuybackResult(
-            provider=self.provider_name,
-            isbn=normalized,
+            **common,
             price=price,
-            title=title,
             checked_at=datetime.now(timezone.utc),
         )
 
 
+def _optional_str(value: Any) -> str | None:
+    if isinstance(value, str):
+        stripped = value.strip()
+        return stripped or None
+    return None
+
+
+def _optional_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    return None
+
+
 def _to_ean13(isbn: str) -> str:
     if len(isbn) == 13:
+        return isbn
+    if len(isbn) == 8:
+        # EAN-8: non va convertito in ISBN-13.
         return isbn
     stem = f"978{isbn[:9]}"
     weighted_sum = sum(

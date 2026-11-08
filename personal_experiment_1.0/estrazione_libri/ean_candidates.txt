@@ -1,0 +1,8 @@
+# Identificatori per il flusso global_arbitrage.py.
+# Un ISBN/EAN/UPC per riga. Formato opzionale: identificatore | titolo.
+# Le righe che iniziano con # sono ignorate.
+#
+# Esempi (decommenta per provare):
+# 0014633744507 | FIFA 23 PS4
+# 5099750442227 | Michael Jackson - Thriller
+# 9788821457111 | Netter. Atlante di anatomia umana

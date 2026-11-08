@@ -52,6 +52,7 @@ def check_syntax() -> str:
 def check_imports() -> str:
     modules = (
         "book_business.isbn",
+        "book_business.identifiers",
         "book_business.title_lookup",
         "book_business.models",
         "book_business.buyback.momox",
@@ -59,6 +60,7 @@ def check_imports() -> str:
         "book_business.scrapers.market_source",
         "vinted_connector.scraper_working",
         "momox_connector.momox_search",
+        "global_arbitrage",
         "vinted_reverse_search",
         "comprovendolibri_connector.cvlibri_scraper",
         "ebay_connector.ebay_search",
@@ -77,6 +79,21 @@ def check_isbn() -> str:
     assert normalize_isbn("9788821455413") is None
     assert "9788821455414" in find_isbns("vendesi libro ISBN 978-88-214-5541-4")
     return "normalizzazione e checksum OK"
+
+
+@check("identifiers")
+def check_identifiers() -> str:
+    from book_business.identifiers import identifier_kind, normalize_identifier
+
+    assert normalize_identifier("978-88-214-5541-4") == "9788821455414"
+    assert normalize_identifier("0306406152") == "9780306406157"
+    assert normalize_identifier("0014633744507") == "0014633744507"
+    assert normalize_identifier("014633744507") == "0014633744507"
+    assert normalize_identifier("9788821455413") is None
+    assert normalize_identifier("non-un-codice") is None
+    assert identifier_kind("9788821455414") == "isbn"
+    assert identifier_kind("0014633744507") == "ean"
+    return "ISBN/EAN/UPC normalizzati e checksum OK"
 
 
 @check("title-lookup")

@@ -33,6 +33,19 @@ retries = 3
 # Margine lordo minimo (Momox - prezzo annuncio) per salvare un'occasione.
 min_gross_margin = 4.00
 
+[items]
+# Categorie gestite dal flusso globale (global_arbitrage.py).
+enabled_types = ["book", "game", "cd", "dvd", "blu-ray", "vinyl"]
+
+# Soglia Momox per tipo. Se un tipo non compare qui, si usa momox.search_min_price.
+[items.min_price_by_type]
+book = 6.50
+game = 8.00
+cd = 4.00
+dvd = 4.00
+"blu-ray" = 5.00
+vinyl = 6.00
+
 [revaluation]
 # Predisposto per il futuro: al momento nessuno script usa ancora questi valori.
 # enabled = false significa che la rivalutazione periodica non è attiva.
@@ -84,6 +97,7 @@ max_editions = 0
 
 [paths]
 candidates = "estrazione_libri/isbn_candidates.txt"
+ean_candidates = "estrazione_libri/ean_candidates.txt"
 potential_csv = "estrazione_libri/isbn_potenziali.csv"
 potentials = "estrazione_libri/isbn_potenziali.txt"
 results = "momox_connector/momox_results.json"

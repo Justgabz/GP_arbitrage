@@ -55,6 +55,41 @@ class OpportunitySettings(BaseModel):
     min_gross_margin: Decimal = Field(default=Decimal("4.00"), ge=0)
 
 
+class ItemSettings(BaseModel):
+    """Categorie merceologiche gestite dal flusso globale."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled_types: list[str] = Field(
+        default_factory=lambda: ["book", "game", "cd", "dvd", "blu-ray", "vinyl"]
+    )
+    min_price_by_type: dict[str, Decimal] = Field(default_factory=dict)
+
+    @field_validator("enabled_types")
+    @classmethod
+    def _validate_types(cls, value: list[str]) -> list[str]:
+        cleaned = [item.strip().lower() for item in value if item.strip()]
+        if not cleaned:
+            raise ValueError("items.enabled_types non può essere vuoto")
+        return list(dict.fromkeys(cleaned))
+
+    @field_validator("min_price_by_type")
+    @classmethod
+    def _validate_prices(cls, value: dict[str, Decimal]) -> dict[str, Decimal]:
+        cleaned: dict[str, Decimal] = {}
+        for key, price in value.items():
+            normalized_key = key.strip().lower()
+            if not normalized_key:
+                raise ValueError("items.min_price_by_type contiene una chiave vuota")
+            if price < 0:
+                raise ValueError("items.min_price_by_type non può contenere prezzi negativi")
+            cleaned[normalized_key] = price
+        return cleaned
+
+    def min_price_for(self, item_type: str, default: Decimal) -> Decimal:
+        return self.min_price_by_type.get(item_type, default)
+
+
 class RevaluationTier(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -122,6 +157,7 @@ class PathSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     candidates: Path = Path("estrazione_libri/isbn_candidates.txt")
+    ean_candidates: Path = Path("estrazione_libri/ean_candidates.txt")
     potential_csv: Path = Path("estrazione_libri/isbn_potenziali.csv")
     potentials: Path = Path("estrazione_libri/isbn_potenziali.txt")
     results: Path = Path("momox_connector/momox_results.json")
@@ -132,6 +168,7 @@ class PathSettings(BaseModel):
 
     @field_validator(
         "candidates",
+        "ean_candidates",
         "potential_csv",
         "potentials",
         "results",
@@ -155,6 +192,7 @@ class Settings(BaseModel):
     general: GeneralSettings = Field(default_factory=GeneralSettings)
     momox: MomoxSettings = Field(default_factory=MomoxSettings)
     opportunities: OpportunitySettings = Field(default_factory=OpportunitySettings)
+    items: ItemSettings = Field(default_factory=ItemSettings)
     revaluation: RevaluationSettings = Field(default_factory=RevaluationSettings)
     catalogs: CatalogSettings = Field(default_factory=CatalogSettings)
     title_lookup: TitleLookupSettings = Field(default_factory=TitleLookupSettings)

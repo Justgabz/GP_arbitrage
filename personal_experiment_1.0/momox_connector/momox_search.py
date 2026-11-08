@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from book_business.buyback.base import ProviderConfigurationError
 from book_business.buyback.momox import MomoxClient
 from book_business.config import get_settings
-from book_business.isbn import normalize_isbn
+from book_business.identifiers import normalize_identifier
 from book_business.models import BuybackResult
 
 SETTINGS = get_settings()
@@ -62,9 +62,9 @@ def evaluate_candidates(
                 raw_isbn, title = (part.strip() for part in line.split("|", maxsplit=1))
             else:
                 raw_isbn, title = line, ""
-            isbn = normalize_isbn(raw_isbn)
+            isbn = normalize_identifier(raw_isbn)
             if isbn is None:
-                print(f"[!] Riga {line_number}: ISBN non valido, saltato ({raw_isbn}).")
+                print(f"[!] Riga {line_number}: ISBN/EAN non valido, saltato ({raw_isbn}).")
                 continue
             if not title:
                 title = "TITOLO_NON_TROVATO"
@@ -113,6 +113,7 @@ def evaluate_candidates(
                         "price": None,
                         "title": result.title,
                         "error": None,
+                        **_item_metadata(result),
                     },
                     previous_result,
                 )
@@ -127,6 +128,7 @@ def evaluate_candidates(
                     "price": str(result.price),
                     "title": resolved_title,
                     "error": None,
+                    **_item_metadata(result),
                 },
                 previous_result,
             )
@@ -158,10 +160,10 @@ def evaluate_isbn(
     cached_results: dict[str, dict[str, Any]] | None = None,
     persist: bool = True,
 ) -> BuybackResult:
-    """Reuse a saved valuation or evaluate and persist one ISBN."""
-    normalized = normalize_isbn(isbn)
+    """Reuse a saved valuation or evaluate and persist one ISBN/EAN."""
+    normalized = normalize_identifier(isbn)
     if normalized is None:
-        raise ValueError(f"ISBN non valido: {isbn!r}")
+        raise ValueError(f"ISBN/EAN non valido: {isbn!r}")
 
     results = (
         cached_results
@@ -180,6 +182,10 @@ def evaluate_isbn(
             isbn=normalized,
             price=cached_price,
             title=previous_result.get("title"),
+            item_type=previous_result.get("item_type"),
+            demand_rating=previous_result.get("demand_rating"),
+            warehouse_status=previous_result.get("warehouse_status"),
+            description=previous_result.get("description"),
         )
 
     result = client.lookup(normalized)
@@ -196,6 +202,7 @@ def evaluate_isbn(
             "price": None,
             "title": result.title,
             "error": None,
+            **_item_metadata(result),
         }
     else:
         saved_result = {
@@ -203,6 +210,7 @@ def evaluate_isbn(
             "price": str(result.price),
             "title": result.title,
             "error": None,
+            **_item_metadata(result),
         }
     results[normalized] = _preserve_scraper_data(saved_result, previous_result)
     if persist:
@@ -412,6 +420,39 @@ def _add_valuable_book(
         ]
 
 
+def _item_metadata(result: BuybackResult) -> dict[str, Any]:
+    """Campi descrittivi restituiti da Momox, utili anche ai media non-libro."""
+    return {
+        "item_type": result.item_type,
+        "demand_rating": result.demand_rating,
+        "warehouse_status": result.warehouse_status,
+        "description": result.description,
+    }
+
+
+def reclassify_no_price_errors(output_path: Path = DEFAULT_OUTPUT) -> int:
+    """Converte i vecchi falsi errori 'contains no price' in ``no_offer``.
+
+    Le versioni precedenti classificavano come errore le risposte Momox valide
+    senza prezzo. Questo metodo corregge i record già salvati, senza toccare i
+    veri errori di rete o HTTP.
+    """
+    results = _load_results(output_path)
+    converted = 0
+    for result in results.values():
+        if (
+            result.get("status") == "error"
+            and result.get("error") == "Momox response contains no price"
+        ):
+            result["status"] = "no_offer"
+            result["price"] = None
+            result["error"] = None
+            converted += 1
+    if converted:
+        _save_results(output_path, results)
+    return converted
+
+
 def _preserve_scraper_data(
     result: dict[str, Any],
     previous_result: dict[str, Any] | None,
@@ -430,14 +471,14 @@ def _preserve_scraper_data(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description=f"Valuta gli ISBN candidati e mostra le offerte Momox superiori a €{MINIMUM_PRICE:.2f}."
+        description=f"Valuta gli ISBN/EAN candidati e mostra le offerte Momox superiori a €{MINIMUM_PRICE:.2f}."
     )
     parser.add_argument(
         "input",
         nargs="?",
         type=Path,
         default=DEFAULT_INPUT,
-        help="File con un ISBN per riga (accetta anche il formato legacy 'ISBN | Titolo').",
+        help="File con un ISBN/EAN per riga (accetta anche 'ISBN/EAN | Titolo').",
     )
     parser.add_argument(
         "--output",
@@ -448,14 +489,24 @@ def main() -> int:
     parser.add_argument(
         "--reevaluate",
         action="store_true",
-        help="Rivaluta gli ISBN già presenti nel file dei risultati.",
+        help="Rivaluta gli identificatori già presenti nel file dei risultati.",
     )
     parser.add_argument(
         "--retry-errors",
         action="store_true",
-        help="Riprova solo gli ISBN con un errore Momox salvato; --reevaluate rivaluta tutti.",
+        help="Riprova solo gli identificatori con un errore Momox salvato; --reevaluate rivaluta tutti.",
+    )
+    parser.add_argument(
+        "--reclassify-errors",
+        action="store_true",
+        help="Corregge i vecchi falsi errori 'contains no price' in no_offer e termina.",
     )
     args = parser.parse_args()
+
+    if args.reclassify_errors:
+        converted = reclassify_no_price_errors(args.output)
+        print(f"Riclassificati {converted} record da error a no_offer.")
+        return 0
 
     load_dotenv()
     try:

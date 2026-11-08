@@ -32,6 +32,33 @@ Dopo una modifica riavvia lo script. Il percorso del file può essere cambiato
 con la variabile d'ambiente `ARBITRAGE_CONFIG`. I flag CLI hanno la precedenza
 sui valori del file.
 
+## ARBITRAGGIO GLOBALE (MEDIA NON-LIBRO)
+
+L'endpoint Momox è multi-categoria: libri, videogiochi, CD, DVD, Blu-ray e
+vinili. Per valutare codici a barre generici usa `global_arbitrage.py`.
+
+  # valuta tutti gli identificatori del file (default: estrazione_libri/ean_candidates.txt)
+  python global_arbitrage.py
+
+  # solo videogiochi, con export CSV
+  python global_arbitrage.py estrazione_libri/ean_candidates.txt --types game --csv data/opportunita_media.csv
+
+  # modalità scanner per lettore di codici a barre: ogni Invio valuta un codice
+  python global_arbitrage.py --scan
+
+  # correggi i vecchi falsi errori "Momox response contains no price"
+  python global_arbitrage.py --reclassify-errors
+
+Le soglie per tipo sono in `config/settings.toml`, sezione `[items]`:
+`enabled_types`, `min_price_by_type`. Se un tipo non è elencato si usa
+`momox.search_min_price`. I risultati condividono
+`momox_connector/momox_results.json` con `test1.py`; quest'ultimo cerca annunci
+marketplace solo per i libri. `item_type`, `demand_rating` e `warehouse_status`
+vengono salvati nel JSON.
+
+I vestiti non passano da questo endpoint: momox fashion è un servizio separato
+(marca/taglia/condizioni) e richiede un adapter dedicato, non ancora presente.
+
 
 prompt da passare a perplexity
 dammi 50 isbn cosi a secco ,potenzialmente valutati in modo alto da momox
