@@ -1,9 +1,27 @@
 # Piano analisi di mercato e triage ISBN
 
 > Documento di riferimento redatto il **2026-11-06**.
-> Stato: **analisi e pianificazione**. Nessuna modifica al codice è stata applicata.
+> Stato al **2026-11-19**: **piano in attuazione parziale**. Il resto del
+> documento è il piano originale, lasciato invariato come riferimento storico.
 > Scopo: evitare di rivalutare o ricercare ISBN che non hanno potenziale, mantenendo
 > comunque uno storico utile per decidere soglie e cadenze con i dati reali.
+
+## Stato di attuazione (aggiornamento 19 novembre 2026)
+
+| Elemento del piano | Stato |
+|---|---|
+| Storico append-only delle valutazioni | **Fatto**: tabella `valuation_history`, una riga per ogni scrittura; 7.181 record in `books` |
+| Separazione `no_offer` / `error` sui dati storici | **Fatto**: 3.399 falsi errori riclassificati; import con 0 errori |
+| Stessa classificazione nel codice corrente | **Da fare**: `MomoxClient` tratta ancora "no price" senza status come `error` |
+| Stati `dormant` / `discarded`, `next_review_at`, coda attiva | **Da fare**: nessuna tabella o logica dedicata |
+| Report di triage in sola lettura | **Da fare**: la dashboard mostra lo stato corrente, non la coda proposta |
+| Esperimento sulla cadenza (~500 ISBN) | **Da fare**: serve lo storico distribuito nel tempo |
+| Rischio condizione e canali di recupero | **Da fare**: descritti nel piano, non ancora nel modello dati |
+| Registro transazioni reali | **Struttura pronta**: DB `data/business/<mercato>.db`, ma ancora vuoti |
+
+Il lavoro immediato è quindi la Fase 1 del piano (storico e classificazione a
+livello di codice), poi la Fase 2 (report e triage in sola lettura) prima di
+toccare la coda attiva delle ricerche.
 
 ---
 

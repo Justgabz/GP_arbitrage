@@ -1,0 +1,273 @@
+"""Comandi ``arbitrage harvest`` per scoprire nuovi identificatori candidati.
+
+Gli harvester storici dei libri restano disponibili con le stesse opzioni della
+versione legacy. ``harvest medimops`` aggiunge la sorgente Medimops e instrada
+ogni categoria nel database del proprio mercato.
+"""
+
+from __future__ import annotations
+
+import argparse
+import runpy
+import sys
+from pathlib import Path
+from typing import Any
+
+from arbitrage.cli.common import print_json, project_config
+from arbitrage.core.config import PROJECT_ROOT
+from arbitrage.integrations.catalogs.medimops import (
+    MedimopsCatalogClient,
+    catalogs_overview,
+    format_duration,
+    select_catalogs,
+)
+from arbitrage.markets.books import harvest_catalogs, harvest_vinted
+from arbitrage.markets.catalog_harvest import (
+    MedimopsHarvestOptions,
+    run_medimops_harvest,
+)
+
+_MODULES = {
+    "harvest_vinted": "arbitrage.markets.books.harvest_vinted",
+    "harvest_catalogs": "arbitrage.markets.books.harvest_catalogs",
+}
+
+
+def _run(module: Any, extra: list[str]) -> int:
+    previous = sys.argv
+    module_name = _MODULES.get(getattr(module, "__name__", "").split(".")[-1], "")
+    if not module_name:
+        module_name = module.__name__
+    extra = list(extra)
+    if extra and extra[0] == "--":
+        extra = extra[1:]
+    sys.argv = [module.__file__] + extra
+    try:
+        runpy.run_module(module_name, run_name="__main__", alter_sys=True)
+    except SystemExit as exc:
+        code = exc.code
+        return 0 if code is None else int(code)
+    finally:
+        sys.argv = previous
+    return 0
+
+
+def _display(path: str | None) -> str:
+    if not path:
+        return "-"
+    try:
+        return str(Path(path).relative_to(PROJECT_ROOT))
+    except ValueError:
+        return path
+
+
+def _medimops(args: argparse.Namespace) -> int:
+    if args.list_catalogs:
+        print(catalogs_overview())
+        return 0
+
+    config = project_config(args.config)
+    settings = config.integrations.medimops
+    if not settings.enabled:
+        raise ValueError(
+            "integrazione Medimops disabilitata: imposta "
+            "integrations.medimops.enabled = true"
+        )
+
+    targets = select_catalogs(args.catalogs, include_books=not args.skip_books)
+    min_delay = settings.min_delay if args.min_delay is None else args.min_delay
+    max_delay = settings.max_delay if args.max_delay is None else args.max_delay
+    progress = None if args.json else print
+    client = MedimopsCatalogClient(
+        min_delay=min_delay,
+        max_delay=max_delay,
+        timeout=settings.timeout,
+        retries=settings.retries,
+        progress=progress,
+    )
+    result = run_medimops_harvest(
+        config,
+        targets,
+        options=MedimopsHarvestOptions(
+            limit=args.limit,
+            batch_size=args.batch_size,
+            max_pages=args.max_pages,
+            write_files=not args.no_files,
+        ),
+        client=client,
+        progress=progress,
+    )
+
+    payload = {
+        "catalogs": [target.key for target in targets],
+        "stats": {
+            "new_items": result.stats.new_items,
+            "duplicates": result.stats.duplicates,
+            "skipped_no_code": result.stats.skipped_no_code,
+            "skipped_filter": result.stats.skipped_filter,
+            "skipped_invalid": result.stats.skipped_invalid,
+            "interrupted": result.stats.interrupted,
+            "elapsed_seconds": round(result.stats.elapsed, 2),
+        },
+        "markets": {
+            name: {
+                "database": info.database,
+                "candidate_file": info.candidate_file,
+                "catalogs": info.catalogs,
+                "new_items": info.new_items,
+            }
+            for name, info in result.markets.items()
+        },
+        "catalog_runs": [
+            {
+                "key": run.target.key,
+                "pages_fetched": run.pages_fetched,
+                "accepted": run.accepted,
+                "exhausted": run.exhausted,
+            }
+            for run in result.catalogs
+        ],
+    }
+
+    if args.json:
+        print_json(payload)
+        return 0
+
+    print("\n" + "=" * 78)
+    print("HARVEST MEDIMOPS")
+    print("=" * 78)
+    print(
+        "Cataloghi: "
+        + ", ".join(f"{target.key} ({target.category}->{target.market})" for target in targets)
+    )
+    print(f"Nuovi codici      : {result.stats.new_items}")
+    print(f"Duplicati saltati : {result.stats.duplicates}")
+    print(f"Senza EAN/ISBN    : {result.stats.skipped_no_code}")
+    print(f"Codici non validi : {result.stats.skipped_invalid}")
+    print(f"Filtro catalogo   : {result.stats.skipped_filter}")
+    print(f"Tempo             : {format_duration(result.stats.elapsed)}")
+    if result.stats.interrupted:
+        print("Stato             : interrotto con Ctrl+C, risultati salvati")
+
+    print("\nCataloghi:")
+    for run in result.catalogs:
+        status = "esaurito" if run.exhausted else "parziale"
+        print(
+            f"  {run.target.key:<20} pagine {run.pages_fetched:>3} | "
+            f"nuovi {run.accepted:>4} | {status}"
+        )
+
+    print("\nDestinazioni:")
+    for market, info in result.markets.items():
+        print(
+            f"  [{market}] +{info.new_items} codici -> {_display(info.database)}"
+        )
+        if info.candidate_file:
+            print(f"      file: {_display(info.candidate_file)}")
+
+    if result.stats.new_items:
+        print("\nValutazione successiva con Momox:")
+        for market, info in result.markets.items():
+            if info.new_items == 0 or not info.candidate_file:
+                continue
+            path = _display(info.candidate_file)
+            if market == "books":
+                print(f"  arbitrage value {path}")
+            else:
+                print(f"  arbitrage media value {path} --market {market}")
+                print(f"  arbitrage media scan  {path} --market {market}")
+    else:
+        print("\nNessun nuovo codice da valutare.")
+    print("=" * 78)
+    return 0
+
+
+def register(subparsers: argparse._SubParsersAction) -> None:
+    harvest = subparsers.add_parser(
+        "harvest", help="Scopre nuovi identificatori candidati da cataloghi esterni"
+    )
+    commands = harvest.add_subparsers(dest="harvest_command", required=True)
+
+    vinted = commands.add_parser(
+        "vinted", help="Reverse search su Vinted (aggiunge ISBN ai potenziali)"
+    )
+    vinted.add_argument(
+        "args", nargs=argparse.REMAINDER, help="Opzioni passate al harvester Vinted"
+    )
+    vinted.set_defaults(handler=lambda args: _run(harvest_vinted, args.args))
+
+    catalogs = commands.add_parser(
+        "catalogs", help="Estrae ISBN dai cataloghi Simone e Open Library"
+    )
+    catalogs.add_argument(
+        "args", nargs=argparse.REMAINDER, help="Opzioni passate al harvester cataloghi"
+    )
+    catalogs.set_defaults(handler=lambda args: _run(harvest_catalogs, args.args))
+
+    medimops = commands.add_parser(
+        "medimops",
+        help="Estrae EAN/ISBN dai cataloghi Medimops e li salva per mercato",
+    )
+    medimops.add_argument(
+        "catalogs",
+        nargs="*",
+        metavar="CATALOGO",
+        help=(
+            "Indici 1-based, chiavi (games-switch), categorie (games, music, "
+            "movies, books) o mercati (cd, dvd, games, books). "
+            "Default: tutti i cataloghi, alternati."
+        ),
+    )
+    medimops.add_argument(
+        "-l",
+        "--limit",
+        type=int,
+        default=0,
+        help="Numero massimo di NUOVI codici unici (0 = illimitato).",
+    )
+    medimops.add_argument(
+        "-b",
+        "--batch-size",
+        type=int,
+        default=100,
+        help="Prodotti per catalogo a ogni giro (default: 100).",
+    )
+    medimops.add_argument(
+        "--max-pages",
+        type=int,
+        default=0,
+        help="Limite di sicurezza di pagine per catalogo (0 = nessun limite).",
+    )
+    medimops.add_argument(
+        "--skip-books",
+        action="store_true",
+        help="Esclude il catalogo libri da questa esecuzione.",
+    )
+    medimops.add_argument(
+        "--no-files",
+        action="store_true",
+        help="Salva solo nei database, senza aggiornare i file candidates.",
+    )
+    medimops.add_argument(
+        "--list-catalogs",
+        "--list",
+        dest="list_catalogs",
+        action="store_true",
+        help="Elenca i cataloghi disponibili ed esce.",
+    )
+    medimops.add_argument(
+        "--min-delay",
+        type=float,
+        default=None,
+        help="Ritardo minimo tra richieste in secondi (default: config).",
+    )
+    medimops.add_argument(
+        "--max-delay",
+        type=float,
+        default=None,
+        help="Ritardo massimo tra richieste in secondi (default: config).",
+    )
+    medimops.add_argument(
+        "--json", action="store_true", help="Stampa un riepilogo JSON"
+    )
+    medimops.set_defaults(handler=_medimops)

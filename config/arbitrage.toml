@@ -1,0 +1,150 @@
+# Configurazione centrale di GP Arbitrage.
+#
+# Questo file contiene solo impostazioni non segrete. Token e credenziali
+# restano nel file .env del progetto legacy, che non viene copiato né stampato.
+# Ogni percorso relativo è risolto dalla radice del repository.
+
+version = 1
+
+[general]
+currency = "EUR"
+timezone = "Europe/Rome"
+default_market = "books"
+
+[paths]
+data_dir = "data"
+books_db = "data/markets/books.db"
+games_db = "data/markets/games.db"
+business_db = "data/business.db"
+exports_dir = "data/exports"
+legacy_results = "data/legacy/momox_results.json"
+
+[markets.books]
+enabled = true
+label = "Libri"
+pipeline = "books"
+database = "data/markets/books.db"
+business_database = "data/business/books.db"
+min_buyback_price = 6.50
+min_gross_margin = 4.00
+currency = "EUR"
+
+[markets.books.estimates]
+# Stime prudenziali usate solo per il margine netto previsto. Non sono
+# transazioni reali: quelle vivono in data/business/<mercato>.db.
+inbound_shipping = 0.00
+outbound_shipping = 2.50
+marketplace_fee_percent = 0.00
+packaging = 0.20
+
+[markets.cd]
+enabled = true
+label = "CD"
+pipeline = "media"
+database = "data/markets/cd.db"
+business_database = "data/business/cd.db"
+min_buyback_price = 8.00
+min_gross_margin = 4.00
+currency = "EUR"
+
+[markets.cd.estimates]
+inbound_shipping = 0.00
+outbound_shipping = 2.50
+marketplace_fee_percent = 0.00
+packaging = 0.20
+
+[markets.cd.media]
+# Provider di valutazione: oggi solo "momox". Medimops è una sorgente di
+# cataloghi separata, configurata in [integrations.medimops].
+valuation_provider = "momox"
+# Confronto case-insensitive. Verificare i tipi reali Momox su un EAN noto.
+item_types = ["cd"]
+scrapers = ["ebay", "vinted"]
+# Nessuna categoria eBay implicita: aggiungere category IDs solo se verificati.
+ebay_category_ids = ""
+ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
+
+[markets.dvd]
+enabled = true
+label = "DVD"
+pipeline = "media"
+database = "data/markets/dvd.db"
+business_database = "data/business/dvd.db"
+min_buyback_price = 8.00
+min_gross_margin = 4.00
+currency = "EUR"
+
+[markets.dvd.estimates]
+inbound_shipping = 0.00
+outbound_shipping = 2.50
+marketplace_fee_percent = 0.00
+packaging = 0.20
+
+[markets.dvd.media]
+valuation_provider = "momox"
+item_types = ["dvd"]
+scrapers = ["ebay", "vinted"]
+ebay_category_ids = ""
+ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
+
+[markets.games]
+enabled = true
+label = "Videogiochi"
+pipeline = "media"
+database = "data/markets/games.db"
+business_database = "data/business/games.db"
+min_buyback_price = 8.00
+min_gross_margin = 4.00
+currency = "EUR"
+
+[markets.games.estimates]
+inbound_shipping = 0.00
+outbound_shipping = 2.50
+marketplace_fee_percent = 0.00
+packaging = 0.20
+
+[markets.games.media]
+valuation_provider = "momox"
+# Momox espone i videogiochi come "game" (verificato sugli EAN reali).
+item_types = ["game", "videogame"]
+scrapers = ["ebay", "vinted"]
+ebay_category_ids = ""
+ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
+
+[integrations.momox]
+enabled = true
+endpoint = "https://www.momox.it/api/v4/media/offer/"
+marketplace_id = "momox_it"
+min_delay = 0.2
+max_delay = 10.0
+retries = 3
+
+[integrations.medimops]
+# Sorgente di EAN/ISBN dai cataloghi Medimops. Non è un provider di
+# valutazione: i codici trovati vengono poi valutati con Momox.
+enabled = true
+min_delay = 0.2
+max_delay = 1.5
+timeout = 20.0
+retries = 3
+
+[integrations.ebay]
+enabled = true
+marketplace_id = "EBAY_IT"
+environment = "production"
+category_ids = "171243"
+condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
+delay_min = 0.1
+delay_max = 0.1
+
+[integrations.vinted]
+enabled = true
+domain = "https://www.vinted.it"
+max_pages = 10
+per_page = 96
+request_delay = 0.1
+
+[business]
+database = "data/business.db"
+currency = "EUR"
+default_market = "books"

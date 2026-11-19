@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from arbitrage.core.config import (
+    PROJECT_ROOT,
+    ConfigError,
+    load_config,
+)
+
+
+def _write_config(tmp_path: Path, body: str) -> Path:
+    path = tmp_path / "arbitrage.toml"
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+BASE = """
+version = 1
+
+[general]
+currency = "EUR"
+default_market = "books"
+
+[markets.books]
+database = "{books}"
+
+[markets.games]
+database = "{games}"
+
+[business]
+database = "{business}"
+"""
+
+
+def _config(tmp_path: Path) -> Path:
+    return _write_config(
+        tmp_path,
+        BASE.format(
+            books="data/books.db",
+            games="data/games.db",
+            business="data/business.db",
+        ),
+    )
+
+
+def test_load_config_reads_markets_and_resolves_relative_paths(tmp_path):
+    config = load_config(_config(tmp_path))
+    assert config.general.default_market == "books"
+    assert set(config.markets) == {"books", "games"}
+    assert config.market_database() == (PROJECT_ROOT / "data/books.db").resolve()
+    assert config.market_database("games") == (PROJECT_ROOT / "data/games.db").resolve()
+    assert config.business.database == (PROJECT_ROOT / "data/business.db").resolve()
+
+
+def test_load_config_keeps_absolute_paths(tmp_path):
+    books = tmp_path / "custom" / "books.db"
+    games = tmp_path / "custom" / "games.db"
+    business = tmp_path / "custom" / "business.db"
+    path = _write_config(
+        tmp_path,
+        BASE.format(books=books, games=games, business=business),
+    )
+    config = load_config(path)
+    assert config.market_database("books") == books
+    assert config.market_database("games") == games
+    assert config.business.database == business
+
+
+def test_load_config_rejects_missing_file(tmp_path):
+    with pytest.raises(ConfigError, match="non trovato"):
+        load_config(tmp_path / "missing.toml")
+
+
+def test_load_config_rejects_invalid_toml(tmp_path):
+    path = _write_config(tmp_path, "[general\ndefault_market = 'books'")
+    with pytest.raises(ConfigError, match="TOML non valido"):
+        load_config(path)
+
+
+def test_load_config_rejects_unknown_default_market(tmp_path):
+    path = _write_config(
+        tmp_path,
+        """
+[general]
+default_market = "music"
+
+[markets.books]
+database = "data/books.db"
+""",
+    )
+    with pytest.raises(ConfigError, match="default_market"):
+        load_config(path)
+
+
+def test_load_config_rejects_empty_markets(tmp_path):
+    path = _write_config(
+        tmp_path,
+        """
+[general]
+default_market = "books"
+""",
+    )
+    with pytest.raises(ConfigError, match="alcun mercato"):
+        load_config(path)
+
+
+def test_load_config_rejects_unknown_keys(tmp_path):
+    path = _write_config(
+        tmp_path,
+        """
+[general]
+default_market = "books"
+unknown = true
+
+[markets.books]
+database = "data/books.db"
+""",
+    )
+    with pytest.raises(ConfigError, match="non valida"):
+        load_config(path)
+
+
+def test_market_lookup_is_case_insensitive_and_reports_available(tmp_path):
+    config = load_config(_config(tmp_path))
+    assert config.market("BOOKS").database == config.market("books").database
+    with pytest.raises(ConfigError, match="Disponibili: books, games"):
+        config.market("music")
+
+
+def test_currency_is_normalized_to_upper_case(tmp_path):
+    path = _write_config(
+        tmp_path,
+        """
+[general]
+currency = "eur"
+default_market = "books"
+
+[markets.books]
+database = "data/books.db"
+""",
+    )
+    config = load_config(path)
+    assert config.general.currency == "EUR"

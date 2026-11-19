@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GP Arbitrage · Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">GA</span>
+        <div>
+          <h1>GP Arbitrage</h1>
+          <p id="subtitle" class="subtle">Dashboard locale</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="connection" class="pill">connessione…</span>
+        <button id="refresh" class="button" type="button">Aggiorna</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Sezioni">
+      <button class="tab active" type="button" data-view="overview">Panoramica</button>
+      <button class="tab" type="button" data-view="opportunities">Occasioni</button>
+      <button class="tab" type="button" data-view="valuations">Valutazioni</button>
+      <button class="tab" type="button" data-view="scan">Scan</button>
+      <button class="tab" type="button" data-view="business">Business</button>
+      <button class="tab" type="button" data-view="config">Configurazione</button>
+      <button class="tab" type="button" data-view="data">Dati e backup</button>
+    </nav>
+
+    <main>
+      <section id="view-overview" class="view active" aria-labelledby="overview-title">
+        <div class="section-head">
+          <div>
+            <h2 id="overview-title">Stato del sistema</h2>
+            <p class="subtle">Database, freschezza dei dati e occasioni aperte.</p>
+          </div>
+          <span id="generated" class="subtle small"></span>
+        </div>
+        <div id="marketCards" class="cards"></div>
+        <div class="grid two">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Migliori occasioni</h3>
+              <button class="link" type="button" data-goto="opportunities">Vedi tutte</button>
+            </div>
+            <div id="topOpportunities" class="stack empty">Nessun dato caricato.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Attività economica</h3>
+              <button class="link" type="button" data-goto="business">Apri registro</button>
+            </div>
+            <div id="businessSnapshot" class="stack empty">Nessun dato caricato.</div>
+          </article>
+        </div>
+        <article id="warningsPanel" class="panel warnings" hidden>
+          <h3>Da sistemare</h3>
+          <ul id="warningsList"></ul>
+        </article>
+      </section>
+
+      <section id="view-opportunities" class="view" aria-labelledby="opportunities-title">
+        <div class="section-head">
+          <div>
+            <h2 id="opportunities-title">Occasioni</h2>
+            <p class="subtle">Annunci con margine netto stimato positivo.</p>
+          </div>
+        </div>
+        <form id="opportunityFilters" class="filters">
+          <label>Mercato
+            <select id="opportunityMarket" name="market"></select>
+          </label>
+          <label>Marketplace
+            <select id="opportunityMarketplace" name="marketplace">
+              <option value="">Tutti</option>
+            </select>
+          </label>
+          <label>Margine netto minimo (€)
+            <input id="opportunityMargin" name="min_margin" type="number" min="0" step="0.01" placeholder="0,00" />
+          </label>
+          <label>Righe
+            <input id="opportunityLimit" name="limit" type="number" min="1" max="1000" step="1" value="100" />
+          </label>
+          <button class="button" type="submit">Filtra</button>
+        </form>
+        <p id="opportunityCount" class="subtle small">—</p>
+        <div id="opportunitiesTable" class="table-wrap empty">Nessun dato caricato.</div>
+      </section>
+
+      <section id="view-valuations" class="view" aria-labelledby="valuations-title">
+        <div class="section-head">
+          <div>
+            <h2 id="valuations-title">Valutazioni</h2>
+            <p class="subtle">Tutte le valutazioni Momox salvate nel database del mercato.</p>
+          </div>
+        </div>
+        <form id="valuationFilters" class="filters">
+          <label>Mercato
+            <select id="valuationMarket" name="market"></select>
+          </label>
+          <label>Stato
+            <select id="valuationStatus" name="status">
+              <option value="">Tutti</option>
+              <option value="offer">Con offerta</option>
+              <option value="no_offer">Senza offerta</option>
+              <option value="error">Errore</option>
+            </select>
+          </label>
+          <label>Righe
+            <input id="valuationLimit" name="limit" type="number" min="1" max="1000" step="1" value="500" />
+          </label>
+          <button class="button" type="submit">Filtra</button>
+        </form>
+        <p id="valuationCount" class="subtle small">—</p>
+        <div id="valuationsTable" class="table-wrap empty">Nessun dato caricato.</div>
+      </section>
+
+      <section id="view-scan" class="view" aria-labelledby="scan-title">
+        <div class="section-head">
+          <div>
+            <h2 id="scan-title">Scan libri e media</h2>
+            <p class="subtle">La dashboard instrada automaticamente al motore libri o media in base al mercato scelto.</p>
+          </div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>Candidati da file</h3><span class="subtle small">carica EAN/UPC/ISBN dai file del mercato o dal computer</span></div>
+          <div class="filters" style="border:0;padding:0">
+            <label>File disponibili
+              <select id="candidateFile"></select>
+            </label>
+            <button id="candidateLoad" class="button secondary" type="button">Carica nel campo</button>
+            <label>Carica file locale
+              <input id="candidateUpload" type="file" accept=".txt,.csv" />
+            </label>
+          </div>
+          <p id="candidateInfo" class="subtle small" style="margin-top:0.5rem"></p>
+        </article>
+
+        <form id="scanForm" class="stack">
+          <div class="grid two">
+            <article class="panel">
+              <div class="panel-head"><h3>Input EAN/UPC</h3><span class="subtle small">uno per riga, anche `EAN | Titolo`</span></div>
+              <textarea id="scanInput" rows="10" placeholder="9788821457111&#10;4006381333931 | Titolo" style="width:100%;font-family:monospace"></textarea>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><h3>Opzioni</h3></div>
+              <div class="filters" style="border:0;padding:0">
+                <label>Mercato
+                  <select id="scanMarket" name="market"></select>
+                </label>
+                <label>Limite annunci
+                  <input id="scanLimit" type="number" min="1" max="1000" value="200" />
+                </label>
+                <label>Soglia Momox (€)
+                  <input id="scanMinPrice" type="number" min="0" step="0.01" placeholder="config" />
+                </label>
+              </div>
+              <div class="stack" style="margin-top:0.75rem">
+                <label><input type="checkbox" id="scanReevaluate" /> Rivaluta codici già presenti</label>
+                <label><input type="checkbox" id="scanRetryErrors" /> Riprova solo errori salvati</label>
+                <label><input type="checkbox" id="scanForce" /> Ripeti ricerche già registrate</label>
+                <label><input type="checkbox" id="scanNoExport" /> Non scrivere export</label>
+              </div>
+              <div class="stack" style="margin-top:0.75rem">
+                <span class="subtle small">Scraper:</span>
+                <label><input type="checkbox" id="scanEbay" checked /> eBay</label>
+                <label><input type="checkbox" id="scanVinted" checked /> Vinted</label>
+              </div>
+              <div class="actions" style="margin-top:0.75rem">
+                <button id="scanStart" class="button" type="submit">Avvia scan</button>
+                <button id="scanCancel" class="button secondary" type="button">Annulla</button>
+              </div>
+            </article>
+          </div>
+        </form>
+        <article class="panel">
+          <div class="panel-head"><h3>Stato scan</h3><span id="scanStatusText" class="subtle small">inattivo</span></div>
+          <pre id="scanProgress" class="empty" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:0.82rem"></pre>
+        </article>
+        <article id="scanResult" class="panel" hidden>
+          <div class="panel-head"><h3>Risultato</h3></div>
+          <div id="scanResultContent"></div>
+        </article>
+      </section>
+
+      <section id="view-business" class="view" aria-labelledby="business-title">
+        <div class="section-head">
+          <div>
+            <h2 id="business-title">Registro economico</h2>
+            <p class="subtle">Acquisti, vendite e spese reali. Nessuna logica fiscale.</p>
+          </div>
+        </div>
+        <form id="businessFilters" class="filters">
+          <label>Mercato
+            <select id="businessMarket" name="market"></select>
+          </label>
+          <label>Canale
+            <select id="businessChannel" name="channel">
+              <option value="">Tutti</option>
+            </select>
+          </label>
+          <button class="button" type="submit">Applica</button>
+        </form>
+        <div id="businessKpis" class="cards kpis"></div>
+        <div class="charts">
+          <article class="panel chart-card">
+            <h3>Incassi e utile per mese</h3>
+            <canvas id="salesChart" height="220" aria-label="Grafico incassi e utile per mese"></canvas>
+          </article>
+          <article class="panel chart-card">
+            <h3>ROI e margine per mese</h3>
+            <canvas id="roiChart" height="220" aria-label="Grafico ROI e margine per mese"></canvas>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>Vendite</h3><span id="salesCount" class="subtle small"></span></div>
+          <div id="salesTable" class="table-wrap empty">Nessuna vendita.</div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Acquisti</h3><span id="purchasesCount" class="subtle small"></span></div>
+          <div id="purchasesTable" class="table-wrap empty">Nessun acquisto.</div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Spese operative</h3><span id="expensesCount" class="subtle small"></span></div>
+          <div id="expensesTable" class="table-wrap empty">Nessuna spesa.</div>
+        </article>
+      </section>
+
+      <section id="view-config" class="view" aria-labelledby="config-title">
+        <div class="section-head">
+          <div>
+            <h2 id="config-title">Configurazione</h2>
+            <p class="subtle">Sola lettura. Le modifiche passano da <code>config/arbitrage.toml</code>.</p>
+          </div>
+        </div>
+        <div id="configContent" class="grid two empty">Nessuna configurazione caricata.</div>
+      </section>
+
+      <section id="view-data" class="view" aria-labelledby="data-title">
+        <div class="section-head">
+          <div>
+            <h2 id="data-title">Dati, export e backup</h2>
+            <p class="subtle">Le azioni scritte qui sono esplicite e producono nuovi file.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <article class="panel">
+            <div class="panel-head"><h3>Export leggibili</h3><span class="subtle small">JSON e CSV</span></div>
+            <div id="exportActions" class="actions"></div>
+            <div id="exportsList" class="stack empty">Nessun export.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h3>Backup database</h3><span class="subtle small">SQLite backup API</span></div>
+            <div class="actions">
+              <button id="backupButton" class="button" type="button">Crea backup ora</button>
+            </div>
+            <p id="backupDirectory" class="subtle small"></p>
+            <div id="backupsList" class="stack empty">Nessun backup.</div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer subtle small">
+      Dati locali · sola lettura finché non avvii export o backup ·
+      <span id="footerConfig"></span>
+    </footer>
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
