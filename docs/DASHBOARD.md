@@ -15,7 +15,7 @@ dipendenze runtime oltre alla standard library di Python.
 Per default ascolta solo su `127.0.0.1:8765`. L'opzione `--open` apre il
 browser dopo mezzo secondo. La dashboard si ferma con `Ctrl+C`.
 
-## Cosa mostra
+## Cosa mostra e permette
 
 ### Panoramica
 
@@ -47,6 +47,7 @@ browser dopo mezzo secondo. La dashboard si ferma con `Ctrl+C`.
 
 ### Business
 
+- pannello **Nuovo movimento** con un solo form per entrate e uscite generiche;
 - filtri per mercato e canale;
 - KPI: vendite, incasso lordo/netto, COGS, margine, spese operative, utile
   netto, ROI;
@@ -56,6 +57,24 @@ browser dopo mezzo secondo. La dashboard si ferma con `Ctrl+C`.
 - con filtro **Globale** i dati vengono aggregati in sola lettura dai registri
   dei singoli mercati. Le vendite sono riconciliate solo con acquisti dello
   stesso file; due ID acquisto uguali in mercati diversi restano distinti.
+
+Il pannello **Nuovo movimento** ha solo cinque campi: **Tipo** (`Entrata` o
+`Uscita`), **Data**, **Mercato**, **Descrizione** e **Importo**. La data è
+opzionale (vuota = oggi), l'importo deve essere non negativo e accetta virgola o
+punto decimale. Il selettore del mercato segue quello del filtro e rimanda al
+mercato predefinito se il filtro è **Globale**. Dopo l'invio la riga di esito
+mostra l'ID assegnato; KPI, grafici e tabelle si aggiornano e i campi descrizione
+e importo si svuotano.
+
+Le entrate sono salvate come vendite senza costo e le uscite come spese
+operative: si usano quindi gli endpoint `/api/business/sale` e
+`/api/business/expense`, con gli stessi modelli e registri della CLI. I dettagli
+avanzati — acquisti, ISBN, quantità, commissioni, spedizioni, acquisti collegati
+e costi del venduto — restano disponibili nei comandi `arbitrage business` e negli
+endpoint API dedicati, ma non compaiono nella dashboard. Poiché le entrate
+generiche non hanno un costo, `uncosted_sales`, utile e ROI sono provvisori finché
+i costi non vengono registrati con la CLI. La UI inserisce nuovi movimenti, non
+modifica o elimina quelli esistenti.
 
 ### Configurazione
 
@@ -73,40 +92,91 @@ browser dopo mezzo secondo. La dashboard si ferma con `Ctrl+C`.
 
 ## Scan dalla dashboard
 
-La scheda **Scan** permette di avviare una scansione completa senza usare la
-CLI:
+La dashboard ha tre schede operative dedicate:
+
+- **Scan legacy**: la pipeline libri storica, invariata, sui ~10.000 ISBN degli
+  harvester. Senza scelta esplicita la dashboard usa sempre questo motore.
+- **Scan discovery**: il secondo scan generico. Invia `pipeline: "discovery"` e
+  usa `run_discovery_scan` con `MediaPipeline`. Per `books` scrive nello stesso
+  `data/markets/books.db`; per CD, vinili, DVD e giochi usa il database del
+  mercato. Può ammettere valutazioni senza `item_type` solo dove la
+  configurazione lo consente (`allow_unknown_item_type`).
+- **Harvester**: controllo completo dei cataloghi Medimops (vedi sotto).
+
+Tutte e tre le schede condividono lo stesso input:
 
 - area di testo per EAN/UPC/ISBN (uno per riga, anche `EAN | Titolo`);
 - mercato, limite annunci, soglia del provider;
 - opzioni: rivaluta, riprova errori, forza ricerche, no export;
-- selezione scraper (eBay, Vinted).
+- selezione scraper (eBay, Vinted);
+- caricamento dai file candidati del mercato o da file locale.
 
-La dashboard sceglie il motore in base al mercato:
+Il motore viene scelto così:
 
-- `pipeline = "books"` → `run_scan` e `BooksPipeline`;
-- `pipeline = "media"` → `run_media_scan` e `MediaPipeline`, con filtro sui
-  tipi di articolo del mercato.
+- richiesta `pipeline: "discovery"` → `run_discovery_scan` e `MediaPipeline`;
+- altrimenti `pipeline = "books"` → `run_scan` e `BooksPipeline`;
+- altrimenti `pipeline = "media"` → `run_media_scan` e `MediaPipeline`.
 
-Il riepilogo mostra i conteggi specifici: per i media anche riusati, tipo non
-consentito, tipo sconosciuto e sotto soglia. Il pulsante avvia uno scan in
-background e la pagina mostra il progresso e il risultato finale. Un solo scan
-alla volta. I dati restano compatibili con CLI, database ed export.
+Il riepilogo mostra i conteggi specifici: per media e discovery anche riusati,
+tipo non consentito, tipo sconosciuto e sotto soglia. Un solo scan alla volta.
+I dati restano compatibili con CLI, database ed export.
 
-I codici possono essere inseriti a mano, caricati dai file candidati del
-mercato oppure da un file locale:
+## Dati ed export
 
-- libri: `data/candidates/` e `data/legacy/estrazione_libri/`;
-- media: `data/candidates/` e `data/candidates/<mercato>/`.
+Il pulsante **Export** produce sette file in `data/exports/<mercato>/`:
+`valuations.json`, `valuations.csv`, `listings.csv`, `opportunities.json`,
+`opportunities.csv`, `summary.json` e `momox_results.json`.
+
+`momox_results.json` è l'equivalente discovery del file legacy: ha un oggetto
+top-level `results` indicizzato per ISBN/EAN e, per ogni prodotto, unisce stato e
+prezzo Momox, tipo articolo, eventuali annunci eBay/Vinted, esito
+dell'opportunità e candidato Medimops di origine. È rigenerabile ogni volta che
+serve, senza modificare i database.
+
+## Harvester dalla dashboard
+
+La scheda **Harvester** gestisce tre sorgenti di identificatori, selezionabili
+singolarmente o tutte insieme in sequenza (`Medimops → Vinted → Cataloghi`):
+
+- **Medimops** (tutti i mercati): elenca i cataloghi con mercato di destinazione,
+  prezzo minimo ed euristica di profitto. Usa limite, batch, pagine massime e delay.
+- **Vinted** (solo libri): estrae ISBN dai titoli degli annunci in modalità
+  `isbn`, senza scaricare le pagine dettaglio. Usa **Pagine max per catalogo**
+  (0 = 10). Scrive in `data/estrazione_libri/isbn_potenziali.txt`.
+- **Cataloghi Simone / Open Library** (solo libri): usa **Limite nuovi codici**
+  (0 = fino ad **Annulla**) e riprende dal checkpoint. Scrive i file TXT/CSV in
+  `data/estrazione_libri/`.
+
+Il selettore **Harvester da avviare** sceglie la sorgente; il pannello dei
+cataloghi Medimops e le opzioni non applicabili vengono disattivati di conseguenza.
+Il pulsante **Avvia harvester** esegue i job selezionati in un unico thread in
+background: lo stato mostra quale sorgente è in corso, il progresso è raccolto
+dalle righe stampate dagli harvester storici e il risultato finale ha una riga
+per sorgente con conteggio dei nuovi codici. **Annulla** ferma il giro corrente
+e quelli successivi.
+
+Sempre disponibili:
+
+- rigenerare i file `data/candidates/<mercato>/medimops.txt` dai database con
+  **Rigenera file da DB** (idempotente, senza crawl);
+- vedere, per ogni mercato, quanti candidati Medimops sono già salvati e se il
+  file `data/candidates/<mercato>/medimops.txt` esiste.
+
+La scrittura avviene solo all'avvio esplicito di un crawl. Anche
+**Rigenera file da DB** è un'azione esplicita: riscrive solo i file derivati,
+senza toccare i DB.
 
 ## Principi di sicurezza
 
-- **Sola lettura sui database.** I database esistenti vengono aperti con
+- **Lettura di default.** Le schermate aprono i database esistenti con
   `mode=ro` e `PRAGMA query_only = ON`. Guardare una schermata non crea file,
   non crea directory e non inizializza database.
-- **`Path.is_file()` prima di aprire.** Se un database non esiste, la dashboard
-  lo segnala come assente e non lo crea.
-- **Le scritture sono esplicite.** Solo i pulsanti *Export*, *Backup* e l'avvio
-  di uno *Scan* producono modifiche o file nuovi.
+- **`Path.is_file()` prima di aprire in lettura.** Se un database non esiste, la
+  dashboard lo segnala come assente; solo un'azione esplicita può crearlo.
+- **Le scritture sono esplicite.** Solo i pulsanti *Export*, *Backup*, *Scan*,
+  *Harvester*, *Rigenera file da DB* e *Registra movimento* producono modifiche
+  o file nuovi. La registrazione di un movimento inizializza il registro
+  economico del mercato se non esiste ancora.
 - **Un registro per mercato.** L'aggregato globale è calcolato in memoria; la
   dashboard non crea un database economico comune.
 - **Nessun segreto viene letto.** La dashboard controlla solo se le variabili
@@ -125,19 +195,35 @@ mercato oppure da un file locale:
 | `/api/opportunities` | GET | Occasioni con filtri `market`, `marketplace`, `min_margin`, `limit` |
 | `/api/valuations` | GET | Valutazioni con filtri `market`, `status`, `limit` |
 | `/api/business` | GET | Registro con filtri `market`, `channel`; senza `market` aggrega in lettura |
+| `/api/business/purchase` | POST | Registra un acquisto avanzato (non usato dal form UI) |
+| `/api/business/sale` | POST | Registra una vendita, eventualmente collegata a un acquisto |
+| `/api/business/expense` | POST | Registra una spesa operativa |
 | `/api/config` | GET | Configurazione in sola lettura |
 | `/api/exports` | GET | Elenco export |
 | `/api/backups` | GET | Elenco backup |
 | `/api/candidates` | GET | File candidati, filtro opzionale `market` |
 | `/api/candidates/load` | POST | Contenuto di un file (`{"name": ..., "market": ...}`) |
-| `/api/scan` | POST | Avvia scan libri o media per il mercato scelto |
+| `/api/scan` | POST | Avvia scan legacy, media o discovery (`options.pipeline`) |
 | `/api/scan/status` | GET | Stato, progresso e risultato dello scan |
 | `/api/scan/cancel` | POST | Richiede l'annullamento dello scan |
+| `/api/harvesters` | GET | Tre harvester disponibili, cataloghi Medimops e candidati per mercato |
+| `/api/harvest/status` | GET | Stato, sorgente corrente, progresso, risultati per sorgente |
+| `/api/harvest` | POST | Avvia uno o tutti (`{"target": "all"\|"medimops"\|"vinted"\|"catalogs", ...}`) |
+| `/api/harvest/sync-files` | POST | Rigenera i file candidate dai DB (`{"catalogs": [...]}` opzionale) |
+| `/api/harvest/cancel` | POST | Richiede l'annullamento dell'harvester |
 | `/api/export` | POST | Genera export di un mercato (`{"market": "books"}`) |
 | `/api/backup` | POST | Crea backup di tutti i database configurati |
 
 Tutte le risposte sono JSON UTF-8. Gli errori hanno forma
-`{"error": "..."}` e un codice HTTP coerente (400, 404, 500).
+`{"error": "..."}` e un codice HTTP coerente (400, 404, 409, 500); 409 segnala
+che uno scan o un harvester è già in corso.
+
+Gli endpoint di scrittura economica accettano JSON. Il form UI invia solo
+`market`, `date` e `title`/`gross`/`status` per le entrate, oppure `market`,
+`date`, `category`, `description` e `amount` per le uscite. Gli endpoint avanzati
+accettano inoltre `quantity`, `notes`, `identifier`, `marketplace`, `channel`,
+`shipping`, `fees`, `purchase_id` e `cost_basis`. Ogni risposta contiene l'ID del
+nuovo movimento e i totali calcolati.
 
 ## Backup
 
@@ -160,8 +246,12 @@ La dashboard è coperta da test unitari (`tests/unit/test_dashboard.py`), HTTP
 (`tests/unit/test_dashboard_server.py`) e di isolamento/routing
 (`tests/unit/test_dashboard_markets.py`). I test verificano che la lettura non
 crei database né directory, che i filtri funzionino, che lo scan scelga il
-runner corretto e che export/backup producano i file attesi. I test usano
-`tmp_path` e non toccano `data/`.
+runner corretto (legacy, media o discovery), che l'harvester instradi i cataloghi,
+che la rigenerazione dei file candidati e gli export/backup producano i file
+attesi e che le scritture economiche finiscano
+nel registro del mercato corretto rispettando le validazioni. I test usano
+`tmp_path` e non toccano `data/`. Il secondo scan è coperto anche da
+`tests/unit/test_discovery.py`.
 
 Per sviluppare l'interfaccia, modifica i file in
 `src/arbitrage/dashboard/static/`. Il server serve file statici con protezione
@@ -171,6 +261,7 @@ JavaScript va in `app.js`.
 ## Limiti
 
 - nessuna autenticazione: la dashboard è pensata per uso locale;
-- nessuna scrittura di dati economici dalla UI (solo scan, export e backup);
-- nessuna logica fiscale o IVA.
+- i movimenti economici possono essere inseriti, non modificati o cancellati
+  dalla UI: per correggerli serve la CLI o una modifica diretta al registro;
+- nessuna logica fiscale o IVA;
 - Subito e Libraccio restano non implementati.

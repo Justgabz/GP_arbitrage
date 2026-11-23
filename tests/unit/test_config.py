@@ -7,7 +7,9 @@ import pytest
 from arbitrage.core.config import (
     PROJECT_ROOT,
     ConfigError,
+    dump_config_toml,
     load_config,
+    save_config,
 )
 
 
@@ -144,3 +146,32 @@ database = "data/books.db"
     )
     config = load_config(path)
     assert config.general.currency == "EUR"
+
+
+def test_dump_and_save_config_round_trip(tmp_path):
+    path = _config(tmp_path)
+    config = load_config(path)
+
+    config.markets["books"].min_buyback_price = 7.25
+    config.markets["books"].min_gross_margin = 5.0
+    config.markets["books"].estimates.outbound_shipping = 3.1
+    config.integrations.momox.retries = 5
+
+    target = tmp_path / "saved.toml"
+    saved = save_config(config, target)
+    assert saved == target
+
+    reloaded = load_config(target)
+    assert reloaded.markets["books"].min_buyback_price == 7.25
+    assert reloaded.markets["books"].min_gross_margin == 5.0
+    assert reloaded.markets["books"].estimates.outbound_shipping == 3.1
+    assert reloaded.integrations.momox.retries == 5
+    assert "min_buyback_price" in dump_config_toml(reloaded)
+
+
+def test_save_config_rejects_invalid_cross_config(tmp_path):
+    path = _config(tmp_path)
+    config = load_config(path)
+    config.general.default_market = "missing"
+    with pytest.raises(ConfigError, match="default_market"):
+        save_config(config, tmp_path / "bad.toml")

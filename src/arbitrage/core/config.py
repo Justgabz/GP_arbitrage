@@ -8,7 +8,9 @@ né negli export.
 from __future__ import annotations
 
 import os
+import tempfile
 import tomllib
+from contextlib import suppress
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -70,9 +72,10 @@ class EstimateSettings(_Model):
 
 
 class MediaSettings(_Model):
-    """Parametri della pipeline media, separati da quelli dei libri."""
+    """Parametri condivisi dalle pipeline media e discovery."""
 
     valuation_provider: str = "momox"
+    source: str = "medimops"
     item_types: list[str] = Field(default_factory=list)
     scrapers: list[Literal["ebay", "vinted"]] = Field(
         default_factory=lambda: ["ebay", "vinted"]
@@ -81,6 +84,7 @@ class MediaSettings(_Model):
     ebay_condition: str | None = (
         "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
     )
+    allow_unknown_item_type: bool = False
 
     @field_validator("valuation_provider", mode="after")
     @classmethod
@@ -90,6 +94,14 @@ class MediaSettings(_Model):
             raise ValueError("markets.<nome>.media.valuation_provider non può essere vuoto")
         return cleaned
 
+    @field_validator("source", mode="after")
+    @classmethod
+    def _source(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not cleaned:
+            raise ValueError("markets.<nome>.<media|discovery>.source non può essere vuoto")
+        return cleaned
+
     @field_validator("item_types", mode="after")
     @classmethod
     def _item_types(cls, values: list[str]) -> list[str]:
@@ -97,6 +109,14 @@ class MediaSettings(_Model):
         if not normalized:
             raise ValueError("markets.<nome>.media.item_types deve contenere almeno un tipo")
         return normalized
+
+
+class DiscoverySettings(MediaSettings):
+    """Parametri del secondo scan, generico e basato sui cataloghi.
+
+    La struttura è identica a quella media: cambia il ruolo, non la forma.
+    ``source`` indica da dove arrivano gli identificatori (oggi Medimops).
+    """
 
 
 class MarketSettings(_Model):
@@ -110,6 +130,7 @@ class MarketSettings(_Model):
     currency: str = "EUR"
     estimates: EstimateSettings = Field(default_factory=EstimateSettings)
     media: MediaSettings | None = None
+    discovery: DiscoverySettings | None = None
 
     @field_validator("database", "business_database", mode="after")
     @classmethod
@@ -283,6 +304,8 @@ def load_config(path: str | Path | None = None) -> Config:
             raise ConfigError(
                 f"Il mercato '{name}' ha parametri media ma pipeline = '{settings.pipeline}'"
             )
+        # La sezione [markets.<nome>.discovery] è ammessa anche per i libri:
+        # serve al secondo scan senza modificare la pipeline books esistente.
 
     if config.uses_isolated_business:
         for label, paths in (
@@ -309,3 +332,333 @@ def get_config() -> Config:
 
 def clear_config_cache() -> None:
     get_config.cache_clear()
+
+
+# ---------------------------------------------------------------------------
+# Serializzazione TOML (scrittura)
+# ---------------------------------------------------------------------------
+
+
+def _toml_relpath(path: Path) -> str:
+    """Rende un percorso leggibile nel TOML, relativo alla radice se possibile."""
+    resolved = path.expanduser().resolve()
+    try:
+        return resolved.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
+def _toml_escape(value: str) -> str:
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\b", "\\b")
+        .replace("\f", "\\f")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t")
+    )
+
+
+def _toml_scalar(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        text = f"{value:.10g}"
+        if "." not in text and "e" not in text and "E" not in text:
+            text += ".0"
+        return text
+    if isinstance(value, Path):
+        return f'"{_toml_escape(_toml_relpath(value))}"'
+    if isinstance(value, str):
+        return f'"{_toml_escape(value)}"'
+    if isinstance(value, list):
+        return "[" + ", ".join(_toml_scalar(item) for item in value) + "]"
+    raise TypeError(f"Tipo TOML non supportato: {type(value)!r}")
+
+
+def _toml_lines_table(name: str, values: dict[str, Any], comments: dict[str, str] | None = None) -> list[str]:
+    comments = comments or {}
+    lines = [f"[{name}]"]
+    for key, value in values.items():
+        comment = comments.get(key)
+        if comment:
+            lines.append(f"# {comment}")
+        lines.append(f"{key} = {_toml_scalar(value)}")
+    lines.append("")
+    return lines
+
+
+def dump_config_toml(config: Config) -> str:
+    """Serializza la configurazione in TOML leggibile.
+
+    Il formato è deterministico e include commenti guida sui campi principali.
+    I percorsi dentro la radice del progetto vengono scritti in forma relativa.
+    """
+    lines: list[str] = [
+        "# Configurazione centrale di GP Arbitrage.",
+        "#",
+        "# Questo file contiene solo impostazioni non segrete. Token e credenziali",
+        "# restano nel file .env e non vengono mai salvati qui.",
+        "# I percorsi relativi sono risolti dalla radice del repository.",
+        "",
+        f"version = {_toml_scalar(config.version)}",
+        "",
+    ]
+
+    lines.extend(
+        _toml_lines_table(
+            "general",
+            {
+                "currency": config.general.currency,
+                "timezone": config.general.timezone,
+                "default_market": config.general.default_market,
+            },
+        )
+    )
+
+    lines.extend(
+        _toml_lines_table(
+            "paths",
+            {
+                "data_dir": config.paths.data_dir,
+                "books_db": config.paths.books_db,
+                "games_db": config.paths.games_db,
+                "business_db": config.paths.business_db,
+                "exports_dir": config.paths.exports_dir,
+                "legacy_results": config.paths.legacy_results,
+            },
+        )
+    )
+
+    for name, market in config.markets.items():
+        lines.extend(
+            _toml_lines_table(
+                f"markets.{name}",
+                {
+                    "enabled": market.enabled,
+                    "label": market.label,
+                    "pipeline": market.pipeline,
+                    "database": market.database,
+                    "business_database": market.business_database
+                    if market.business_database is not None
+                    else "",
+                    "min_buyback_price": market.min_buyback_price,
+                    "min_gross_margin": market.min_gross_margin,
+                    "currency": market.currency,
+                },
+                comments={
+                    "min_buyback_price": "Soglia minima dell'offerta di riacquisto (EUR).",
+                    "min_gross_margin": "Margine lordo minimo per considerare un'occasione (EUR).",
+                },
+            )
+        )
+        # Normalizza business_database vuoto: lo omettiamo se assente.
+        # Il blocco sopra lo ha scritto come stringa vuota; lo correggiamo.
+        if market.business_database is None:
+            # Rimuovi la riga business_database = "" appena aggiunta.
+            for idx in range(len(lines) - 2, -1, -1):
+                if lines[idx].startswith("business_database = "):
+                    lines.pop(idx)
+                    break
+
+        lines.extend(
+            _toml_lines_table(
+                f"markets.{name}.estimates",
+                {
+                    "inbound_shipping": market.estimates.inbound_shipping,
+                    "outbound_shipping": market.estimates.outbound_shipping,
+                    "marketplace_fee_percent": market.estimates.marketplace_fee_percent,
+                    "packaging": market.estimates.packaging,
+                },
+                comments={
+                    "inbound_shipping": "Stime usate solo per il margine netto previsto.",
+                },
+            )
+        )
+
+        if market.media is not None:
+            media = market.media
+            lines.extend(
+                _toml_lines_table(
+                    f"markets.{name}.media",
+                    {
+                        "valuation_provider": media.valuation_provider,
+                        "item_types": media.item_types,
+                        "scrapers": list(media.scrapers),
+                        "ebay_category_ids": media.ebay_category_ids or "",
+                        "ebay_condition": media.ebay_condition or "",
+                        "allow_unknown_item_type": media.allow_unknown_item_type,
+                    },
+                )
+            )
+        if market.discovery is not None:
+            discovery = market.discovery
+            lines.extend(
+                _toml_lines_table(
+                    f"markets.{name}.discovery",
+                    {
+                        "source": discovery.source,
+                        "item_types": discovery.item_types,
+                        "scrapers": list(discovery.scrapers),
+                        "ebay_category_ids": discovery.ebay_category_ids or "",
+                        "ebay_condition": discovery.ebay_condition or "",
+                        "allow_unknown_item_type": discovery.allow_unknown_item_type,
+                    },
+                )
+            )
+
+    integrations = config.integrations
+    lines.extend(
+        _toml_lines_table(
+            "integrations.momox",
+            {
+                "enabled": integrations.momox.enabled,
+                "endpoint": integrations.momox.endpoint,
+                "marketplace_id": integrations.momox.marketplace_id,
+                "min_delay": integrations.momox.min_delay,
+                "max_delay": integrations.momox.max_delay,
+                "retries": integrations.momox.retries,
+            },
+        )
+    )
+    lines.extend(
+        _toml_lines_table(
+            "integrations.medimops",
+            {
+                "enabled": integrations.medimops.enabled,
+                "min_delay": integrations.medimops.min_delay,
+                "max_delay": integrations.medimops.max_delay,
+                "timeout": integrations.medimops.timeout,
+                "retries": integrations.medimops.retries,
+            },
+        )
+    )
+    lines.extend(
+        _toml_lines_table(
+            "integrations.ebay",
+            {
+                "enabled": integrations.ebay.enabled,
+                "marketplace_id": integrations.ebay.marketplace_id,
+                "environment": integrations.ebay.environment,
+                "category_ids": integrations.ebay.category_ids or "",
+                "condition": integrations.ebay.condition or "",
+                "delay_min": integrations.ebay.delay_min,
+                "delay_max": integrations.ebay.delay_max,
+            },
+        )
+    )
+    lines.extend(
+        _toml_lines_table(
+            "integrations.vinted",
+            {
+                "enabled": integrations.vinted.enabled,
+                "domain": integrations.vinted.domain,
+                "max_pages": integrations.vinted.max_pages,
+                "per_page": integrations.vinted.per_page if integrations.vinted.per_page is not None else 0,
+                "request_delay": integrations.vinted.request_delay,
+            },
+        )
+    )
+    # vinted.per_page può essere null nel modello; in TOML usiamo 0 come "non impostato".
+    if integrations.vinted.per_page is None:
+        for idx in range(len(lines) - 2, -1, -1):
+            if lines[idx].startswith("per_page = 0"):
+                lines[idx] = "# per_page = 96  # omesso: usa il default del client"
+                break
+
+    lines.extend(
+        _toml_lines_table(
+            "business",
+            {
+                "database": config.business.database,
+                "currency": config.business.currency,
+                "default_market": config.business.default_market,
+            },
+        )
+    )
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def save_config(config: Config, path: str | Path | None = None) -> Path:
+    """Valida e scrive la configurazione su disco in modo atomico."""
+    target = config_path(path)
+    # Validazione completa tramite round-trip del modello.
+    validated = Config.model_validate(config.model_dump())
+    # Riapplica i controlli incrociati di load_config su un oggetto Config.
+    # Usiamo load_config-like checks estraendoli: più semplice, serializziamo e ricarichiamo.
+    payload = dump_config_toml(validated)
+    # Verifica che il TOML prodotto sia ricaricabile e valido.
+    try:
+        parsed = tomllib.loads(payload)
+        reloaded = Config.model_validate(parsed)
+    except Exception as exc:  # pragma: no cover - difesa
+        raise ConfigError(f"Configurazione generata non valida: {exc}") from exc
+    # Re-run cross checks by loading through the same path logic? We replicate key checks.
+    _validate_cross_config(reloaded, target)
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(target.parent), prefix=f".{target.name}.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, target)
+    except BaseException:
+        with suppress(OSError):
+            os.unlink(tmp_name)
+        raise
+    clear_config_cache()
+    return target
+
+
+def _validate_cross_config(config: Config, target: Path) -> None:
+    if not config.markets:
+        raise ConfigError("La configurazione non contiene alcun mercato")
+    if config.general.default_market not in config.markets:
+        raise ConfigError(
+            "general.default_market deve essere uno dei mercati configurati: "
+            + ", ".join(sorted(config.markets))
+        )
+    isolated_flags = {
+        name: settings.business_database is not None
+        for name, settings in config.markets.items()
+    }
+    if any(isolated_flags.values()) and not all(isolated_flags.values()):
+        missing = ", ".join(sorted(name for name, present in isolated_flags.items() if not present))
+        raise ConfigError(
+            "Isolamento economico incompleto: business_database mancante per " + missing
+        )
+    for name, settings in config.markets.items():
+        if settings.pipeline == "media":
+            if not config.uses_isolated_business:
+                raise ConfigError(
+                    f"Il mercato media '{name}' richiede business_database dedicato per ogni mercato"
+                )
+            if settings.media is None:
+                raise ConfigError(f"Configurazione [markets.{name}.media] mancante")
+        elif settings.media is not None:
+            raise ConfigError(
+                f"Il mercato '{name}' ha parametri media ma pipeline = '{settings.pipeline}'"
+            )
+    if config.uses_isolated_business:
+        for label, paths in (
+            ("database di mercato", [settings.database for settings in config.markets.values()]),
+            (
+                "database economici",
+                [config.business_database(name) for name in config.markets],
+            ),
+        ):
+            duplicates = sorted(
+                str(path) for path in paths if sum(item == path for item in paths) > 1
+            )
+            if duplicates:
+                raise ConfigError(
+                    f"Percorsi {label} condivisi tra mercati: " + ", ".join(dict.fromkeys(duplicates))
+                )

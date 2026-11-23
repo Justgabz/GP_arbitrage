@@ -25,8 +25,24 @@ from arbitrage.storage.market import MarketDatabase
 
 
 def register(subparsers: argparse._SubParsersAction) -> None:
+    """Registra i comandi storici e l'alias ``legacy``.
+
+    I nomi ``value`` e ``scan`` restano identici al passato: ``legacy`` è solo
+    un gruppo che richiama gli stessi handler, senza alterare la pipeline.
+    """
+    _register_commands(subparsers, legacy=False)
+
+    legacy = subparsers.add_parser(
+        "legacy", help="Scan libri storico (10.000 ISBN dagli harvester), invariato"
+    )
+    commands = legacy.add_subparsers(dest="legacy_command", required=True)
+    _register_commands(commands, legacy=True)
+
+
+def _register_commands(subparsers: argparse._SubParsersAction, *, legacy: bool) -> None:
+    prefix = "scan legacy: " if legacy else ""
     value = subparsers.add_parser(
-        "value", help="Valuta ISBN/EAN con Momox e salva nel database"
+        "value", help=prefix + "Valuta ISBN/EAN con Momox e salva nel database"
     )
     _add_common_arguments(value)
     value.add_argument(
@@ -41,7 +57,7 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     value.set_defaults(handler=_value)
 
     scan = subparsers.add_parser(
-        "scan", help="Valuta i libri e cerca annunci su eBay/Vinted"
+        "scan", help=prefix + "Valuta i libri e cerca annunci su eBay/Vinted"
     )
     _add_common_arguments(scan)
     scan.add_argument(

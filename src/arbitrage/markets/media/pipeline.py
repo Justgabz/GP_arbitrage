@@ -57,6 +57,7 @@ class MediaPipeline:
         allowed_item_types: Iterable[str],
         export_dir: str | Path | None = None,
         progress: Callable[[str], None] | None = None,
+        allow_unknown_item_type: bool = False,
     ) -> None:
         normalized_types = set()
         for item_type in allowed_item_types:
@@ -71,6 +72,7 @@ class MediaPipeline:
         self.scrapers = scrapers
         self.rules = rules
         self.allowed_item_types = frozenset(normalized_types)
+        self.allow_unknown_item_type = allow_unknown_item_type
         self.export_dir = Path(export_dir) if export_dir is not None else None
         self._progress = progress or (lambda _message: None)
 
@@ -113,11 +115,15 @@ class MediaPipeline:
             item_type = (quote.item_type or "").strip().casefold()
             if not item_type:
                 report.counts["unknown_item_type"] += 1
+                if not self.allow_unknown_item_type:
+                    self._progress(
+                        f"[=] Salto {identifier}: tipo di articolo non disponibile."
+                    )
+                    continue
                 self._progress(
-                    f"[=] Salto {identifier}: tipo di articolo non disponibile."
+                    f"[*] {identifier}: tipo assente, ammesso dalla configurazione discovery."
                 )
-                continue
-            if item_type not in self.allowed_item_types:
+            elif item_type not in self.allowed_item_types:
                 report.counts["wrong_item_type"] += 1
                 self._progress(
                     f"[=] Salto {identifier}: tipo '{quote.item_type}' non consentito."

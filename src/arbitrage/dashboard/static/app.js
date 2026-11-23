@@ -5,6 +5,7 @@ const state = {
   config: null,
   opportunities: null,
   business: null,
+  harvesters: null,
   view: "overview",
 };
 
@@ -144,6 +145,8 @@ function showView(name) {
   if (name === "opportunities") loadOpportunities();
   if (name === "valuations") loadValuations();
   if (name === "scan") loadScan();
+  if (name === "discovery") loadDiscovery();
+  if (name === "harvester") loadHarvester();
   if (name === "business") loadBusiness();
   if (name === "config") loadConfig();
   if (name === "data") loadData();
@@ -202,6 +205,34 @@ function populateMarketSelects() {
   }
   if (!scan.value && state.summary) {
     scan.value = state.summary.default_market;
+  }
+
+  const discovery = el("discoveryMarket");
+  const previousDiscovery = discovery.value;
+  discovery.innerHTML = marketOptions(false);
+  if ([...discovery.options].some((option) => option.value === previousDiscovery)) {
+    discovery.value = previousDiscovery;
+  }
+  if (!discovery.value && state.summary) {
+    discovery.value = state.summary.default_market;
+  }
+
+  const movementMarket = el("businessMovementMarket");
+  const previousMovementMarket = movementMarket.value;
+  movementMarket.innerHTML = marketOptions(false);
+  if ([...movementMarket.options].some((option) => option.value === previousMovementMarket)) {
+    movementMarket.value = previousMovementMarket;
+  } else if (state.summary) {
+    movementMarket.value = state.summary.default_market;
+  }
+  syncBusinessMovementMarket(business.value);
+}
+
+function syncBusinessMovementMarket(market) {
+  if (!market || market === "globale") return;
+  const select = el("businessMovementMarket");
+  if ([...select.options].some((option) => option.value === market)) {
+    select.value = market;
   }
 }
 
@@ -530,8 +561,49 @@ async function loadBusiness() {
       select.value = previous;
     }
     renderBusiness(data);
+    syncBusinessMovementMarket(el("businessMarket").value);
   } catch (error) {
     el("businessKpis").innerHTML = "";
+    toast(error.message, "error");
+  }
+}
+
+async function recordBusinessMovement(event) {
+  event.preventDefault();
+  const type = el("businessMovementType").value;
+  const amount = el("businessMovementAmount").value;
+  const description = el("businessMovementDescription").value;
+  const body = {
+    market: el("businessMovementMarket").value,
+    date: el("businessMovementDate").value,
+  };
+  let endpoint;
+  if (type === "income") {
+    endpoint = "/api/business/sale";
+    body.title = description || "Entrata generica";
+    body.gross = amount;
+    body.status = "paid";
+  } else {
+    endpoint = "/api/business/expense";
+    body.description = description || "Uscita generica";
+    body.category = "generale";
+    body.amount = amount;
+  }
+
+  const result = el("businessFormResult");
+  try {
+    const data = await api(endpoint, { method: "POST", body });
+    const id = data.sale_id ?? data.expense_id;
+    const total = data.net_receipts ?? data.amount;
+    const label = type === "income" ? "Entrata" : "Uscita";
+    result.textContent = `${label} #${id} registrata su ${data.market}: ${total} €.`;
+    result.className = "subtle small positive";
+    el("businessMovementAmount").value = "";
+    el("businessMovementDescription").value = "";
+    await loadBusiness();
+  } catch (error) {
+    result.textContent = error.message;
+    result.className = "subtle small negative";
     toast(error.message, "error");
   }
 }
@@ -866,10 +938,21 @@ function drawLegend(ctx, width, entries) {
 }
 
 let scanPollTimer = null;
+let harvestPollTimer = null;
+const HARVESTER_LABELS = {
+  medimops: "Medimops",
+  vinted: "Vinted",
+  catalogs: "Cataloghi",
+};
 
 async function loadScan() {
   await refreshScanStatus();
-  await loadCandidateFiles();
+  await loadCandidateFiles("scan");
+}
+
+async function loadDiscovery() {
+  await refreshScanStatus();
+  await loadCandidateFiles("discovery");
 }
 
 async function refreshScanStatus() {
@@ -882,25 +965,30 @@ async function refreshScanStatus() {
 }
 
 function renderScanStatus(data) {
-  const statusText = el("scanStatusText");
-  const progress = el("scanProgress");
+  renderScanStatusInto(data, "scan");
+  renderScanStatusInto(data, "discovery");
+}
+
+function renderScanStatusInto(data, prefix) {
+  const statusText = el(`${prefix}StatusText`);
+  const progress = el(`${prefix}Progress`);
   statusText.textContent = data.status;
   const lines = (data.progress || []).join("\n");
   progress.textContent = lines || "Nessun output.";
   progress.className = lines ? "" : "empty";
-  const resultBox = el("scanResult");
-  const resultContent = el("scanResultContent");
+  const resultBox = el(`${prefix}Result`);
+  const resultContent = el(`${prefix}ResultContent`);
   if (data.status === "completed" && data.result) {
     resultBox.hidden = false;
     const result = data.result;
     const counts = result.counts || {};
-    const extra =
-      result.pipeline === "media"
-        ? `<dt>Riusati</dt><dd>${number(counts.reused)}</dd>
-           <dt>Tipo non consentito</dt><dd>${number(counts.wrong_item_type)}</dd>
-           <dt>Tipo sconosciuto</dt><dd>${number(counts.unknown_item_type)}</dd>
-           <dt>Sotto soglia</dt><dd>${number(counts.below_threshold)}</dd>`
-        : "";
+    const extra = ["media", "discovery"].includes(result.pipeline)
+      ? `<dt>Sorgente</dt><dd>${esc(result.source || "medimops")}</dd>
+         <dt>Riusati</dt><dd>${number(counts.reused)}</dd>
+         <dt>Tipo non consentito</dt><dd>${number(counts.wrong_item_type)}</dd>
+         <dt>Tipo sconosciuto</dt><dd>${number(counts.unknown_item_type)}</dd>
+         <dt>Sotto soglia</dt><dd>${number(counts.below_threshold)}</dd>`
+      : `<dt>Sorgente</dt><dd>harvester storici</dd>`;
     resultContent.innerHTML = `<div class="kv">
       <dt>Mercato</dt><dd>${esc(result.market)}</dd>
       <dt>Pipeline</dt><dd>${esc(result.pipeline || "books")}</dd>
@@ -920,10 +1008,11 @@ function renderScanStatus(data) {
   } else {
     resultBox.hidden = true;
   }
-  const button = el("scanStart");
+  const button = el(`${prefix}Start`);
+  const defaultLabel = prefix === "scan" ? "Avvia scan" : "Avvia discovery";
   button.disabled = data.status === "running";
-  button.textContent = data.status === "running" ? "Scan in corso…" : "Avvia scan";
-  el("scanCancel").disabled = data.status !== "running";
+  button.textContent = data.status === "running" ? "Scan in corso…" : defaultLabel;
+  el(`${prefix}Cancel`).disabled = data.status !== "running";
 
   if (data.status === "running") {
     if (!scanPollTimer) {
@@ -939,37 +1028,56 @@ function renderScanStatus(data) {
 
 async function startScan(event) {
   event.preventDefault();
+  await startScanWith("scan");
+}
+
+async function startDiscoveryScan(event) {
+  event.preventDefault();
+  await startScanWith("discovery", { pipeline: "discovery" });
+}
+
+async function startScanWith(prefix, extra = {}) {
   const scrapers = [];
-  if (el("scanEbay").checked) scrapers.push("ebay");
-  if (el("scanVinted").checked) scrapers.push("vinted");
+  if (el(`${prefix}Ebay`).checked) scrapers.push("ebay");
+  if (el(`${prefix}Vinted`).checked) scrapers.push("vinted");
   const body = {
-    market: el("scanMarket").value,
-    input: el("scanInput").value,
+    market: el(`${prefix}Market`).value,
+    input: el(`${prefix}Input`).value,
     options: {
-      reevaluate: el("scanReevaluate").checked,
-      retry_errors: el("scanRetryErrors").checked,
-      force: el("scanForce").checked,
-      no_export: el("scanNoExport").checked,
-      limit: Number(el("scanLimit").value) || 200,
-      min_price: el("scanMinPrice").value || null,
+      ...extra,
+      reevaluate: el(`${prefix}Reevaluate`).checked,
+      retry_errors: el(`${prefix}RetryErrors`).checked,
+      force: el(`${prefix}Force`).checked,
+      no_export: el(`${prefix}NoExport`).checked,
+      limit: Number(el(`${prefix}Limit`).value) || 200,
+      min_price: el(`${prefix}MinPrice`).value || null,
       scrapers: scrapers.length ? scrapers : null,
     },
   };
   try {
     await api("/api/scan", { method: "POST", body });
-    toast("Scan avviato.");
+    toast(prefix === "scan" ? "Scan avviato." : "Discovery avviata.");
     await refreshScanStatus();
   } catch (error) {
     toast(error.message, "error");
   }
 }
 
-async function loadCandidateFiles() {
+async function cancelScanRequest() {
   try {
-    const market = el("scanMarket").value;
+    await api("/api/scan/cancel", { method: "POST", body: {} });
+    toast("Annullamento richiesto.");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function loadCandidateFiles(prefix = "scan") {
+  try {
+    const market = el(`${prefix}Market`).value;
     const query = market ? `?market=${encodeURIComponent(market)}` : "";
     const data = await api(`/api/candidates${query}`);
-    const select = el("candidateFile");
+    const select = el(`${prefix}CandidateFile`);
     const previous = select.value;
     select.innerHTML = (data.files || [])
       .map((file) => `<option value="${esc(file.name)}">${esc(file.name)} (${fileSize(file.size_bytes)})</option>`)
@@ -980,7 +1088,7 @@ async function loadCandidateFiles() {
     if ([...select.options].some((option) => option.value === previous)) {
       select.value = previous;
     }
-    el("candidateInfo").textContent = data.files.length
+    el(`${prefix}CandidateInfo`).textContent = data.files.length
       ? `${number(data.files.length)} file disponibili.`
       : `Nessun file candidati trovato in ${(data.directories || []).join(", ") || "data/candidates"}.`;
   } catch (error) {
@@ -988,19 +1096,231 @@ async function loadCandidateFiles() {
   }
 }
 
-async function loadCandidateIntoInput() {
-  const name = el("candidateFile").value;
+async function loadCandidateIntoInput(prefix = "scan") {
+  const name = el(`${prefix}CandidateFile`).value;
   if (!name) {
     toast("Seleziona un file.", "error");
     return;
   }
   try {
-    const body = { name, market: el("scanMarket").value || null };
+    const body = { name, market: el(`${prefix}Market`).value || null };
     const data = await api("/api/candidates/load", { method: "POST", body });
-    el("scanInput").value = data.content || "";
+    el(`${prefix}Input`).value = data.content || "";
     toast(`Caricati ${number((data.content || "").split(/\n/).filter(Boolean).length)} codici.`);
   } catch (error) {
     toast(error.message, "error");
+  }
+}
+
+function bindLocalFile(event, prefix) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    el(`${prefix}Input`).value = String(reader.result || "");
+    toast(`Caricato ${file.name}.`);
+  };
+  reader.onerror = () => toast("Lettura file fallita.", "error");
+  reader.readAsText(file);
+}
+
+// ------------------------------------------------------------------ harvester
+async function loadHarvester() {
+  updateHarvestTargetUI();
+  await loadHarvesters();
+  await refreshHarvestStatus();
+}
+
+function updateHarvestTargetUI() {
+  const target = el("harvestTarget").value;
+  const usesMedimops = target === "medimops" || target === "all";
+  el("harvestCatalogPanel").hidden = !usesMedimops;
+  for (const id of ["harvestBatch", "harvestMinDelay", "harvestMaxDelay"]) {
+    el(id).disabled = !usesMedimops;
+  }
+  const hints = {
+    all: "Medimops usa batch, limite e delay; Vinted usa 'Pagine max per catalogo'; Cataloghi usa 'Limite nuovi codici'. I tre giri sono sequenziali.",
+    medimops: "Batch, limite, pagine e delay valgono per Medimops.",
+    vinted: "Vinted estrae ISBN dai titoli degli annunci: usa 'Pagine max per catalogo' (0 = 10). Non scarica le pagine dettaglio.",
+    catalogs: "Cataloghi Simone/Open Library: 'Limite nuovi codici' (0 = fino ad Annulla). Batch e delay non si applicano.",
+  };
+  el("harvestTargetHint").textContent = hints[target] || "";
+}
+
+async function loadHarvesters() {
+  try {
+    const data = await api("/api/harvesters");
+    state.harvesters = data;
+    renderHarvestCatalogList(data.catalogs || []);
+    renderHarvestMarkets(data.markets || []);
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+function renderHarvestCatalogList(catalogs) {
+  const container = el("harvestCatalogList");
+  if (!catalogs.length) {
+    container.className = "stack empty";
+    container.textContent = "Nessun catalogo configurato.";
+    return;
+  }
+  container.className = "stack";
+  const selected = state.harvestSelection || new Set(catalogs.map((item) => item.key));
+  container.innerHTML = catalogs
+    .map(
+      (catalog) => `<label class="harvest-catalog">
+        <input type="checkbox" data-catalog-key="${esc(catalog.key)}" ${selected.has(catalog.key) ? "checked" : ""} />
+        <span><strong>${esc(catalog.name)}</strong> <span class="subtle small">[${esc(catalog.market)}]</span></span>
+        <span class="subtle small">min ${esc(catalog.min_list_price || "—")} € · ${esc(catalog.profit_hint || "nessuna euristica")}</span>
+      </label>`,
+    )
+    .join("");
+}
+
+function selectedCatalogKeys() {
+  return [
+    ...document.querySelectorAll("#harvestCatalogList input[data-catalog-key]:checked"),
+  ].map((input) => input.dataset.catalogKey);
+}
+
+function renderHarvestMarkets(markets) {
+  const container = el("harvestCatalogs");
+  container.className = "table-wrap";
+  container.innerHTML = `<table>
+    <thead><tr><th>Mercato</th><th class="num">Candidati Medimops</th><th>File</th></tr></thead>
+    <tbody>${markets
+      .map(
+        (market) => `<tr>
+          ${td(esc(market.label || market.market))}
+          ${td(number(market.harvest_candidates), "num")}
+          ${td(market.candidate_file && market.candidate_file.exists ? esc(market.candidate_file.path) : "—")}
+        </tr>`,
+      )
+      .join("")}</tbody>
+  </table>`;
+}
+
+async function refreshHarvestStatus() {
+  try {
+    const data = await api("/api/harvest/status");
+    renderHarvestStatus(data);
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+function renderHarvestStatus(data) {
+  const current = data.current ? ` · ${HARVESTER_LABELS[data.current] || data.current}` : "";
+  el("harvestStatusText").textContent = `${data.status}${current}`;
+  const lines = (data.progress || []).join("\n");
+  const progress = el("harvestProgress");
+  progress.textContent = lines || "Nessun output.";
+  progress.className = lines ? "" : "empty";
+  el("harvestStart").disabled = data.status === "running";
+  el("harvestStart").textContent = data.status === "running" ? "Harvester in corso…" : "Avvia harvester";
+  el("harvestCancel").disabled = data.status !== "running";
+
+  const resultBox = el("harvestResult");
+  const resultContent = el("harvestResultContent");
+  const runs = data.runs || [];
+  const runsHtml = runs.length
+    ? `<div class="table-wrap"><table>
+        <thead><tr><th>Harvester</th><th>Stato</th><th class="num">Nuovi codici</th></tr></thead>
+        <tbody>${runs
+          .map(
+            (run) => `<tr>
+              ${td(esc(run.label || HARVESTER_LABELS[run.harvester] || run.harvester))}
+              ${td(esc(run.status))}
+              ${td(number(run.new_items), "num")}
+            </tr>`,
+          )
+          .join("")}</tbody>
+      </table></div>`
+    : "";
+  if (data.status === "completed" && data.result) {
+    resultBox.hidden = false;
+    const stats = data.result.stats || {};
+    const markets = data.result.markets || {};
+    resultContent.innerHTML = `${runsHtml}<div class="kv">
+      <dt>Nuovi codici</dt><dd>${number(stats.new_items)}</dd>
+      <dt>Duplicati</dt><dd>${number(stats.duplicates)}</dd>
+      <dt>Senza codice</dt><dd>${number(stats.skipped_no_code)}</dd>
+      <dt>Filtrati</dt><dd>${number(stats.skipped_filter)}</dd>
+      <dt>Codici non validi</dt><dd>${number(stats.skipped_invalid)}</dd>
+      <dt>Mercati</dt><dd>${number(Object.keys(markets).length)}</dd>
+    </div>`;
+  } else if (data.status === "failed") {
+    resultBox.hidden = false;
+    resultContent.innerHTML = `${runsHtml}<p class="negative">${esc(data.error || "Harvester fallito.")}</p>`;
+  } else if (data.status === "cancelled") {
+    resultBox.hidden = false;
+    resultContent.innerHTML = `${runsHtml}<p class="subtle">Estrazione interrotta.</p>`;
+  } else {
+    resultBox.hidden = true;
+  }
+
+  if (data.status === "running") {
+    if (!harvestPollTimer) harvestPollTimer = setInterval(refreshHarvestStatus, 2000);
+  } else if (harvestPollTimer) {
+    clearInterval(harvestPollTimer);
+    harvestPollTimer = null;
+  }
+}
+
+async function startHarvest(event) {
+  event.preventDefault();
+  const target = el("harvestTarget").value;
+  const catalogs = selectedCatalogKeys();
+  if ((target === "medimops" || target === "all") && !catalogs.length) {
+    toast("Seleziona almeno un catalogo Medimops.", "error");
+    return;
+  }
+  const body = {
+    target,
+    catalogs,
+    limit: Number(el("harvestLimit").value) || 0,
+    batch_size: Number(el("harvestBatch").value) || 100,
+    max_pages: Number(el("harvestPages").value) || 0,
+    min_delay: el("harvestMinDelay").value || null,
+    max_delay: el("harvestMaxDelay").value || null,
+    write_files: el("harvestWriteFiles").checked,
+  };
+  try {
+    await api("/api/harvest", { method: "POST", body });
+    toast("Harvester avviato.");
+    await refreshHarvestStatus();
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function cancelHarvestRequest() {
+  try {
+    await api("/api/harvest/cancel", { method: "POST", body: {} });
+    toast("Annullamento richiesto.");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function syncCandidateFiles() {
+  const button = el("harvestSyncFiles");
+  const result = el("harvestSyncResult");
+  button.disabled = true;
+  button.textContent = "Rigenerazione…";
+  try {
+    const data = await api("/api/harvest/sync-files", { method: "POST", body: {} });
+    result.textContent = `${number(data.count)} file rigenerati nei database dei mercati.`;
+    result.className = "subtle small positive";
+    await loadHarvesters();
+  } catch (error) {
+    result.textContent = error.message;
+    result.className = "subtle small negative";
+    toast(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Rigenera file da DB";
   }
 }
 
@@ -1008,106 +1328,443 @@ function loadConfig() {
   renderConfig();
 }
 
+function cfgInput(label, path, value, type = "text", attrs = "") {
+  const safeValue = value === null || value === undefined ? "" : String(value);
+  return `<label class="config-field"><span>${esc(label)}</span><input type="${type}" data-cfg="${esc(
+    path,
+  )}" value="${esc(safeValue)}" ${attrs} /></label>`;
+}
+
+function cfgCheck(label, path, checked) {
+  return `<label class="config-check"><input type="checkbox" data-cfg="${esc(path)}" ${
+    checked ? "checked" : ""
+  } /><span>${esc(label)}</span></label>`;
+}
+
+function cfgSelect(label, path, value, options) {
+  const opts = options
+    .map((opt) => {
+      const v = typeof opt === "string" ? opt : opt.value;
+      const t = typeof opt === "string" ? opt : opt.label;
+      return `<option value="${esc(v)}" ${String(value) === String(v) ? "selected" : ""}>${esc(t)}</option>`;
+    })
+    .join("");
+  return `<label class="config-field"><span>${esc(label)}</span><select data-cfg="${esc(
+    path,
+  )}">${opts}</select></label>`;
+}
+
+function cfgTextarea(label, path, value, help = "") {
+  const safeValue = value === null || value === undefined ? "" : String(value);
+  return `<label class="config-field" style="grid-column:1/-1"><span>${esc(label)}</span><textarea data-cfg="${esc(
+    path,
+  )}" rows="2">${esc(safeValue)}</textarea>${help ? `<span class="config-note">${esc(help)}</span>` : ""}</label>`;
+}
+
+function cfgListValue(value) {
+  if (Array.isArray(value)) return value.join(", ");
+  if (value === null || value === undefined) return "";
+  return String(value);
+}
+
 function renderConfig() {
   const config = state.config;
   const container = el("configContent");
   if (!config) {
-    container.className = "grid two empty";
+    container.className = "stack empty";
     container.textContent = "Nessuna configurazione caricata.";
     return;
   }
-  container.className = "grid two";
+  container.className = "stack";
+
   const general = config.general || {};
-  const markets = Object.entries(config.markets || {});
-  const integrations = config.integrations || {};
   const paths = config.paths || {};
+  const business = config.business || {};
+  const markets = config.markets || {};
+  const integrations = config.integrations || {};
   const credentials = config.credentials || {};
 
-  const marketPanels = markets
-    .map(([name, market]) => {
-      const estimates = market.estimates || {};
-      return `<article class="panel">
-        <div class="panel-head"><h3>${esc(market.label || name)}</h3>${badge(
-          market.enabled ? "abilitato" : "disabilitato",
-        )}</div>
-        <dl class="kv">
-          <dt>Chiave</dt><dd>${esc(name)}</dd>
-          <dt>Pipeline</dt><dd>${badge(market.pipeline || "books")}</dd>
-          <dt>Database</dt><dd><code>${esc(market.database)}</code></dd>
-          <dt>Registro economico</dt><dd><code>${esc(market.business_database || "globale")}</code></dd>
-          <dt>Valuta</dt><dd>${esc(market.currency)}</dd>
-          <dt>Soglia riacquisto</dt><dd>${money(market.min_buyback_price)}</dd>
-          <dt>Margine lordo minimo</dt><dd>${money(market.min_gross_margin)}</dd>
-          <dt>Spedizione entrata</dt><dd>${money(estimates.inbound_shipping)}</dd>
-          <dt>Spedizione uscita</dt><dd>${money(estimates.outbound_shipping)}</dd>
-          <dt>Commissione</dt><dd>${percentNumber(estimates.marketplace_fee_percent)}</dd>
-          <dt>Packaging</dt><dd>${money(estimates.packaging)}</dd>
-        </dl>
-      </article>`;
-    })
-    .join("");
+  const marketNames = Object.keys(markets);
+  const marketOptions = marketNames.map((name) => ({ value: name, label: name }));
 
-  const integrationPanels = Object.entries(integrations)
-    .map(([name, integration]) => {
-      const details = Object.entries(integration)
-        .map(([key, value]) => {
-          if (typeof value === "boolean") {
-            return `<dt>${esc(key)}</dt><dd>${value ? "sì" : "no"}</dd>`;
-          }
-          return `<dt>${esc(key)}</dt><dd><code>${esc(value)}</code></dd>`;
-        })
-        .join("");
-      return `<article class="panel">
-        <div class="panel-head"><h3>${esc(name)}</h3>${badge(
-          integration.enabled ? "abilitata" : "disabilitata",
-        )}</div>
-        <dl class="kv">${details}</dl>
-      </article>`;
-    })
+  const marketPanels = Object.entries(markets)
+    .map(([name, market]) => renderMarketEditor(name, market))
     .join("");
 
   const credentialItems = Object.entries(credentials)
     .map(
       ([name, present]) =>
-        `<dt>${esc(name)}</dt><dd><span class="pill ${
-          present ? "ok" : "error"
-        }">${present ? "presente" : "assente"}</span></dd>`,
+        `<dt>${esc(name)}</dt><dd><span class="pill ${present ? "ok" : "error"}">${
+          present ? "presente" : "assente"
+        }</span></dd>`,
     )
-    .join("");
-
-  const pathItems = Object.entries(paths)
-    .map(([name, value]) => `<dt>${esc(name)}</dt><dd><code>${esc(value)}</code></dd>`)
     .join("");
 
   container.innerHTML = `
     <article class="panel">
-      <div class="panel-head"><h3>Generale</h3>${badge("sola lettura")}</div>
-      <dl class="kv">
-        <dt>File di configurazione</dt><dd><code>${esc(
-          config.config_path || "(predefinito)",
-        )}</code></dd>
-        <dt>Valuta</dt><dd>${esc(general.currency)}</dd>
-        <dt>Fuso orario</dt><dd>${esc(general.timezone)}</dd>
-        <dt>Mercato predefinito</dt><dd>${esc(general.default_market)}</dd>
-      </dl>
-      <p class="subtle small" style="margin-top:0.8rem">
-        Le modifiche si fanno nel file TOML e richiedono il riavvio della dashboard.
-      </p>
+      <div class="panel-head"><h3>Generale</h3>${badge("progetto")}</div>
+      <div class="config-grid">
+        ${cfgInput("Valuta", "general.currency", general.currency, "text", 'maxlength="3"')}
+        ${cfgInput("Fuso orario", "general.timezone", general.timezone)}
+        ${cfgSelect("Mercato predefinito", "general.default_market", general.default_market, marketOptions)}
+        ${cfgInput("Versione config", "version", config.version ?? 1, "number", 'min="1" step="1"')}
+      </div>
+      <p class="config-note" style="margin-top:0.7rem">File: <code>${esc(
+        config.config_path || "(predefinito)",
+      )}</code>. Le credenziali restano in <code>.env</code> e non vengono salvate qui.</p>
     </article>
+
+    <article class="panel">
+      <div class="panel-head"><h3>Percorsi</h3>${badge("relativi alla radice o assoluti")}</div>
+      <div class="config-grid">
+        ${cfgInput("Cartella dati", "paths.data_dir", paths.data_dir)}
+        ${cfgInput("DB libri (legacy)", "paths.books_db", paths.books_db)}
+        ${cfgInput("DB giochi (legacy)", "paths.games_db", paths.games_db)}
+        ${cfgInput("DB business globale", "paths.business_db", paths.business_db)}
+        ${cfgInput("Cartella export", "paths.exports_dir", paths.exports_dir)}
+        ${cfgInput("Risultati legacy", "paths.legacy_results", paths.legacy_results)}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h3>Mercati e regole</h3>
+        <div class="actions" style="margin:0">
+          <button id="configAddMarket" class="button secondary" type="button">Aggiungi mercato</button>
+        </div>
+      </div>
+      <p class="config-note">Qui configuri le regole di decisione: soglia riacquisto, margine lordo minimo e stime di costo. Modifiche strutturali (DB, pipeline) richiedono attenzione.</p>
+      <div id="configMarkets" class="stack" style="margin-top:0.85rem">${marketPanels}</div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h3>Integrazioni</h3>${badge("senza segreti")}</div>
+      <div class="stack">
+        ${renderIntegrationEditor("momox", "Momox", integrations.momox || {}, [
+          ["enabled", "Abilitata", "bool"],
+          ["endpoint", "Endpoint", "text"],
+          ["marketplace_id", "Marketplace ID", "text"],
+          ["min_delay", "Delay minimo (s)", "number", 'min="0" step="0.1"'],
+          ["max_delay", "Delay massimo (s)", "number", 'min="0" step="0.1"'],
+          ["retries", "Retry", "number", 'min="0" step="1"'],
+        ])}
+        ${renderIntegrationEditor("medimops", "Medimops", integrations.medimops || {}, [
+          ["enabled", "Abilitata", "bool"],
+          ["min_delay", "Delay minimo (s)", "number", 'min="0" step="0.1"'],
+          ["max_delay", "Delay massimo (s)", "number", 'min="0" step="0.1"'],
+          ["timeout", "Timeout (s)", "number", 'min="0.1" step="0.1"'],
+          ["retries", "Retry", "number", 'min="1" step="1"'],
+        ])}
+        ${renderIntegrationEditor("ebay", "eBay", integrations.ebay || {}, [
+          ["enabled", "Abilitata", "bool"],
+          ["marketplace_id", "Marketplace ID", "text"],
+          ["environment", "Ambiente", "text"],
+          ["category_ids", "Category IDs", "text"],
+          ["condition", "Condizioni", "text"],
+          ["delay_min", "Delay minimo (s)", "number", 'min="0" step="0.1"'],
+          ["delay_max", "Delay massimo (s)", "number", 'min="0" step="0.1"'],
+        ])}
+        ${renderIntegrationEditor("vinted", "Vinted", integrations.vinted || {}, [
+          ["enabled", "Abilitata", "bool"],
+          ["domain", "Dominio", "text"],
+          ["max_pages", "Pagine max", "number", 'min="1" step="1"'],
+          ["per_page", "Risultati per pagina", "number", 'min="1" step="1"'],
+          ["request_delay", "Delay richiesta (s)", "number", 'min="0" step="0.1"'],
+        ])}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h3>Business</h3></div>
+      <div class="config-grid">
+        ${cfgInput("Database business globale", "business.database", business.database)}
+        ${cfgInput("Valuta", "business.currency", business.currency, "text", 'maxlength="3"')}
+        ${cfgSelect("Mercato predefinito", "business.default_market", business.default_market, marketOptions)}
+      </div>
+    </article>
+
     <article class="panel">
       <div class="panel-head"><h3>Credenziali</h3>${badge("solo presenza")}</div>
       <dl class="kv">${credentialItems}</dl>
-      <p class="subtle small" style="margin-top:0.8rem">
-        I valori non vengono mai letti, stampati né salvati dalla dashboard.
-      </p>
+      <p class="config-note" style="margin-top:0.8rem">I valori non vengono mai letti, stampati né salvati dalla dashboard.</p>
     </article>
-    <article class="panel">
-      <div class="panel-head"><h3>Percorsi</h3></div>
-      <dl class="kv">${pathItems}</dl>
-    </article>
-    ${marketPanels}
-    ${integrationPanels}
   `;
+}
+
+function renderIntegrationEditor(key, label, integration, fields) {
+  const rows = fields
+    .map(([field, fieldLabel, type, attrs = ""]) => {
+      const path = `integrations.${key}.${field}`;
+      const value = integration[field];
+      if (type === "bool") return cfgCheck(fieldLabel, path, Boolean(value));
+      return cfgInput(fieldLabel, path, value ?? "", type === "number" ? "number" : "text", attrs);
+    })
+    .join("");
+  return `<div class="config-market">
+    <h4>${esc(label)}</h4>
+    <div class="config-grid">${rows}</div>
+  </div>`;
+}
+
+function renderMarketEditor(name, market) {
+  const estimates = market.estimates || {};
+  const media = market.media || null;
+  const discovery = market.discovery || null;
+  const pipeline = market.pipeline || "books";
+  const mediaBlock = media
+    ? `<hr class="config-divider" />
+       <div class="panel-head" style="margin:0.5rem 0"><h4 style="margin:0">Media</h4><button class="button secondary" type="button" data-remove-media="${esc(name)}">Rimuovi media</button></div>
+       <div class="config-grid">
+         ${cfgInput("Provider valutazione", `markets.${name}.media.valuation_provider`, media.valuation_provider || "momox")}
+         ${cfgInput("Sorgente", `markets.${name}.media.source`, media.source || "medimops")}
+         ${cfgTextarea("Item types (virgola)", `markets.${name}.media.item_types`, cfgListValue(media.item_types), "Es: game, videogame")}
+         ${cfgTextarea("Scraper (virgola)", `markets.${name}.media.scrapers`, cfgListValue(media.scrapers), "Valori: ebay, vinted")}
+         ${cfgInput("eBay category IDs", `markets.${name}.media.ebay_category_ids`, media.ebay_category_ids || "")}
+         ${cfgInput("eBay condition", `markets.${name}.media.ebay_condition`, media.ebay_condition || "")}
+         ${cfgCheck("Consenti item_type sconosciuto", `markets.${name}.media.allow_unknown_item_type`, Boolean(media.allow_unknown_item_type))}
+       </div>`
+    : "";
+  const discoveryBlock = discovery
+    ? `<hr class="config-divider" />
+       <div class="panel-head" style="margin:0.5rem 0"><h4 style="margin:0">Discovery</h4><button class="button secondary" type="button" data-remove-discovery="${esc(name)}">Rimuovi discovery</button></div>
+       <div class="config-grid">
+         ${cfgInput("Sorgente", `markets.${name}.discovery.source`, discovery.source || "medimops")}
+         ${cfgTextarea("Item types (virgola)", `markets.${name}.discovery.item_types`, cfgListValue(discovery.item_types))}
+         ${cfgTextarea("Scraper (virgola)", `markets.${name}.discovery.scrapers`, cfgListValue(discovery.scrapers))}
+         ${cfgInput("eBay category IDs", `markets.${name}.discovery.ebay_category_ids`, discovery.ebay_category_ids || "")}
+         ${cfgInput("eBay condition", `markets.${name}.discovery.ebay_condition`, discovery.ebay_condition || "")}
+         ${cfgCheck("Consenti item_type sconosciuto", `markets.${name}.discovery.allow_unknown_item_type`, Boolean(discovery.allow_unknown_item_type))}
+       </div>`
+    : "";
+  return `<section class="config-market" data-market-section="${esc(name)}">
+    <div class="panel-head" style="margin-bottom:0.7rem">
+      <h3 style="font-size:1rem">${esc(market.label || name)} <span class="subtle small">(${esc(name)})</span></h3>
+      <div class="actions" style="margin:0">
+        ${!media ? `<button class="button secondary" type="button" data-add-media="${esc(name)}">Aggiungi media</button>` : ""}
+        ${!discovery ? `<button class="button secondary" type="button" data-add-discovery="${esc(name)}">Aggiungi discovery</button>` : ""}
+        <button class="button secondary" type="button" data-remove-market="${esc(name)}">Rimuovi</button>
+      </div>
+    </div>
+    <div class="config-grid">
+      ${cfgCheck("Abilitato", `markets.${name}.enabled`, Boolean(market.enabled))}
+      ${cfgInput("Etichetta", `markets.${name}.label`, market.label || "")}
+      ${cfgSelect("Pipeline", `markets.${name}.pipeline`, pipeline, ["books", "media"])}
+      ${cfgInput("Valuta", `markets.${name}.currency`, market.currency || "EUR", "text", 'maxlength="3"')}
+      ${cfgInput("Database mercato", `markets.${name}.database`, market.database || "")}
+      ${cfgInput("Database business", `markets.${name}.business_database`, market.business_database || "")}
+      ${cfgInput("Soglia riacquisto (EUR)", `markets.${name}.min_buyback_price`, market.min_buyback_price, "number", 'min="0" step="0.01"')}
+      ${cfgInput("Margine lordo minimo (EUR)", `markets.${name}.min_gross_margin`, market.min_gross_margin, "number", 'min="0" step="0.01"')}
+    </div>
+    <hr class="config-divider" />
+    <h4>Stime costi</h4>
+    <div class="config-grid">
+      ${cfgInput("Spedizione entrata", `markets.${name}.estimates.inbound_shipping`, estimates.inbound_shipping, "number", 'min="0" step="0.01"')}
+      ${cfgInput("Spedizione uscita", `markets.${name}.estimates.outbound_shipping`, estimates.outbound_shipping, "number", 'min="0" step="0.01"')}
+      ${cfgInput("Commissione marketplace (%)", `markets.${name}.estimates.marketplace_fee_percent`, estimates.marketplace_fee_percent, "number", 'min="0" max="100" step="0.01"')}
+      ${cfgInput("Packaging", `markets.${name}.estimates.packaging`, estimates.packaging, "number", 'min="0" step="0.01"')}
+    </div>
+    ${mediaBlock}
+    ${discoveryBlock}
+  </section>`;
+}
+
+function parseCfgList(raw) {
+  return String(raw || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function setNested(target, path, value) {
+  const parts = path.split(".");
+  let current = target;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    const part = parts[i];
+    if (!(part in current) || typeof current[part] !== "object" || current[part] === null) {
+      current[part] = {};
+    }
+    current = current[part];
+  }
+  current[parts[parts.length - 1]] = value;
+}
+
+function collectConfigForm() {
+  const config = JSON.parse(JSON.stringify(state.config || {}));
+  // Rimuovi campi solo-lettura/non Config.
+  delete config.config_path;
+  delete config.credentials;
+
+  const inputs = document.querySelectorAll("#configContent [data-cfg]");
+  inputs.forEach((input) => {
+    const path = input.dataset.cfg;
+    let value;
+    if (input.type === "checkbox") {
+      value = input.checked;
+    } else if (input.type === "number") {
+      const raw = input.value.trim();
+      value = raw === "" ? null : Number(raw);
+    } else {
+      value = input.value;
+    }
+
+    if (path.endsWith(".item_types") || path.endsWith(".scrapers")) {
+      value = parseCfgList(value);
+    }
+    if (path.endsWith(".per_page") && (value === 0 || value === null || value === "")) {
+      value = null;
+    }
+    // Campi opzionali stringa: vuoto -> null/omesso dove appropriato.
+    if (["ebay_category_ids", "ebay_condition", "business_database"].some((k) => path.endsWith(`.${k}`))) {
+      if (value === "") value = null;
+    }
+    setNested(config, path, value);
+  });
+
+  // Normalizza mercati: assicurati che estimate/media/discovery abbiano la forma giusta.
+  for (const [name, market] of Object.entries(config.markets || {})) {
+    if (market.business_database === null || market.business_database === undefined) {
+      delete market.business_database;
+    }
+    if (market.media) {
+      if (market.media.ebay_category_ids === null) market.media.ebay_category_ids = "";
+      if (market.media.ebay_condition === null) market.media.ebay_condition = "";
+    } else {
+      delete market.media;
+    }
+    if (market.discovery) {
+      if (market.discovery.ebay_category_ids === null) market.discovery.ebay_category_ids = "";
+      if (market.discovery.ebay_condition === null) market.discovery.ebay_condition = "";
+    } else {
+      delete market.discovery;
+    }
+    // Se pipeline media ma manca media, crea default minimo.
+    if (market.pipeline === "media" && !market.media) {
+      market.media = {
+        valuation_provider: "momox",
+        item_types: ["item"],
+        scrapers: ["ebay", "vinted"],
+        ebay_category_ids: "",
+        ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
+        allow_unknown_item_type: false,
+      };
+    }
+    if (market.pipeline !== "media") {
+      delete market.media;
+    }
+  }
+
+  // Integrazioni: normalizza stringhe opzionali.
+  if (config.integrations?.ebay) {
+    if (config.integrations.ebay.category_ids === null) config.integrations.ebay.category_ids = "";
+    if (config.integrations.ebay.condition === null) config.integrations.ebay.condition = "";
+  }
+
+  // version deve essere int
+  if (config.version !== null && config.version !== undefined) {
+    config.version = Number(config.version);
+  }
+  return config;
+}
+
+async function saveConfig() {
+  const button = el("configSave");
+  const result = el("configSaveResult");
+  button.disabled = true;
+  button.textContent = "Salvataggio…";
+  result.textContent = "";
+  result.className = "subtle small";
+  try {
+    const payload = collectConfigForm();
+    const response = await api("/api/config", { method: "POST", body: payload });
+    state.config = response.configuration;
+    renderConfig();
+    toast("Configurazione salvata.");
+    result.textContent = `Salvata in ${response.config_path}. Alcune modifiche richiedono il riavvio degli scan in corso.`;
+    result.className = "subtle small positive";
+    await loadSummary();
+  } catch (error) {
+    result.textContent = error.message;
+    result.className = "subtle small negative";
+    toast(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Salva configurazione";
+  }
+}
+
+async function resetConfig() {
+  try {
+    state.config = await api("/api/config");
+    renderConfig();
+    el("configSaveResult").textContent = "Modifiche annullate.";
+    el("configSaveResult").className = "subtle small";
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+function addMarketConfig() {
+  const name = window.prompt("Nome chiave del nuovo mercato (es: vinyl2, books_uk):", "");
+  if (!name) return;
+  const key = name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!key) {
+    toast("Nome mercato non valido.", "error");
+    return;
+  }
+  if (state.config?.markets?.[key]) {
+    toast(`Il mercato '${key}' esiste già.`, "error");
+    return;
+  }
+  const pipeline = window.confirm("OK = pipeline media, Annulla = pipeline books") ? "media" : "books";
+  const market = {
+    enabled: true,
+    label: key,
+    pipeline,
+    database: `data/markets/${key}.db`,
+    business_database: `data/business/${key}.db`,
+    min_buyback_price: pipeline === "media" ? 8 : 6.5,
+    min_gross_margin: 4,
+    currency: "EUR",
+    estimates: {
+      inbound_shipping: 0,
+      outbound_shipping: 2.5,
+      marketplace_fee_percent: 0,
+      packaging: 0.2,
+    },
+  };
+  if (pipeline === "media") {
+    market.media = {
+      valuation_provider: "momox",
+      item_types: [key],
+      scrapers: ["ebay", "vinted"],
+      ebay_category_ids: "",
+      ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
+      allow_unknown_item_type: false,
+    };
+  }
+  state.config.markets[key] = market;
+  renderConfig();
+  toast(`Mercato '${key}' aggiunto. Ricorda di salvare.`);
+}
+
+function removeMarketConfig(name) {
+  const markets = state.config?.markets || {};
+  if (Object.keys(markets).length <= 1) {
+    toast("Deve restare almeno un mercato.", "error");
+    return;
+  }
+  if (!window.confirm(`Rimuovere il mercato '${name}' dalla configurazione? I database non verranno cancellati.`)) {
+    return;
+  }
+  delete markets[name];
+  if (state.config.general?.default_market === name) {
+    state.config.general.default_market = Object.keys(markets)[0];
+  }
+  if (state.config.business?.default_market === name) {
+    state.config.business.default_market = Object.keys(markets)[0];
+  }
+  renderConfig();
+  toast(`Mercato '${name}' rimosso. Ricorda di salvare.`);
 }
 
 async function loadData() {
@@ -1201,6 +1858,8 @@ async function refreshAll() {
     await loadSummary();
     if (state.view === "opportunities") await loadOpportunities();
     if (state.view === "valuations") await loadValuations();
+    if (state.view === "scan" || state.view === "discovery") await refreshScanStatus();
+    if (state.view === "harvester") await loadHarvester();
     if (state.view === "business") await loadBusiness();
     if (state.view === "data") await loadData();
   } catch (error) {
@@ -1240,35 +1899,121 @@ function bindEvents() {
     event.preventDefault();
     loadBusiness();
   });
+  el("businessMovementForm").addEventListener("submit", recordBusinessMovement);
   el("scanForm").addEventListener("submit", startScan);
-  el("scanCancel").addEventListener("click", async () => {
-    try {
-      await api("/api/scan/cancel", { method: "POST", body: {} });
-      toast("Annullamento richiesto.");
-    } catch (error) {
-      toast(error.message, "error");
-    }
-  });
-  el("candidateLoad").addEventListener("click", loadCandidateIntoInput);
-  el("candidateUpload").addEventListener("change", (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      el("scanInput").value = String(reader.result || "");
-      toast(`Caricato ${file.name}.`);
-    };
-    reader.onerror = () => toast("Lettura file fallita.", "error");
-    reader.readAsText(file);
+  el("scanCancel").addEventListener("click", cancelScanRequest);
+  el("scanCandidateLoad").addEventListener("click", () => loadCandidateIntoInput("scan"));
+  el("scanCandidateUpload").addEventListener("change", (event) => {
+    bindLocalFile(event, "scan");
   });
   el("scanMarket").addEventListener("change", () => {
-    loadCandidateFiles();
+    loadCandidateFiles("scan");
+  });
+
+  el("discoveryForm").addEventListener("submit", startDiscoveryScan);
+  el("discoveryCancel").addEventListener("click", cancelScanRequest);
+  el("discoveryCandidateLoad").addEventListener("click", () =>
+    loadCandidateIntoInput("discovery"),
+  );
+  el("discoveryCandidateUpload").addEventListener("change", (event) => {
+    bindLocalFile(event, "discovery");
+  });
+  el("discoveryMarket").addEventListener("change", () => {
+    loadCandidateFiles("discovery");
+  });
+
+  el("harvestForm").addEventListener("submit", startHarvest);
+  el("harvestTarget").addEventListener("change", updateHarvestTargetUI);
+  el("harvestCancel").addEventListener("click", cancelHarvestRequest);
+  el("harvestSyncFiles").addEventListener("click", syncCandidateFiles);
+  el("harvestCatalogList").addEventListener("change", () => {
+    state.harvestSelection = new Set(selectedCatalogKeys());
   });
   el("businessMarket").addEventListener("change", () => {
     el("businessChannel").value = "";
     loadBusiness();
   });
   el("businessChannel").addEventListener("change", loadBusiness);
+  el("configSave").addEventListener("click", saveConfig);
+  el("configReset").addEventListener("click", resetConfig);
+  el("configContent").addEventListener("click", (event) => {
+    const addMarket = event.target.closest("#configAddMarket");
+    if (addMarket) {
+      state.config = { ...state.config, ...collectConfigForm(), config_path: state.config.config_path, credentials: state.config.credentials };
+      addMarketConfig();
+      return;
+    }
+    const removeMarket = event.target.closest("[data-remove-market]");
+    if (removeMarket) {
+      state.config = { ...state.config, ...collectConfigForm(), config_path: state.config.config_path, credentials: state.config.credentials };
+      removeMarketConfig(removeMarket.dataset.removeMarket);
+      return;
+    }
+    const addMedia = event.target.closest("[data-add-media]");
+    if (addMedia) {
+      state.config = { ...state.config, ...collectConfigForm(), config_path: state.config.config_path, credentials: state.config.credentials };
+      const name = addMedia.dataset.addMedia;
+      const market = state.config.markets[name];
+      if (market && !market.media) {
+        market.media = {
+          valuation_provider: "momox",
+          source: "medimops",
+          item_types: [name],
+          scrapers: ["ebay", "vinted"],
+          ebay_category_ids: "",
+          ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
+          allow_unknown_item_type: false,
+        };
+        renderConfig();
+        toast(`Sezione media aggiunta a '${name}'. Ricorda di salvare.`);
+      }
+      return;
+    }
+    const addDiscovery = event.target.closest("[data-add-discovery]");
+    if (addDiscovery) {
+      state.config = { ...state.config, ...collectConfigForm(), config_path: state.config.config_path, credentials: state.config.credentials };
+      const name = addDiscovery.dataset.addDiscovery;
+      const market = state.config.markets[name];
+      if (market && !market.discovery) {
+        market.discovery = {
+          source: "medimops",
+          item_types: market.media?.item_types?.length ? [...market.media.item_types] : [name],
+          scrapers: ["ebay", "vinted"],
+          ebay_category_ids: "",
+          ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
+          allow_unknown_item_type: false,
+        };
+        renderConfig();
+        toast(`Sezione discovery aggiunta a '${name}'. Ricorda di salvare.`);
+      }
+      return;
+    }
+    const removeMedia = event.target.closest("[data-remove-media]");
+    if (removeMedia) {
+      state.config = { ...state.config, ...collectConfigForm(), config_path: state.config.config_path, credentials: state.config.credentials };
+      const name = removeMedia.dataset.removeMedia;
+      if (state.config.markets[name]) {
+        delete state.config.markets[name].media;
+        if (state.config.markets[name].pipeline === "media") {
+          state.config.markets[name].pipeline = "books";
+        }
+        renderConfig();
+        toast(`Sezione media rimossa da '${name}'. Ricorda di salvare.`);
+      }
+      return;
+    }
+    const removeDiscovery = event.target.closest("[data-remove-discovery]");
+    if (removeDiscovery) {
+      state.config = { ...state.config, ...collectConfigForm(), config_path: state.config.config_path, credentials: state.config.credentials };
+      const name = removeDiscovery.dataset.removeDiscovery;
+      if (state.config.markets[name]) {
+        delete state.config.markets[name].discovery;
+        renderConfig();
+        toast(`Sezione discovery rimossa da '${name}'. Ricorda di salvare.`);
+      }
+    }
+  });
+
   el("exportActions").addEventListener("click", async (event) => {
     const button = event.target.closest("[data-export]");
     if (!button) return;

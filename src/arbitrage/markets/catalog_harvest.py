@@ -159,6 +159,35 @@ def _candidate_path(config: Config, market: str) -> Path:
     return config.paths.data_dir / "candidates" / market / f"{SOURCE}.txt"
 
 
+def export_candidate_files(
+    config: Config, markets: Sequence[str] | None = None
+) -> dict[str, str]:
+    """Ricrea i file ``medimops.txt`` dai candidati già presenti nei DB.
+
+    È un'operazione derivata e sicura: legge i database in sola lettura e
+    riscrive solo i file ``EAN | Titolo``. I codici restano nei database, quindi
+    questa funzione può essere ripetuta quando serve senza perdere dati.
+    """
+    names = list(markets) if markets is not None else list(config.markets)
+    paths: dict[str, str] = {}
+    for name in names:
+        settings = config.market(name)
+        path = _candidate_path(config, name)
+        writer = CandidateFile(path, market=name)
+        rows: list[dict[str, object]] = []
+        if settings.database.is_file():
+            database = MarketDatabase(settings.database, read_only=True)
+            rows = [
+                row
+                for row in database.harvest_candidates()
+                if str(row.get("source", "")) == SOURCE
+            ]
+        writer.seed(rows)
+        writer.flush()
+        paths[name] = str(path)
+    return paths
+
+
 def run_medimops_harvest(
     config: Config,
     targets: Sequence[CatalogTarget],
@@ -232,11 +261,15 @@ def run_medimops_harvest(
         if identifier in known[market]:
             return False
 
-        notes_parts = [f"categoria={item.category}"]
+        notes_parts = [f"categoria={item.category}", f"catalogo={target.key}"]
         if item.brand:
             notes_parts.append(f"marca={item.brand}")
         if item.asin_or_id:
             notes_parts.append(f"medimops_id={item.asin_or_id}")
+        if target.profit_hint:
+            notes_parts.append(f"profit_hint={target.profit_hint}")
+        if target.min_list_price is not None:
+            notes_parts.append(f"min_list_price={target.min_list_price:.2f}")
 
         databases[market].save_harvest_candidate(
             identifier,
@@ -282,5 +315,6 @@ __all__ = [
     "MarketHarvestStats",
     "MedimopsHarvestOptions",
     "MedimopsHarvestResult",
+    "export_candidate_files",
     "run_medimops_harvest",
 ]

@@ -1,26 +1,31 @@
 # Database
 
 Il progetto usa SQLite locale. Ci sono due tipi di file, con responsabilità
-diverse, e in modalità isolata ogni mercato ha una coppia di file.
+diverse, e in modalità isolata ogni mercato ha una coppia di file. L'unica
+eccezione è `books.db`: è condiviso dallo scan legacy e dallo scan discovery,
+così i libri trovati su Medimops non creano un database parallelo.
 
 ```
 data/
 ├── markets/
-│   ├── books.db          # dati del mercato libri
+│   ├── books.db          # TUTTI i libri: scan legacy + discovery
 │   ├── cd.db             # pipeline media
 │   ├── dvd.db            # pipeline media
-│   └── games.db          # pipeline media
+│   ├── games.db          # pipeline media
+│   └── vinyl.db          # pipeline media (vinili)
 ├── business/
 │   ├── books.db          # economia dei libri
 │   ├── cd.db             # economia dei CD
 │   ├── dvd.db            # economia dei DVD
-│   └── games.db          # economia dei videogiochi
+│   ├── games.db          # economia dei videogiochi
+│   └── vinyl.db          # economia dei vinili
 ├── candidates/<mercato>/ # file EAN/UPC opzionali
 ├── exports/
-│   ├── books/            # JSON e CSV leggibili
+│   ├── books/            # JSON e CSV leggibili (libri)
 │   ├── cd/
 │   ├── dvd/
-│   └── games/
+│   ├── games/
+│   └── vinyl/
 └── legacy/               # copie di sicurezza dei dati importati
 ```
 
@@ -83,8 +88,8 @@ codice non viene duplicato.
 
 `arbitrage harvest medimops` scrive qui i codici trovati; i file
 `data/candidates/<mercato>/medimops.txt` sono un export derivato dalla tabella,
-nel formato `EAN | Titolo` accettato da `arbitrage value` e
-`arbitrage media value`.
+nel formato `EAN | Titolo` accettato da `arbitrage scan2` (discovery, per tutti i
+mercati), `arbitrage legacy value` e `arbitrage media value`.
 
 ### `search_state`
 
@@ -182,11 +187,15 @@ Per rieseguire il confronto:
 
 ## Export
 
-`arbitrage value`, `arbitrage scan`, `arbitrage media value` e
-`arbitrage media scan` scrivono nella directory del mercato:
+`arbitrage legacy value`, `arbitrage legacy scan`, `arbitrage media value`,
+`arbitrage media scan` e `arbitrage scan2` scrivono nella directory del mercato:
 
 - libri: `data/exports/books/`;
-- media: `data/exports/<mercato>/`, ad esempio `data/exports/cd/`.
+- media e discovery: `data/exports/<mercato>/`, ad esempio `data/exports/cd/`.
+
+Non esiste più una directory `discovery/`: `scan2` aggiorna direttamente
+l'export del mercato. Per i libri il database resta lo stesso dello scan legacy
+(`data/markets/books.db`).
 
 Contengono gli stessi file:
 

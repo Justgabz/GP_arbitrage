@@ -24,6 +24,8 @@ src/arbitrage/
 │   └── net/                     # sessione HTTP e rate limit
 ├── markets/
 │   ├── catalog_harvest.py       # routing Medimops → DB e file del mercato
+│   ├── discovery/
+│   │   └── scan_runner.py       # secondo scan: run_discovery_scan, DB books condiviso
 │   ├── books/
 │   │   ├── rules.py             # decisione pura
 │   │   ├── valuation.py         # provider → database
@@ -69,7 +71,7 @@ tests/
 .venv/bin/python data/legacy/app/selftest.py
 ```
 
-Situazione attuale: **162 test pytest raccolti**, selftest **13 OK, 1 SKIP, 0
+Situazione attuale: **192 test pytest raccolti**, selftest **13 OK, 1 SKIP, 0
 FAIL**. I test pytest sono offline. Quelli live futuri useranno il marker `live`
 e richiederanno un'attivazione esplicita. Il selftest si trova nell'archivio
 legacy: `data/legacy/app/selftest.py` (la vecchia cartella
@@ -133,7 +135,11 @@ di valutazione. Il flusso è:
 ```
 MedimopsCatalogClient → CatalogItem → run_medimops_harvest → database di mercato
                                                           → candidates/<mercato>/medimops.txt
+                                                          → (scan2) data/exports/<mercato>/momox_results.json
 ```
+
+I file `medimops.txt` sono derivati dal DB: `--sync-files` e
+`POST /api/harvest/sync-files` li rigenerano senza nuovo crawl.
 
 Punti da modificare:
 
@@ -143,6 +149,8 @@ Punti da modificare:
 | Parsing HTML, paginazione, retry | `integrations/catalogs/medimops.py` |
 | Routing categoria → mercato e salvataggio | `markets/catalog_harvest.py` |
 | Opzioni CLI | `cli/harvest.py` |
+| Rigenerazione file e export unificato | `markets/catalog_harvest.py::export_candidate_files`, `markets/books/export.py::build_product_results` |
+| Controllo dalla dashboard | `dashboard/service.py` + API `/api/harvest*` |
 | Ritardi, timeout e retry | `[integrations.medimops]` in `config/arbitrage.toml` |
 
 Per aggiungere un catalogo basta aggiungere un `CatalogTarget` con:
@@ -150,16 +158,24 @@ Per aggiungere un catalogo basta aggiungere un `CatalogTarget` con:
 - `key`: identificatore stabile usato dalla CLI;
 - `name`: descrizione leggibile;
 - `category`: `books`, `music`, `movies` o `games`;
-- `market`: nome del mercato configurato (`books`, `cd`, `dvd`, `games`);
+- `market`: nome del mercato configurato (`books`, `cd`, `dvd`, `games`,
+  `vinyl`);
 - `search_url`: pagina di catalogo Medimops;
-- `only_italian_isbn`: filtro opzionale per i libri.
+- `only_italian_isbn`: filtro opzionale per i libri;
+- `min_list_price`: prezzo di listino minimo, scarta prodotti poco redditizi;
+- `profit_hint`: euristica di profitto salvata nelle note del candidato.
+
+Sono presenti 10 cataloghi (`games-switch`, `games-ps5`, `games-xbox`,
+`music-iron-maiden`, `music-cd-boxset`, `vinyl-schallplatte`, `movies-dvd`,
+`movies-blu-ray-box`, `books-italian`, `books-bestseller`).
 
 La categoria `books` deve puntare a un mercato con `pipeline = "books"`; tutte
 le altre a un mercato `pipeline = "media"`. La validazione avviene all'avvio e
 un abbinamento errato interrompe il comando prima di scrivere.
 
-I test offline usano un client finto e verificano routing, deduplica e file;
-non chiamano Medimops. Per una prova live controllata:
+I test offline usano un client finto e verificano routing, deduplica,
+rigenerazione dei file, export unificato e scritture della dashboard; non
+chiamano Medimops. Per una prova live controllata:
 
 ```bash
 .venv/bin/arbitrage harvest medimops games --limit 1 --batch-size 1
@@ -178,6 +194,22 @@ config mercato ──► build_provider ──► BookValuationService
                └─► MediaPipeline(database, valuation, scrapers, rules,
                                  allowed_item_types=media.item_types)
 ```
+
+### Secondo scan (discovery)
+
+`markets/discovery/scan_runner.py` riutilizza `MediaPipeline` con parametri
+dedicati. È il comando `arbitrage scan2` (alias `discovery`) ed è anche la
+scheda "Scan discovery" della dashboard.
+
+- Per `books` legge `[markets.books.discovery]` e scrive nello **stesso**
+  `data/markets/books.db` dello scan legacy. `allow_unknown_item_type = true`
+  ammette valutazioni senza `item_type`, come richiesto dai dati reali.
+- Per gli altri mercati usa `[markets.<nome>.media]` come fallback; il mercato
+  `vinyl` resta fail-closed finché non è verificato con EAN reali.
+- Gli export vanno in `data/exports/<mercato>/`, la stessa cartella degli altri
+  comandi; per `books` il DB resta condiviso con lo scan legacy.
+- La pipeline `markets/books/pipeline.py` non è stata toccata: il gruppo `legacy`
+  della CLI richiama gli stessi handler di `value` e `scan`.
 
 Questa parte riguarda un eventuale **provider di riacquisto** Medimops, diverso
 dalla sorgente di cataloghi descritta sopra. Oggi la valutazione resta Momox.

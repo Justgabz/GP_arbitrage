@@ -37,6 +37,16 @@ outbound_shipping = 2.50
 marketplace_fee_percent = 0.00
 packaging = 0.20
 
+# Secondo scan (generico). Questa sezione NON modifica la pipeline books usata
+# dallo scan legacy: i libri scoperti da Medimops finiscono nello stesso
+# data/markets/books.db, senza duplicare il database.
+[markets.books.discovery]
+source = "medimops"
+item_types = ["book"]
+scrapers = ["ebay", "vinted"]
+ebay_category_ids = "171243"
+allow_unknown_item_type = true
+
 [markets.cd]
 enabled = true
 label = "CD"
@@ -107,6 +117,31 @@ packaging = 0.20
 valuation_provider = "momox"
 # Momox espone i videogiochi come "game" (verificato sugli EAN reali).
 item_types = ["game", "videogame"]
+scrapers = ["ebay", "vinted"]
+ebay_category_ids = ""
+ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
+
+[markets.vinyl]
+enabled = true
+label = "Vinili"
+pipeline = "media"
+database = "data/markets/vinyl.db"
+business_database = "data/business/vinyl.db"
+min_buyback_price = 8.00
+min_gross_margin = 4.00
+currency = "EUR"
+
+[markets.vinyl.estimates]
+inbound_shipping = 0.00
+outbound_shipping = 2.50
+marketplace_fee_percent = 0.00
+packaging = 0.20
+
+[markets.vinyl.media]
+valuation_provider = "momox"
+# I tipi reali restituiti da Momox vanno verificati con EAN noti: la pipeline
+# resta fail-closed, quindi non genera occasioni con tipi non confermati.
+item_types = ["vinyl", "vinylrecord", "record"]
 scrapers = ["ebay", "vinted"]
 ebay_category_ids = ""
 ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"

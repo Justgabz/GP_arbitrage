@@ -1,26 +1,44 @@
 # Guida d'uso
 
-## Percorsi separati
+## I due scan
 
-La pipeline libri e la pipeline media sono separate. Il codice legacy è stato
-archiviato in `data/legacy/app/` (backup in `/tmp/opencode/backups/`); i suoi
-dati, credenziali e risultati sono stati migrati nella nuova struttura. Le guide
-originali restano in `data/legacy/app/README.md` e `data/legacy/app/info.txt`.
+Esistono due pipeline distinte, gestibili anche dalla dashboard:
+
+| Scan | Comando | Sorgente | Cosa fa |
+|---|---|---|---|
+| **Legacy** | `arbitrage legacy scan` (alias storico: `arbitrage scan`) | ~10.000 ISBN estratti dagli harvester storici | La pipeline libri originale, **invariata** |
+| **Discovery** | `arbitrage scan2` (alias: `arbitrage discovery`) | Cataloghi Medimops | Secondo scan generico per libri, CD, vinili, DVD e videogiochi |
+
+La pipeline legacy non è stata modificata: il gruppo `legacy` è solo un nome
+nuovo che richiama gli stessi handler di `value` e `scan`. I **libri di entrambi
+gli scan finiscono nello stesso `data/markets/books.db`**, senza database
+paralleli né duplicazioni.
+
+Il codice legacy è stato archiviato in `data/legacy/app/` (backup in
+`/tmp/opencode/backups/`); i suoi dati, credenziali e risultati sono stati
+migrati nella nuova struttura. Le guide originali restano in
+`data/legacy/app/README.md` e `data/legacy/app/info.txt`.
 
 ```bash
 # Crea tutti i database di mercato e i registri economici
 .venv/bin/arbitrage db init --all
 
-# Libri: valutazione Momox, con salvataggio
-.venv/bin/arbitrage value tests/datasets/books_baseline.txt
+# SCAN LEGACY: libri, pipeline storica invariata
+.venv/bin/arbitrage legacy value tests/datasets/books_baseline.txt
+.venv/bin/arbitrage legacy scan tests/datasets/books_baseline.txt
 
-# Libri: valutazione + annunci eBay/Vinted + occasioni + export
-.venv/bin/arbitrage scan tests/datasets/books_baseline.txt
+# SCAN DISCOVERY: libri presi da Medimops -> stesso books.db
+.venv/bin/arbitrage scan2 data/candidates/books/medimops.txt --market books
 
-# Media: CD, DVD o videogiochi
+# SCAN DISCOVERY: CD, vinili, DVD e videogiochi
+.venv/bin/arbitrage scan2 data/candidates/cd/medimops.txt --market cd
+.venv/bin/arbitrage scan2 data/candidates/vinyl/medimops.txt --market vinyl
+.venv/bin/arbitrage scan2 data/candidates/dvd/medimops.txt --market dvd
+.venv/bin/arbitrage scan2 data/candidates/games/medimops.txt --market games
+
+# Comandi media storici, ancora disponibili
 .venv/bin/arbitrage media value ean_cd.txt --market cd
 .venv/bin/arbitrage media scan ean_cd.txt --market cd
-.venv/bin/arbitrage media scan ean_dvd.txt --market dvd --scrapers ebay
 ```
 
 Input: un ISBN/EAN/UPC per riga, anche nel formato `ISBN | Titolo`. Le righe
@@ -53,6 +71,14 @@ Medimops serve a trovare nuovi EAN/ISBN; la valutazione economica resta affidata
 a Momox. Il crawl alterna i cataloghi e salva ogni codice nel database del
 proprio mercato.
 
+I cataloghi sono scelti con un criterio di redditività: prodotti ad **alto
+valore di listino**, titoli di **franchising molto cercati** ed **edizioni
+collezionabili**, cioè articoli che tendono a essere svenduti usati. Ogni
+catalogo ha un `min_list_price` che scarta i prodotti troppo economici e un
+`profit_hint` che finisce nelle note del candidato. Sono disponibili cataloghi
+PS5, Xbox, CD box set, vinili, Blu-ray/4K/cofanetti e bestseller libri oltre a
+quelli storici Switch, CD, DVD e libri italiani.
+
 ```bash
 # Elenco cataloghi e mercati di destinazione
 .venv/bin/arbitrage harvest medimops --list-catalogs
@@ -66,14 +92,27 @@ proprio mercato.
 # Un singolo catalogo, con batch piccolo
 .venv/bin/arbitrage harvest medimops games-switch --limit 20 --batch-size 5
 
-# I libri restano nel loro database e nel loro file
+# I libri restano nello stesso database dello scan legacy
 .venv/bin/arbitrage harvest medimops books --limit 50
-.venv/bin/arbitrage value data/candidates/books/medimops.txt
+.venv/bin/arbitrage scan2 data/candidates/books/medimops.txt --market books
 
-# I media vanno valutati con il comando del mercato corretto
-.venv/bin/arbitrage media value data/candidates/cd/medimops.txt --market cd
-.venv/bin/arbitrage media scan data/candidates/cd/medimops.txt --market cd
+# Un solo comando per tutti i media scoperti da Medimops
+.venv/bin/arbitrage scan2 data/candidates/cd/medimops.txt --market cd
+.venv/bin/arbitrage scan2 data/candidates/vinyl/medimops.txt --market vinyl
+.venv/bin/arbitrage scan2 data/candidates/dvd/medimops.txt --market dvd
+.venv/bin/arbitrage scan2 data/candidates/games/medimops.txt --market games
+
+# Rigenera tutti i file candidate dai database, senza crawl
+.venv/bin/arbitrage harvest medimops --sync-files
 ```
+
+Gli harvester si gestiscono anche dalla dashboard, nella sezione **Harvester**:
+il selettore **Harvester da avviare** permette di lanciare Medimops, Vinted,
+Cataloghi Simone/Open Library oppure tutti e tre in sequenza. Per Medimops si
+scelgono i cataloghi e si impostano limite/batch/delay; Vinted usa il limite di
+pagine e Cataloghi usa il limite di nuovi ISBN. Si può seguire il progresso,
+annullare, rigenerare i file Medimops da DB con **Rigenera file da DB** e vedere
+i codici già scoperti per mercato.
 
 | Opzione | Effetto |
 |---|---|
@@ -82,12 +121,19 @@ proprio mercato.
 | `--max-pages N` | Limite di sicurezza di pagine per catalogo |
 | `--skip-books` | Esclude il catalogo libri |
 | `--no-files` | Salva solo nei database, senza file candidates |
+| `--sync-files` | Rigenera i file candidate dai DB senza crawlare ed esce |
 | `--json` | Riepilogo JSON |
 | `Ctrl+C` | Interrompe e salva comunque i risultati già ottenuti |
 
 I duplicati (anche tra esecuzioni diverse) vengono saltati. I file
-`data/candidates/<mercato>/medimops.txt` sono rigenerabili dal database e non
+`data/candidates/<mercato>/medimops.txt` sono già presenti per books, CD, DVD,
+giochi e vinili; `--sync-files` li ricrea dal database in modo idempotente e non
 vanno spostati in un altro mercato.
+
+Dopo uno scan, `data/exports/<mercato>/momox_results.json` raccoglie in un unico
+indice per identificatore la valutazione Momox, gli annunci trovati dagli
+scraper, l'esito economico e il candidato Medimops di origine. È lo stesso formato
+concettuale del file legacy, ma con i dettagli completi di valutazione e ricerca.
 
 Per controllare cosa è stato salvato:
 
@@ -109,7 +155,9 @@ PY
 ## Registro economico
 
 Il registro contiene solo transazioni reali, non stime. Ogni mercato ha il suo
-file e i suoi ID: specifica sempre `--market` per evitare ambiguità.
+file e i suoi ID: specifica sempre il mercato per evitare ambiguità. Puoi
+registrare i movimenti da CLI, come negli esempi sotto, oppure dalla dashboard
+nella scheda **Business** → **Nuovo movimento**.
 
 ```bash
 # Acquisto: 2 copie a 5,00 € con 2,00 € di spedizione
@@ -227,10 +275,11 @@ data/
 .venv/bin/arbitrage dashboard --host 127.0.0.1 --port 9000
 ```
 
-La dashboard è sola lettura sui database: guardare una schermata non crea file
-né directory. Le uniche azioni che scrivono sono *Export*, *Backup* e
-l'avvio esplicito di uno *Scan*. Lo scan usa il motore libri o media in base al
-mercato scelto. Dettagli in [docs/DASHBOARD.md](DASHBOARD.md).
+Guardare una schermata non crea file né directory. Le uniche azioni che
+scrivono sono *Export*, *Backup*, l'avvio esplicito di uno *Scan* o di un
+*Harvester* e il form *Registra movimento* della scheda *Business*.
+Lo scan usa il motore legacy, discovery o media in base alla scheda e al mercato
+scelti. Dettagli in [docs/DASHBOARD.md](DASHBOARD.md).
 
 Con il programma fermo, copia i file `.db` del mercato e il suo registro
 economico insieme agli eventuali file `-wal` e `-shm`. In alternativa conserva

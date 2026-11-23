@@ -71,6 +71,8 @@ src/arbitrage/
 │       └── rate_limit.py       # AdaptiveDelay (backoff esponenziale)
 ├── markets/
 │   ├── catalog_harvest.py      # routing Medimops → mercato + file candidati
+│   ├── discovery/
+│   │   └── scan_runner.py      # run_discovery_scan: secondo scan, DB books condiviso
 │   ├── books/
 │   │   ├── valuation.py        # identificatori → quotazioni salvate
 │   │   ├── rules.py            # soglie e CostEstimates (funzioni pure)
@@ -163,7 +165,14 @@ il confronto con la nuova pipeline.
   regole → salvataggio → export e produce un `ScanReport` con i conteggi.
 - `MediaPipeline` (`media/pipeline.py`) è lo stesso motore con un filtro in più
   su `item_type` e conteggi dedicati (`unknown_item_type`,
-  `wrong_item_type`). Non eredita da `BooksPipeline`.
+  `wrong_item_type`). Non eredita da `BooksPipeline`. L'opzione
+  `allow_unknown_item_type` (default `False`) lo rende fail-open solo dove
+  richiesto.
+- `discovery/scan_runner.py` è il secondo scan: riutilizza `MediaPipeline` con
+  `allow_unknown_item_type` preso dalla configurazione. Per `books` usa una
+  sezione `[markets.books.discovery]` dedicata e scrive nello **stesso**
+  `books.db` dello scan legacy, condividendo `data/exports/books/`. La pipeline
+  `books/pipeline.py` resta invariata.
 - I `scan_runner.py` sono il punto di assemblaggio: convertono la
   configurazione in oggetti concreti (provider, scraper, regole, directory di
   export) e sono usati sia dalla CLI sia dalla dashboard, così le due
@@ -186,9 +195,13 @@ il confronto con la nuova pipeline.
 ### `dashboard/`, `diagnostics/`, `cli/`
 
 - La dashboard è un server `http.server` con SPA statica. `service.py` apre i
-  DB con `mode=ro` e `PRAGMA query_only = ON` dopo aver verificato
+  DB consultati con `mode=ro` e `PRAGMA query_only = ON` dopo aver verificato
   `Path.is_file()`: guardare una pagina non crea file. Scrivono solo Export,
-  Backup e Scan (quest'ultimo in un thread, con lock e richiesta di annullo).
+  Backup, Scan, Harvester (ognuno in un thread, con lock e richiesta di annullo)
+  e la registrazione di movimenti generici entrata/uscita dalla scheda Business,
+  che usa gli stessi modelli della CLI senza mostrare i dettagli avanzati.
+  Le schede operative sono Scan legacy, Scan
+  discovery, Harvester e Business.
 - `diagnostics/fixtures.py` calcola la chiave di una richiesta come SHA-256 di
   metodo, URL, parametri e body (non degli header, così token diversi non
   cambiano la chiave) e oscura segreti prima di salvare. `metrics.py` confronta
@@ -199,19 +212,21 @@ il confronto con la nuova pipeline.
 
 ## 4. Il viaggio di un ISBN in uno scan
 
-Questo è il percorso esatto eseguito da `arbitrage scan` (libri) e
-`arbitrage media scan` (CD/DVD/giochi). Le due pipeline differiscono solo al
-punto 5.
+Questo è il percorso esatto eseguito da `arbitrage legacy scan` (alias storico:
+`arbitrage scan`, libri), `arbitrage media scan` (CD/DVD/giochi) e
+`arbitrage scan2` (discovery, tutti i mercati). Le pipeline differiscono solo
+al punto 5: lo scan2 usa `MediaPipeline` e, per i libri, il DB condiviso.
 
 1. **Input.** Il runner riceve testo (CLI: file riga per riga; dashboard:
    textarea). `parse_candidates_text()` / `read_candidates()` saltano righe
    vuote, commenti `#` e identificatori non validi, gestiscono il formato
    `EAN | Titolo` e deduplicano. Output: `Candidate(identifier, title)`.
-2. **Assemblaggio.** `run_scan()` / `run_media_scan()` carica `.env`, apre il
-   DB del mercato, costruisce `MomoxClient` con ritardi e retry configurati,
-   sceglie gli scraper abilitati, crea `BookRules` con la soglia e le stime del
-   mercato e decide la directory di export. Se non c'è nessuno scraper, si
-   ferma prima di chiamare la rete.
+2. **Assemblaggio.** `run_scan()` / `run_media_scan()` / `run_discovery_scan()`
+   carica `.env`, apre il DB del mercato, costruisce `MomoxClient` con ritardi e
+   retry configurati, sceglie gli scraper abilitati, crea `BookRules` con la
+   soglia e le stime del mercato e decide la directory di export
+   (`data/exports/<mercato>` per tutti i runner). Se non c'è nessuno scraper,
+   si ferma prima di chiamare la rete.
 3. **Valutazione.** `evaluate_many()` controlla `get_valuation()`: se esiste
    già un'offerta o un `no_offer` e non è stato chiesto `--reevaluate`, riutilizza
    il dato (`reused`); un `error` viene saltato senza `--retry-errors`. Negli
@@ -224,7 +239,10 @@ punto 5.
    vuoto o assente. Per i media `MediaPipeline` accetta solo i
    `item_types` configurati: tipo vuoto → `unknown_item_type`, tipo non
    consentito → `wrong_item_type`. In entrambi i casi la valutazione resta
-   salvata, ma non parte alcuna ricerca (fail-closed).
+   salvata, ma non parte alcuna ricerca (fail-closed). Lo scan discovery
+   mantiene questo comportamento tranne dove `allow_unknown_item_type = true`
+   (attivo per i libri, i cui `item_type` reali sono spesso assenti); il
+   mercato `vinyl` resta fail-closed finché non è verificato con EAN reali.
 6. **Ricerca annunci.** `searched_marketplaces()` dice quali scraper sono già
    stati usati per quell'identificatore; vengono interrogati solo quelli
    mancanti (o tutti con `--force`). Ogni `scraper.find()` produce `Listing`,
@@ -273,13 +291,14 @@ rotto senza bloccare gli scan.
 
 | Comando | Codice | Dove scrive | Caratteristiche |
 |---|---|---|---|
-| `harvest medimops` | `integrations/catalogs/medimops.py` + `markets/catalog_harvest.py` | `harvest_candidates` del mercato + `data/candidates/<mercato>/medimops.txt` | 4 cataloghi (`games-switch`, `music-iron-maiden`, `movies-dvd`, `books-italian`), parsing HTML/JSON-LD, deduplica, `Ctrl+C` salva il già raccolto, file derivato dal DB |
+| `harvest medimops` | `integrations/catalogs/medimops.py` + `markets/catalog_harvest.py` | `harvest_candidates` del mercato + `data/candidates/<mercato>/medimops.txt` | 10 cataloghi in 5 mercati: giochi (`games-switch`, `games-ps5`, `games-xbox`), musica/vinili (`music-iron-maiden`, `music-cd-boxset`, `vinyl-schallplatte`), film (`movies-dvd`, `movies-blu-ray-box`), libri (`books-italian`, `books-bestseller`). Parsing HTML/JSON-LD, deduplica, `min_list_price` e `profit_hint`, `Ctrl+C` salva il già raccolto, file derivato dal DB e rigenerabile con `--sync-files`. Gestibile anche dalla dashboard |
 | `harvest catalogs` | `markets/books/harvest_catalogs.py` | `data/estrazione_libri/isbn_potenziali.{csv,txt}` | cataloghi Simone + Open Library, filtro sul prezzo di listino, checkpoint per riprendere, export atomico con file temporaneo |
 | `harvest vinted` | `markets/books/harvest_vinted.py` + `integrations/enrichment/title_lookup.py` | `data/estrazione_libri/isbn_potenziali.txt`; in `--mode evaluate` anche `books.db` e l'archivio JSON legacy | reverse search dei titoli, risoluzione titolo → ISBN con Google Books/Open Library e cache, pagine dettaglio disattivate di default (causa di 429) |
 
-Solo Medimops scrive oggi nella tabella `harvest_candidates`; gli altri due
-harvester usano ancora i file TXT/CSV storici come registro grezzo. Per questo
-`books` ha `harvest_candidates = 0` pur avendo 6.099 valutazioni importate.
+Medimops scrive oggi nella tabella `harvest_candidates` di tutti e cinque i
+mercati; gli altri due harvester usano ancora i file TXT/CSV storici come
+registro grezzo. I file `medimops.txt` sono derivati dal DB e rigenerabili con
+`harvest medimops --sync-files` oppure `POST /api/harvest/sync-files`.
 
 ## 7. Dati e isolamento
 
@@ -294,15 +313,23 @@ harvester usano ancora i file TXT/CSV storici come registro grezzo. Per questo
 | `purchases`, `sales`, `expenses` | transazioni reali | nei registri `data/business/<mercato>.db` |
 
 Ogni mercato ha una coppia di file (`data/markets/<mercato>.db` e
-`data/business/<mercato>.db`). Non esistono percorsi condivisi in modalità
-isolata: la configurazione rifiuta due mercati che puntano allo stesso DB.
-L'aggregato globale di report e dashboard è un calcolo in sola lettura sugli
-ID locali di ogni registro.
+`data/business/<mercato>.db`). L'unica eccezione è `data/markets/books.db`:
+è condiviso dallo scan legacy e dallo scan discovery, così i libri provenienti
+da Medimops non generano un database parallelo. La configurazione rifiuta
+comunque due mercati distinti che puntano allo stesso DB. L'aggregato globale
+di report e dashboard è un calcolo in sola lettura sugli ID locali di ogni
+registro.
 
 Gli export non sono una seconda fonte di verità: si rigenerano dal DB con
-`arbitrage value` / `arbitrage scan` / `arbitrage media ...` (oppure con i
-pulsanti della dashboard). Ogni file viene scritto in modo atomico tramite un
-file temporaneo e `os.replace`.
+`arbitrage legacy value` / `arbitrage legacy scan` / `arbitrage scan2` /
+`arbitrage media ...` (oppure con i pulsanti della dashboard). L'export operativo
+di ogni mercato vive in `data/exports/<mercato>/` e contiene sette file, incluso
+`momox_results.json`, costruito da `markets/books/export.py::build_product_results`
+per tutti i mercati. `momox_results.json` usa un oggetto `results` indicizzato
+per identificatore e unisce valutazione, listing degli scraper, opportunità e
+candidato Medimops. Non esiste più una copia in `data/exports/discovery/`: anche
+`scan2` aggiorna direttamente `data/exports/<mercato>/`. Ogni file viene scritto
+in modo atomico tramite un file temporaneo e `os.replace`.
 
 ## 8. Configurazione e segreti
 
@@ -335,16 +362,18 @@ in `dashboard/static/`. API principali:
 | `/api/valuations`, `/api/opportunities`, `/api/business` | tabelle filtrabili per mercato, stato, canale |
 | `/api/candidates`, `/api/candidates/load` | scelta del file di input per uno scan |
 | `/api/scan`, `/api/scan/status`, `/api/scan/cancel` | scan in background, progresso, annullo |
+| `/api/harvesters`, `/api/harvest/status`, `/api/harvest`, `/api/harvest/cancel`, `/api/harvest/sync-files` | tre harvester selezionabili, crawl in background e rigenerazione file candidati Medimops |
 | `/api/export`, `/api/backup`, `/api/exports`, `/api/backups` | scritture esplicite e elenchi |
 
-La scelta del motore avviene in `DashboardService` in base a
-`pipeline = "books" | "media"`: richiama `run_scan` oppure `run_media_scan`,
-gli stessi runner usati dalla CLI. Tutti i DB vengono aperti in sola lettura;
-un solo scan alla volta.
+La scelta del motore avviene in `DashboardService`: se
+`options.pipeline == "discovery"` richiama `run_discovery_scan`, altrimenti
+mantiene il comportamento storico (`run_scan` per `books`, `run_media_scan` per
+`media`). Sono gli stessi runner usati dalla CLI. Tutti i DB vengono aperti in
+sola lettura; un solo scan e un solo harvester alla volta.
 
 ## 10. Test e baseline
 
-- **162 test pytest**, tutti offline (nessuna rete né credenziale); il marker
+- **192 test pytest**, tutti offline (nessuna rete né credenziale); il marker
   `live` è disponibile ma disattivato di default.
 - `diagnostics/fixtures.py` registra e riproduce le risposte HTTP con chiavi
   SHA-256 e dati sensibili oscurati.
@@ -367,8 +396,10 @@ Dettagli e limiti in [BASELINE.md](BASELINE.md).
 - `MomoxClient` classifica ancora la risposta "no price" senza status come
   `error`, benché il piano chieda `no_offer`; i 3.399 record storici sono già
   stati riclassificati nel DB.
-- Tipi `item_type` di CD/DVD da verificare con EAN reali.
-- Transazioni economiche: i registri esistono, ma vanno alimentati a mano.
+- Tipi `item_type` di CD/DVD/vinili da verificare con EAN reali; il mercato
+  `vinyl` e la pipeline media restano fail-closed.
+- Transazioni economiche: registrabili dalla dashboard e da CLI; la UI non
+  supporta ancora modifiche o cancellazioni.
 - Nessuna logica fiscale.
 
 ## 12. Fasi di lavoro
@@ -383,7 +414,10 @@ Dettagli e limiti in [BASELINE.md](BASELINE.md).
   export e backup.
 - **Fase 5 — architettura completata:** motore media unico, registri economici
   separati, CLI `media`, routing della dashboard e raccolta Medimops. Resta la
-  verifica sul campo dei tipi CD/DVD.
+  verifica sul campo dei tipi CD/DVD/vinili.
+- **Due scan — completati:** alias `legacy` senza toccare gli handler storici e
+  nuovo `scan2` (discovery) per tutti i mercati. Libri discovery nello stesso
+  `books.db`, export per mercato condivisi, harvester gestibili dalla dashboard.
 
 Ogni fase richiede conferma prima di passare alla successiva.
 

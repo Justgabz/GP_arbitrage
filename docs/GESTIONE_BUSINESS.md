@@ -29,8 +29,8 @@ data/business/games.db
 
 Gli ID di acquisto e vendita sono **locali al file**. Due registri possono
 avere entrambi un acquisto `1`: non sono lo stesso acquisto e la dashboard non
-li collega mai tra loro. Una vendita con `--purchase-id 1` viene risolta solo
-nel registro del mercato indicato con `--market`.
+li collega mai tra loro. Una vendita collegata con `--purchase-id 1` viene
+risolta solo nel registro del mercato indicato con `--market`.
 
 Il comando `business report` senza `--market` produce un **aggregato globale in
 sola lettura**: apre i registri esistenti, somma i totali e ricalcola margine e
@@ -102,6 +102,29 @@ tiene conto delle spese operative.
 | `paid` | Conta in incassi, margine e utile |
 | `pending` | Conta come sopra, ma l'incasso netto finisce anche in `pending_receipts` |
 | `cancelled` | Esclusa da tutti i totali, conteggiata in `cancelled_sales` |
+
+## Registrare i movimenti dalla dashboard
+
+Apri la dashboard, vai alla scheda **Business** e usa il pannello **Nuovo
+movimento**. C'è un solo form con cinque campi:
+
+- **Tipo**: `Entrata` o `Uscita`;
+- **Data**: opzionale, vuota = oggi;
+- **Mercato**: segue il filtro in alto; con filtro **Globale** usa il mercato
+  predefinito, perché l'aggregato globale resta in sola lettura;
+- **Descrizione**: testo libero;
+- **Importo**: non negativo, con virgola o punto decimale.
+
+Dopo l'invio il messaggio riporta l'ID e il totale; KPI, grafici e tabelle si
+ricaricano e descrizione e importo si svuotano. La dashboard non permette di
+correggere o cancellare un movimento già registrato.
+
+Le entrate sono salvate come vendite senza costo tramite
+`POST /api/business/sale`; le uscite come spese operative con categoria
+`generale` tramite `POST /api/business/expense`. Vengono usati gli stessi modelli
+Pydantic della CLI, quindi validazioni e formule non cambiano. Le entrate
+generiche aumentano `uncosted_sales`: utile e ROI restano provvisori finché i
+costi non vengono registrati con i comandi avanzati qui sotto.
 
 ## Registrare i movimenti da CLI
 
@@ -210,8 +233,9 @@ contribuiscono.
 8. La quantità venduta viene riconciliata cumulativamente: le vendite con stato
    `cancelled` non consumano quantità, quelle `pending` sì. Il totale delle
    vendite collegate a un acquisto non può superare la quantità acquistata.
-9. Usa sempre `--market` quando registri un movimento: evita di affidarti al
-   mercato predefinito e rende immediatamente chiaro a quale registro appartiene.
+9. Usa sempre il selettore del mercato nella dashboard o `--market` dalla CLI:
+   evita di affidarti al mercato predefinito e rende immediatamente chiaro a
+   quale registro appartiene.
 10. Non copiare acquisti o vendite tra registri: gli ID locali perderebbero di
     significato. Per un trasferimento reale registra due movimenti distinti.
 

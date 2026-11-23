@@ -137,3 +137,101 @@ def test_post_backup_creates_files_and_invalid_json_is_rejected(server):
     status, _, body = _request(instance, "/api/backup", method="POST", body=b"{non-json")
     assert status == 400
     assert "JSON" in json.loads(body)["error"]
+
+
+def test_api_harvesters_and_harvest_status(server):
+    instance, _ = server
+
+    status, _, body = _request(instance, "/api/harvesters")
+    payload = json.loads(body)
+
+    assert status == 200
+    assert payload["source"] == "medimops"
+    keys = {item["key"] for item in payload["catalogs"]}
+    assert {"games-ps5", "vinyl-schallplatte", "books-bestseller"} <= keys
+    assert payload["status"]["status"] == "idle"
+
+    status, _, body = _request(instance, "/api/harvest/status")
+    assert status == 200
+    assert json.loads(body)["status"] == "idle"
+
+    status, _, body = _request(instance, "/api/harvest/sync-files", method="POST", body={})
+    payload = json.loads(body)
+    assert status == 200
+    assert payload["count"] == 2
+    assert set(payload["markets"]) == {"books", "games"}
+
+
+def test_api_business_write_endpoints(server):
+    instance, config = server
+
+    status, _, body = _request(
+        instance,
+        "/api/business/purchase",
+        method="POST",
+        body={"market": "books", "unit_cost": "5.00", "quantity": 2},
+    )
+    purchase = json.loads(body)
+    assert status == 200
+    assert purchase["purchase_id"] == 1
+
+    status, _, body = _request(
+        instance,
+        "/api/business/sale",
+        method="POST",
+        body={
+            "market": "books",
+            "gross": "20.00",
+            "quantity": 1,
+            "purchase_id": purchase["purchase_id"],
+        },
+    )
+    sale = json.loads(body)
+    assert status == 200
+    assert sale["sale_id"] == 1
+
+    status, _, body = _request(
+        instance,
+        "/api/business/expense",
+        method="POST",
+        body={"market": "books", "amount": "9.99", "category": "imballaggi"},
+    )
+    expense = json.loads(body)
+    assert status == 200
+    assert expense["expense_id"] == 1
+
+    status, _, body = _request(instance, "/api/business?market=books")
+    payload = json.loads(body)
+    assert status == 200
+    assert payload["report"]["sales_count"] == 1
+    assert [row["amount"] for row in payload["expenses"]] == ["9.99"]
+
+    status, _, body = _request(
+        instance, "/api/business/purchase", method="POST", body={"market": "books"}
+    )
+    assert status == 400
+    assert "obbligatorio" in json.loads(body)["error"]
+
+
+def test_post_config_saves_configuration(server):
+    instance, config = server
+
+    status, _, body = _request(instance, "/api/config")
+    payload = json.loads(body)
+    assert status == 200
+    payload["markets"]["books"]["min_buyback_price"] = 7.25
+    payload["markets"]["books"]["min_gross_margin"] = 5.5
+    payload.pop("config_path", None)
+    payload.pop("credentials", None)
+
+    status, _, body = _request(instance, "/api/config", method="POST", body=payload)
+    result = json.loads(body)
+
+    assert status == 200
+    assert result["saved"] is True
+    assert result["configuration"]["markets"]["books"]["min_buyback_price"] == 7.25
+
+    status, _, body = _request(instance, "/api/config")
+    reloaded = json.loads(body)
+    assert status == 200
+    assert reloaded["markets"]["books"]["min_gross_margin"] == 5.5

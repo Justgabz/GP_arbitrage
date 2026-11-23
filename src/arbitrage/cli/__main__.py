@@ -16,6 +16,7 @@ from arbitrage.cli import books as books_cli
 from arbitrage.cli import business as business_cli
 from arbitrage.cli import dashboard as dashboard_cli
 from arbitrage.cli import db as db_cli
+from arbitrage.cli import discovery as discovery_cli
 from arbitrage.cli import harvest as harvest_cli
 from arbitrage.cli import media as media_cli
 from arbitrage.core.config import ConfigError
@@ -60,6 +61,7 @@ def _doctor(_: argparse.Namespace) -> int:
         "arbitrage.storage.business",
         "arbitrage.storage.business_registry",
         "arbitrage.markets.media.pipeline",
+        "arbitrage.markets.discovery.scan_runner",
         "arbitrage.markets.catalog_harvest",
         "arbitrage.integrations.catalogs.medimops",
         "arbitrage.dashboard.service",
@@ -120,6 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
     db_cli.register(subparsers)
     books_cli.register(subparsers)
     media_cli.register(subparsers)
+    discovery_cli.register(subparsers)
     business_cli.register(subparsers)
     dashboard_cli.register(subparsers)
     harvest_cli.register(subparsers)

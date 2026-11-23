@@ -58,13 +58,15 @@ PRODUCT_FALLBACK = """
 
 
 def _item(code: str, category: MediaCategory, url: str) -> CatalogItem:
+    # Prezzo sopra la soglia di redditività dei cataloghi alto-valore: questi
+    # test verificano la meccanica del crawl, non il filtro sul prezzo.
     return CatalogItem(
         code=code,
         asin_or_id=code[-4:],
         title=f"Titolo {code}",
         brand="",
         category=category,
-        price=Decimal("9.99"),
+        price=Decimal("29.99"),
         product_url=url,
     )
 
@@ -156,23 +158,39 @@ def test_parse_product_page_returns_none_without_code():
 def test_select_catalogs_by_index_category_and_market():
     assert [target.key for target in select_catalogs(None)] == [
         "games-switch",
+        "games-ps5",
+        "games-xbox",
         "music-iron-maiden",
+        "music-cd-boxset",
+        "vinyl-schallplatte",
         "movies-dvd",
+        "movies-blu-ray-box",
         "books-italian",
+        "books-bestseller",
     ]
     assert [target.key for target in select_catalogs(None, include_books=False)] == [
         "games-switch",
+        "games-ps5",
+        "games-xbox",
         "music-iron-maiden",
+        "music-cd-boxset",
+        "vinyl-schallplatte",
         "movies-dvd",
+        "movies-blu-ray-box",
     ]
     assert [target.key for target in select_catalogs(["1,3"])] == [
         "games-switch",
-        "movies-dvd",
+        "games-xbox",
     ]
     assert [target.key for target in select_catalogs(["music"])] == [
-        "music-iron-maiden"
+        "music-iron-maiden",
+        "music-cd-boxset",
+        "vinyl-schallplatte",
     ]
-    assert [target.key for target in select_catalogs(["dvd"])] == ["movies-dvd"]
+    assert [target.key for target in select_catalogs(["dvd"])] == [
+        "movies-dvd",
+        "movies-blu-ray-box",
+    ]
 
 
 def test_select_catalogs_rejects_unknown_and_books_with_skip():

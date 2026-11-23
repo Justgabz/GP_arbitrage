@@ -2,22 +2,47 @@
 
 La dashboard è un livello di sola lettura sopra i repository: apre i database
 esistenti in modalità ``read_only`` e non crea file guardando una schermata.
-Le uniche azioni che scrivono sono esplicite: export, backup e scan.
+Le uniche azioni che scrivono sono esplicite: export, backup, scan, harvester,
+rigenerazione dei file candidati e registrazione di entrate/uscite nel registro
+economico.
 """
 
 from __future__ import annotations
 
+import contextlib
 import os
 import threading
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-from arbitrage.core.config import Config
+from pydantic import ValidationError
+
+from arbitrage.core.config import (
+    Config,
+    ConfigError,
+    config_path as resolve_config_path,
+    save_config,
+)
 from arbitrage.core.economy import build_report, calculate_sale, report_to_dict
+from arbitrage.core.models import Expense, Purchase, Sale
+from arbitrage.integrations.catalogs.medimops import (
+    CATALOGS,
+    MedimopsCatalogClient,
+    select_catalogs,
+)
 from arbitrage.markets.books.export import export_market
 from arbitrage.markets.books.scan_runner import ScanOptions, run_scan
+from arbitrage.markets.catalog_harvest import (
+    MedimopsHarvestOptions,
+    export_candidate_files,
+    run_medimops_harvest,
+)
+from arbitrage.markets.discovery.scan_runner import (
+    DiscoveryScanOptions,
+    run_discovery_scan,
+)
 from arbitrage.markets.media.scan_runner import MediaScanOptions, run_media_scan
 from arbitrage.storage.backup import (
     BackupError,
@@ -45,6 +70,43 @@ class DashboardError(RuntimeError):
     def __init__(self, message: str, *, status: int = 400) -> None:
         super().__init__(message)
         self.status = status
+
+
+HARVESTER_ORDER = ("medimops", "vinted", "catalogs")
+HARVESTER_LABELS = {
+    "medimops": "Medimops",
+    "vinted": "Vinted (libri)",
+    "catalogs": "Cataloghi Simone / Open Library (libri)",
+}
+
+
+class _HarvestProgressStream:
+    """Porta su stdout della dashboard le righe stampate dagli harvester storici."""
+
+    def __init__(
+        self, emit: Callable[[str], None], is_cancelled: Callable[[], bool]
+    ) -> None:
+        self._emit = emit
+        self._is_cancelled = is_cancelled
+        self._buffer = ""
+
+    def write(self, text: str) -> int:
+        if self._is_cancelled():
+            raise RuntimeError("Harvest annullato dall'utente.")
+        self._buffer += str(text)
+        while "\n" in self._buffer:
+            line, self._buffer = self._buffer.split("\n", 1)
+            if line.strip():
+                self._emit(line.rstrip())
+        return len(text)
+
+    def flush(self) -> None:
+        if self._buffer.strip():
+            self._emit(self._buffer.rstrip())
+            self._buffer = ""
+
+    def isatty(self) -> bool:
+        return False
 
 
 def _jsonable(value: Any) -> Any:
@@ -88,6 +150,63 @@ def _as_money_text(value: float | Decimal | str) -> str:
     return f"{Decimal(str(value)).quantize(Decimal('0.01')):.2f}"
 
 
+def _form_text(value: object) -> str:
+    return "" if value is None else str(value).strip()
+
+
+def _form_date(value: object) -> date:
+    text = _form_text(value)
+    if not text:
+        return date.today()
+    try:
+        return date.fromisoformat(text)
+    except ValueError as exc:
+        raise DashboardError(f"Data non valida (formato AAAA-MM-GG): {text}") from exc
+
+
+def _form_money(
+    value: object, name: str, *, default: Decimal | None = None
+) -> Decimal:
+    text = _form_text(value).replace(",", ".")
+    if not text:
+        if default is None:
+            raise DashboardError(f"{name} obbligatorio")
+        return default
+    try:
+        amount = Decimal(text)
+    except InvalidOperation as exc:
+        raise DashboardError(f"{name} non valido: {text}") from exc
+    if not amount.is_finite() or amount < 0:
+        raise DashboardError(f"{name} deve essere un numero non negativo")
+    return amount.quantize(Decimal("0.01"))
+
+
+def _form_int(value: object, name: str, *, default: int = 1) -> int:
+    text = _form_text(value)
+    if not text:
+        return default
+    try:
+        result = int(text)
+    except ValueError as exc:
+        raise DashboardError(f"{name} non valido: {text}") from exc
+    if result < 1:
+        raise DashboardError(f"{name} deve essere almeno 1")
+    return result
+
+
+def _form_optional_int(value: object, name: str) -> int | None:
+    text = _form_text(value)
+    return None if not text else _form_int(text, name)
+
+
+def _model_error(exc: ValidationError) -> DashboardError:
+    details = exc.errors()
+    message = details[0].get("msg", "valore non valido") if details else "valore non valido"
+    if message.startswith("Value error, "):
+        message = message[len("Value error, ") :]
+    return DashboardError(f"Dati non validi: {message}")
+
+
 class DashboardService:
     def __init__(self, config: Config, *, config_source: str | Path | None = None) -> None:
         self.config = config
@@ -102,6 +221,18 @@ class DashboardService:
             "finished_at": None,
             "market": None,
             "pipeline": None,
+            "options": None,
+            "progress": [],
+            "result": None,
+            "error": None,
+        }
+        self._harvest_lock = threading.Lock()
+        self._harvest_cancel = False
+        self._harvest_state: dict[str, Any] = {
+            "status": "idle",
+            "started_at": None,
+            "finished_at": None,
+            "catalogs": [],
             "options": None,
             "progress": [],
             "result": None,
@@ -548,6 +679,125 @@ class DashboardService:
         result["by_market"] = by_market
         return result
 
+    # ------------------------------------------------------ registro economico
+    def _writable_business_database(
+        self, market: str | None = None
+    ) -> tuple[BusinessDatabase, str | None]:
+        """Apre il registro di mercato in scrittura, inizializzandolo se manca."""
+        name = (
+            None
+            if market in (None, "", "all", "globale")
+            else self._market_name(market)
+        )
+        if name is not None:
+            self.config.market(name)
+        elif self.config.uses_isolated_business:
+            # In modalità isolata ogni movimento deve avere un mercato.
+            name = self.config.general.default_market
+            self.config.market(name)
+        path = self.config.business_database(name)
+        return BusinessDatabase(path).initialize(), name
+
+    def record_purchase(self, data: dict[str, Any]) -> dict[str, Any]:
+        database, market = self._writable_business_database(data.get("market"))
+        try:
+            purchase = Purchase(
+                market=market or self.config.general.default_market,
+                purchased_on=_form_date(data.get("date")),
+                title=_form_text(data.get("title")),
+                identifier=_form_text(data.get("identifier")) or None,
+                marketplace=_form_text(data.get("marketplace")),
+                quantity=_form_int(data.get("quantity"), "Quantità"),
+                unit_cost=_form_money(data.get("unit_cost"), "Costo unitario"),
+                shipping_cost=_form_money(
+                    data.get("shipping"), "Spedizione", default=Decimal("0")
+                ),
+                other_cost=_form_money(
+                    data.get("other"), "Altre spese", default=Decimal("0")
+                ),
+                condition=_form_text(data.get("condition")),
+                notes=_form_text(data.get("notes")),
+            )
+        except ValidationError as exc:
+            raise _model_error(exc) from exc
+        record_id = database.add_purchase(purchase)
+        return {
+            "id": record_id,
+            "purchase_id": record_id,
+            "market": purchase.market,
+            "type": "purchase",
+            "total_cost": _as_money_text(purchase.total_cost),
+            "unit_landed_cost": _as_money_text(purchase.unit_landed_cost),
+        }
+
+    def record_sale(self, data: dict[str, Any]) -> dict[str, Any]:
+        database, market = self._writable_business_database(data.get("market"))
+        try:
+            sale = Sale(
+                market=market or self.config.general.default_market,
+                sold_on=_form_date(data.get("date")),
+                title=_form_text(data.get("title")),
+                identifier=_form_text(data.get("identifier")) or None,
+                channel=_form_text(data.get("channel")),
+                quantity=_form_int(data.get("quantity"), "Quantità"),
+                gross_amount=_form_money(data.get("gross"), "Prezzo di vendita"),
+                shipping_charged=_form_money(
+                    data.get("shipping_charged"), "Spedizione addebitata",
+                    default=Decimal("0"),
+                ),
+                marketplace_fees=_form_money(
+                    data.get("fees"), "Commissioni", default=Decimal("0")
+                ),
+                shipping_cost=_form_money(
+                    data.get("shipping"), "Spedizione pagata", default=Decimal("0")
+                ),
+                other_cost=_form_money(
+                    data.get("other"), "Altre spese", default=Decimal("0")
+                ),
+                cost_basis=(
+                    _form_money(data.get("cost_basis"), "Costo del venduto")
+                    if _form_text(data.get("cost_basis"))
+                    else None
+                ),
+                purchase_id=_form_optional_int(data.get("purchase_id"), "ID acquisto"),
+                status=_form_text(data.get("status")) or "paid",
+                notes=_form_text(data.get("notes")),
+            )
+        except ValidationError as exc:
+            raise _model_error(exc) from exc
+        record_id = database.add_sale(sale)
+        return {
+            "id": record_id,
+            "sale_id": record_id,
+            "market": sale.market,
+            "type": "sale",
+            "gross_receipts": _as_money_text(sale.gross_receipts),
+            "sale_costs": _as_money_text(sale.sale_costs),
+            "net_receipts": _as_money_text(sale.net_receipts),
+        }
+
+    def record_expense(self, data: dict[str, Any]) -> dict[str, Any]:
+        database, market = self._writable_business_database(data.get("market"))
+        try:
+            expense = Expense(
+                market=market,
+                spent_on=_form_date(data.get("date")),
+                category=_form_text(data.get("category")) or "generale",
+                description=_form_text(data.get("description")),
+                amount=_form_money(data.get("amount"), "Importo"),
+                notes=_form_text(data.get("notes")),
+            )
+        except ValidationError as exc:
+            raise _model_error(exc) from exc
+        record_id = database.add_expense(expense)
+        return {
+            "id": record_id,
+            "expense_id": record_id,
+            "market": expense.market or "globale",
+            "type": "expense",
+            "amount": _as_money_text(expense.amount),
+        }
+
     def configuration(self) -> dict[str, Any]:
         return {
             "config_path": str(self.config_source) if self.config_source else None,
@@ -564,6 +814,32 @@ class DashboardService:
             "credentials": {
                 name: bool(os.getenv(name, "").strip()) for name in CREDENTIALS
             },
+        }
+
+    def save_configuration(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Valida e salva la configurazione, poi ricarica lo stato della dashboard."""
+        if not isinstance(data, dict):
+            raise DashboardError("Il corpo della configurazione deve essere un oggetto")
+        target = self.config_source or resolve_config_path()
+        payload = dict(data)
+        payload.pop("config_path", None)
+        payload.pop("credentials", None)
+        try:
+            config = Config.model_validate(payload)
+        except ValidationError as exc:
+            raise DashboardError(f"Configurazione non valida:\n{exc}") from exc
+        try:
+            saved_path = save_config(config, target)
+        except ConfigError as exc:
+            raise DashboardError(str(exc)) from exc
+        except OSError as exc:
+            raise DashboardError(f"Impossibile salvare la configurazione: {exc}") from exc
+        self.config = config
+        self.config_source = saved_path
+        return {
+            "saved": True,
+            "config_path": str(saved_path),
+            "configuration": self.configuration(),
         }
 
     def exports(self) -> dict[str, Any]:
@@ -586,6 +862,8 @@ class DashboardService:
                             ).isoformat(),
                         }
                     )
+                if not files:
+                    continue
                 files.sort(key=lambda item: item["modified_at"], reverse=True)
                 markets.append(
                     {
@@ -643,6 +921,21 @@ class DashboardService:
         text = (input_text or "").strip()
         if not text:
             raise DashboardError("Inserisci almeno un ISBN o EAN.")
+        requested = str(options.get("pipeline") or "").strip().lower()
+        if requested not in {"", "legacy", "media", "discovery"}:
+            raise DashboardError(
+                "Pipeline non valida: scegli legacy, media o discovery.", status=400
+            )
+        # Senza scelta esplicita la dashboard mantiene il comportamento storico.
+        pipeline = requested or settings.pipeline
+        if pipeline == "discovery" and not (
+            settings.discovery is not None or settings.media is not None
+        ):
+            raise DashboardError(
+                f"Il mercato '{name}' non supporta lo scan discovery "
+                f"(configura [markets.{name}.discovery]).",
+                status=400,
+            )
         with self._scan_lock:
             if self._scan_state["status"] == "running":
                 raise DashboardError("Uno scan è già in corso.", status=409)
@@ -658,8 +951,12 @@ class DashboardService:
                 "no_export": bool(options.get("no_export")),
                 "export_dir": options.get("export_dir") or None,
             }
-            if settings.pipeline == "media":
-                opts: ScanOptions | MediaScanOptions = MediaScanOptions(**values)
+            if pipeline == "discovery":
+                opts: ScanOptions | MediaScanOptions | DiscoveryScanOptions = (
+                    DiscoveryScanOptions(**values)
+                )
+            elif pipeline == "media":
+                opts = MediaScanOptions(**values)
             else:
                 opts = ScanOptions(**values)
             self._scan_state = {
@@ -667,8 +964,9 @@ class DashboardService:
                 "started_at": datetime.now(timezone.utc).isoformat(),
                 "finished_at": None,
                 "market": name,
-                "pipeline": settings.pipeline,
+                "pipeline": pipeline,
                 "options": {
+                    "pipeline": pipeline,
                     "reevaluate": opts.reevaluate,
                     "retry_errors": opts.retry_errors,
                     "force": opts.force,
@@ -687,10 +985,12 @@ class DashboardService:
             daemon=True,
         )
         thread.start()
-        return {"started": True, "market": name, "pipeline": settings.pipeline}
+        return {"started": True, "market": name, "pipeline": pipeline}
 
     def _run_scan_job(
-        self, options: ScanOptions | MediaScanOptions, input_text: str
+        self,
+        options: ScanOptions | MediaScanOptions | DiscoveryScanOptions,
+        input_text: str,
     ) -> None:
         progress_lines: list[str] = []
 
@@ -702,7 +1002,12 @@ class DashboardService:
                 self._scan_state["progress"] = list(progress_lines)
 
         try:
-            runner = run_media_scan if isinstance(options, MediaScanOptions) else run_scan
+            if isinstance(options, DiscoveryScanOptions):
+                runner = run_discovery_scan
+            elif isinstance(options, MediaScanOptions):
+                runner = run_media_scan
+            else:
+                runner = run_scan
             result = runner(
                 self.config,
                 options,
@@ -729,6 +1034,347 @@ class DashboardService:
             if self._scan_state["status"] != "running":
                 return {"cancelled": False, "status": self._scan_state["status"]}
             self._scan_cancel = True
+            return {"cancelled": True, "status": "cancelling"}
+
+    # ------------------------------------------------------------- harvester
+    def harvest_status(self) -> dict[str, Any]:
+        with self._harvest_lock:
+            state = dict(self._harvest_state)
+            state["progress"] = list(self._harvest_state["progress"])
+            if state["result"] is not None:
+                state["result"] = _jsonable(state["result"])
+        return state
+
+    def harvesters(self) -> dict[str, Any]:
+        """Cataloghi Medimops disponibili e candidati già scoperti per mercato."""
+        catalogs = [
+            {
+                "key": target.key,
+                "name": target.name,
+                "category": target.category,
+                "market": target.market,
+                "min_list_price": (
+                    f"{target.min_list_price:.2f}"
+                    if target.min_list_price is not None
+                    else None
+                ),
+                "profit_hint": target.profit_hint,
+                "search_url": target.search_url,
+            }
+            for target in CATALOGS
+        ]
+        markets = []
+        for name, settings in sorted(self.config.markets.items()):
+            count = 0
+            if settings.database.is_file():
+                database = MarketDatabase(settings.database, read_only=True)
+                count = len(database.harvest_candidates())
+            path = self.config.paths.data_dir / "candidates" / name / "medimops.txt"
+            markets.append(
+                {
+                    "market": name,
+                    "label": settings.label or name,
+                    "harvest_candidates": count,
+                    "candidate_file": _file_info(path),
+                }
+            )
+        return {
+            "source": "medimops",
+            "harvesters": [
+                {"key": key, "label": HARVESTER_LABELS[key]}
+                for key in HARVESTER_ORDER
+            ],
+            "catalogs": catalogs,
+            "markets": markets,
+            "status": self.harvest_status(),
+        }
+
+    def sync_candidate_files(self, options: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Rigenera i file candidati di tutti i mercati dai rispettivi DB."""
+        options = options or {}
+        tokens = options.get("catalogs") or None
+        if isinstance(tokens, str):
+            tokens = [tokens]
+        targets = select_catalogs(tokens, include_books=not options.get("skip_books", False))
+        markets: list[str] = []
+        for target in targets:
+            if target.market in self.config.markets and target.market not in markets:
+                markets.append(target.market)
+        paths = export_candidate_files(self.config, markets or None)
+        return {
+            "markets": paths,
+            "count": len(paths),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def start_harvest(self, options: dict[str, Any]) -> dict[str, Any]:
+        target = str(options.get("target") or "medimops").strip().lower()
+        if target not in HARVESTER_ORDER and target != "all":
+            raise DashboardError(f"Harvester sconosciuto: {target}.")
+        jobs = list(HARVESTER_ORDER) if target == "all" else [target]
+
+        tokens = options.get("catalogs") or None
+        if isinstance(tokens, str):
+            tokens = [tokens]
+        skip_books = bool(options.get("skip_books"))
+        targets = (
+            select_catalogs(tokens, include_books=not skip_books)
+            if "medimops" in jobs
+            else []
+        )
+
+        limit = int(options.get("limit") or 0)
+        batch_size = int(options.get("batch_size") or 100)
+        max_pages = int(options.get("max_pages") or 0)
+        if limit < 0:
+            raise DashboardError("Il limite non può essere negativo.")
+        if batch_size < 1 or max_pages < 0:
+            raise DashboardError("batch_size e max_pages non sono validi.")
+        settings = self.config.integrations.medimops
+        if "medimops" in jobs and not settings.enabled:
+            raise DashboardError(
+                "Integrazione Medimops disabilitata nella configurazione.", status=400
+            )
+
+        selected: dict[str, Any] = {
+            "target": target,
+            "harvesters": jobs,
+            "catalogs": [item.key for item in targets],
+            "limit": limit,
+            "batch_size": batch_size,
+            "max_pages": max_pages,
+            "skip_books": skip_books,
+            "write_files": bool(options.get("write_files", True)),
+        }
+        with self._harvest_lock:
+            if self._harvest_state["status"] == "running":
+                raise DashboardError("Un harvester è già in corso.", status=409)
+            self._harvest_cancel = False
+            self._harvest_state = {
+                "status": "running",
+                "started_at": datetime.now(timezone.utc).isoformat(),
+                "finished_at": None,
+                "catalogs": selected["catalogs"],
+                "harvesters": jobs,
+                "current": None,
+                "options": selected,
+                "progress": [],
+                "runs": [],
+                "result": None,
+                "error": None,
+            }
+
+        def progress(message: str) -> None:
+            if self._harvest_cancel:
+                raise RuntimeError("Harvest annullato dall'utente.")
+            with self._harvest_lock:
+                self._harvest_state["progress"].append(str(message))
+
+        client = None
+        harvest_options = None
+        if "medimops" in jobs:
+            min_delay = options.get("min_delay")
+            max_delay = options.get("max_delay")
+            client = MedimopsCatalogClient(
+                min_delay=settings.min_delay if min_delay is None else float(min_delay),
+                max_delay=settings.max_delay if max_delay is None else float(max_delay),
+                timeout=settings.timeout,
+                retries=settings.retries,
+                progress=progress,
+            )
+            harvest_options = MedimopsHarvestOptions(
+                limit=limit,
+                batch_size=batch_size,
+                max_pages=max_pages,
+                write_files=selected["write_files"],
+            )
+        thread = threading.Thread(
+            target=self._run_harvest_jobs,
+            args=(jobs, client, targets, harvest_options, progress, selected),
+            daemon=True,
+        )
+        thread.start()
+        return {"started": True, **selected}
+
+    @contextlib.contextmanager
+    def _harvest_output(self, progress: Callable[[str], None]):
+        stream = _HarvestProgressStream(progress, lambda: self._harvest_cancel)
+        try:
+            with contextlib.redirect_stdout(stream):
+                yield
+        finally:
+            try:
+                stream.flush()
+            except RuntimeError:
+                pass
+
+    def _run_harvest_jobs(
+        self,
+        jobs: list[str],
+        client: MedimopsCatalogClient | None,
+        targets: list[Any],
+        harvest_options: MedimopsHarvestOptions | None,
+        progress: Callable[[str], None],
+        options: dict[str, Any],
+    ) -> None:
+        runs: list[dict[str, Any]] = []
+        medimops_result: Any = None
+        try:
+            for name in jobs:
+                if self._harvest_cancel:
+                    raise RuntimeError("Harvest annullato dall'utente.")
+                label = HARVESTER_LABELS[name]
+                with self._harvest_lock:
+                    self._harvest_state["current"] = name
+                progress(f"[*] Avvio harvester: {label}")
+                run: dict[str, Any] = {
+                    "harvester": name,
+                    "label": label,
+                    "started_at": datetime.now(timezone.utc).isoformat(),
+                    "status": "running",
+                    "new_items": 0,
+                }
+                runs.append(run)
+                try:
+                    if name == "medimops":
+                        medimops_result = self._run_medimops_job(
+                            client, targets, harvest_options, progress
+                        )
+                        run["new_items"] = medimops_result.stats.new_items
+                        if getattr(medimops_result.stats, "interrupted", False):
+                            raise RuntimeError("Harvest annullato dall'utente.")
+                    elif name == "vinted":
+                        run["new_items"] = self._run_vinted_job(options, progress)
+                    else:
+                        run["new_items"] = self._run_catalogs_job(options, progress)
+                    run["status"] = "completed"
+                    progress(f"[v] {label} completato: {run['new_items']} nuovi codici.")
+                except Exception as exc:
+                    cancelled = self._harvest_cancel or "annullato" in str(exc).lower()
+                    run["status"] = "cancelled" if cancelled else "failed"
+                    run["error"] = None if cancelled else str(exc)
+                    raise
+                finally:
+                    run["finished_at"] = datetime.now(timezone.utc).isoformat()
+                    with self._harvest_lock:
+                        self._harvest_state["runs"] = list(runs)
+            with self._harvest_lock:
+                self._harvest_state["status"] = "completed"
+                self._harvest_state["finished_at"] = datetime.now(timezone.utc).isoformat()
+                self._harvest_state["current"] = None
+                self._harvest_state["result"] = self._harvest_result(
+                    options, runs, medimops_result
+                )
+        except Exception as exc:
+            cancelled = self._harvest_cancel or "annullato" in str(exc).lower()
+            with self._harvest_lock:
+                self._harvest_state["status"] = "cancelled" if cancelled else "failed"
+                self._harvest_state["finished_at"] = datetime.now(timezone.utc).isoformat()
+                self._harvest_state["current"] = None
+                self._harvest_state["runs"] = list(runs)
+                self._harvest_state["error"] = None if cancelled else str(exc)
+
+    @staticmethod
+    def _harvest_result(
+        options: dict[str, Any], runs: list[dict[str, Any]], medimops_result: Any
+    ) -> dict[str, Any]:
+        stats: dict[str, Any] = {
+            "new_items": sum(int(run.get("new_items") or 0) for run in runs),
+        }
+        markets: Any = {}
+        if medimops_result is not None:
+            medimops_stats = medimops_result.stats
+            for field in (
+                "duplicates",
+                "skipped_no_code",
+                "skipped_filter",
+                "skipped_invalid",
+                "interrupted",
+                "elapsed",
+            ):
+                stats[field] = getattr(medimops_stats, field, 0)
+            markets = medimops_result.markets
+        return {
+            "target": options["target"],
+            "harvesters": runs,
+            "stats": stats,
+            "markets": markets,
+        }
+
+    def _run_medimops_job(
+        self,
+        client: MedimopsCatalogClient | None,
+        targets: list[Any],
+        options: MedimopsHarvestOptions | None,
+        progress: Callable[[str], None],
+    ) -> Any:
+        return run_medimops_harvest(
+            self.config, targets, client=client, options=options, progress=progress
+        )
+
+    def _run_vinted_job(
+        self, options: dict[str, Any], progress: Callable[[str], None]
+    ) -> int:
+        from dotenv import load_dotenv
+
+        from arbitrage.core.config import PROJECT_ROOT
+        from arbitrage.markets.books import harvest_vinted as vinted
+
+        load_dotenv(PROJECT_ROOT / ".env")
+        max_pages = int(options.get("max_pages") or vinted.MAX_PAGES_PER_SEARCH)
+        progress(
+            f"[*] Vinted: modalità ISBN, {max_pages} pagine per ricerca, senza dettagli."
+        )
+        resolver = None
+        try:
+            resolver = vinted.TitleIsbnResolver(
+                vinted.DEFAULT_TITLE_CACHE, source="auto", delay=1.0, min_score=0.0
+            )
+            from vinted_scraper import VintedScraper
+
+            with self._harvest_output(progress):
+                return vinted.scan_vinted(
+                    VintedScraper("https://www.vinted.it"),
+                    None,
+                    mode="isbn",
+                    potentials_path=vinted.DEFAULT_POTENTIALS,
+                    item_cache_path=vinted.DEFAULT_ITEM_CACHE,
+                    fetch_details=False,
+                    title_resolver=resolver,
+                    max_pages=max_pages,
+                    all_editions=True,
+                )
+        except KeyboardInterrupt as exc:
+            if resolver is not None:
+                resolver.save()
+            raise RuntimeError("Harvest annullato dall'utente.") from exc
+        finally:
+            if resolver is not None:
+                resolver.close()
+
+    def _run_catalogs_job(
+        self, options: dict[str, Any], progress: Callable[[str], None]
+    ) -> int:
+        from arbitrage.markets.books import harvest_catalogs as catalogs
+
+        limit = int(options.get("limit") or 0) or None
+        catalogs.CATALOGS = tuple(catalogs._catalogs_from("tutti"))
+        progress(
+            f"[*] Cataloghi: {len(catalogs.CATALOGS)} fonti, "
+            f"limite {limit if limit is not None else 'nessuno'}."
+        )
+        for path in (catalogs.CSV_OUTPUT, catalogs.TXT_OUTPUT):
+            path.parent.mkdir(parents=True, exist_ok=True)
+        with self._harvest_output(progress):
+            books = catalogs.build_candidates(limit, resume=True)
+            catalogs.export(books)
+        return len(books)
+
+    def cancel_harvest(self) -> dict[str, Any]:
+        with self._harvest_lock:
+            if self._harvest_state["status"] != "running":
+                return {"cancelled": False, "status": self._harvest_state["status"]}
+            self._harvest_cancel = True
             return {"cancelled": True, "status": "cancelling"}
 
     def candidate_directories(self, market: str | None = None) -> list[Path]:

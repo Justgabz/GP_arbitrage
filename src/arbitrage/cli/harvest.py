@@ -24,6 +24,7 @@ from arbitrage.integrations.catalogs.medimops import (
 from arbitrage.markets.books import harvest_catalogs, harvest_vinted
 from arbitrage.markets.catalog_harvest import (
     MedimopsHarvestOptions,
+    export_candidate_files,
     run_medimops_harvest,
 )
 
@@ -64,6 +65,23 @@ def _display(path: str | None) -> str:
 def _medimops(args: argparse.Namespace) -> int:
     if args.list_catalogs:
         print(catalogs_overview())
+        return 0
+
+    if args.sync_files:
+        config = project_config(args.config)
+        targets = select_catalogs(args.catalogs, include_books=not args.skip_books)
+        markets: list[str] = []
+        for target in targets:
+            if target.market in config.markets and target.market not in markets:
+                markets.append(target.market)
+        paths = export_candidate_files(config, markets or None)
+        payload = {"markets": {name: path for name, path in paths.items()}}
+        if args.json:
+            print_json(payload)
+            return 0
+        print("FILE CANDIDATI RIGENERATI")
+        for name, path in sorted(paths.items()):
+            print(f"  [{name}] {_display(path)}")
         return 0
 
     config = project_config(args.config)
@@ -166,16 +184,16 @@ def _medimops(args: argparse.Namespace) -> int:
             print(f"      file: {_display(info.candidate_file)}")
 
     if result.stats.new_items:
-        print("\nValutazione successiva con Momox:")
+        print("\nValutazione successiva:")
         for market, info in result.markets.items():
             if info.new_items == 0 or not info.candidate_file:
                 continue
             path = _display(info.candidate_file)
+            print(f"  scan2:            arbitrage scan2 {path} --market {market}")
             if market == "books":
-                print(f"  arbitrage value {path}")
+                print(f"  scan legacy:      arbitrage legacy scan {path}")
             else:
-                print(f"  arbitrage media value {path} --market {market}")
-                print(f"  arbitrage media scan  {path} --market {market}")
+                print(f"  media storico:    arbitrage media scan {path} --market {market}")
     else:
         print("\nNessun nuovo codice da valutare.")
     print("=" * 78)
@@ -247,6 +265,11 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         "--no-files",
         action="store_true",
         help="Salva solo nei database, senza aggiornare i file candidates.",
+    )
+    medimops.add_argument(
+        "--sync-files",
+        action="store_true",
+        help="Rigenera i file candidate dai DB senza crawlare ed esce.",
     )
     medimops.add_argument(
         "--list-catalogs",

@@ -83,6 +83,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 payload = self.server.service.create_export(body.get("market"))
             elif path == "/api/backup":
                 payload = self.server.service.create_backup()
+            elif path == "/api/config":
+                payload = self.server.service.save_configuration(body)
+            elif path == "/api/business/purchase":
+                payload = self.server.service.record_purchase(body)
+            elif path == "/api/business/sale":
+                payload = self.server.service.record_sale(body)
+            elif path == "/api/business/expense":
+                payload = self.server.service.record_expense(body)
             elif path == "/api/scan":
                 payload = self.server.service.start_scan(
                     body.get("market"),
@@ -97,6 +105,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 }
             elif path == "/api/scan/cancel":
                 payload = self.server.service.cancel_scan()
+            elif path == "/api/harvest":
+                payload = self.server.service.start_harvest(body)
+            elif path == "/api/harvest/sync-files":
+                payload = self.server.service.sync_candidate_files(body)
+            elif path == "/api/harvest/cancel":
+                payload = self.server.service.cancel_harvest()
             else:
                 raise DashboardError("Endpoint non trovato", status=404)
             self._send_json(payload)
@@ -145,6 +159,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return service.backups()
         if path == "/api/scan/status":
             return service.scan_status()
+        if path == "/api/harvesters":
+            return service.harvesters()
+        if path == "/api/harvest/status":
+            return service.harvest_status()
         if path == "/api/candidates":
             return service.candidate_files(_first(query, "market"))
         raise DashboardError("Endpoint non trovato", status=404)

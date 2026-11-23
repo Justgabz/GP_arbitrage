@@ -139,6 +139,7 @@ def test_pipeline_creates_opportunity_and_exports(tmp_path):
         "opportunities.json",
         "opportunities.csv",
         "summary.json",
+        "momox_results.json",
     ):
         assert (export_dir / name).is_file()
 

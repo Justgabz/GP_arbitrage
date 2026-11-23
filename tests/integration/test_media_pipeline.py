@@ -107,7 +107,7 @@ def _pipeline(
     return pipeline, database
 
 
-def test_media_pipeline_creates_cd_opportunity_and_six_exports(tmp_path):
+def test_media_pipeline_creates_cd_opportunity_and_seven_exports(tmp_path):
     provider = FakeProvider({CD: _quote(CD)})
     scraper = FakeScraper([_listing(CD)])
     export_dir = tmp_path / "exports"
@@ -137,8 +137,9 @@ def test_media_pipeline_creates_cd_opportunity_and_six_exports(tmp_path):
         "opportunities.json",
         "opportunities.csv",
         "summary.json",
+        "momox_results.json",
     }
-    assert len(report.exports) == 6
+    assert len(report.exports) == 7
     assert {Path(path).name for path in report.exports.values()} == expected_files
     assert all((export_dir / name).is_file() for name in expected_files)
 

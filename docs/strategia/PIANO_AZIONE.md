@@ -46,7 +46,7 @@ senza cambiare gli esiti sui dati registrati.
 - adapter Momox, eBay e Vinted testati offline.
 
 **Criterio di uscita:** test verdi, replay senza regressioni. Raggiunto. All'epoca
-erano 96 test; oggi sono 162.
+erano 96 test; oggi sono 181.
 
 ## Fase 3 — Audit e consolidamento degli scraper (da autorizzare)
 

@@ -9,23 +9,27 @@ può rompersi. I numeri dei database sono stati rilevati sui file locali.
 | Area | Stato |
 |---|---|
 | Baseline deterministica | 30 ISBN Momox, 3 annunci eBay, 23 Vinted, replay senza regressioni |
-| Test offline | 162 test pytest, nessuna rete o credenziale richiesta |
+| Test offline | 192 test pytest, nessuna rete o credenziale richiesta |
 | Selftest legacy | 13 OK, 1 skip noto (`subito`), 0 fail (in `data/legacy/app/`) |
 | Configurazione | `config/arbitrage.toml` con percorsi, mercati, soglie e integrazioni |
 | Modelli e calcoli | `core/` senza I/O, prezzi in centesimi, economia in `Decimal` |
 | Storage | SQLite per mercato + registro economico separato per ogni mercato |
-| Pipeline libri | valutazione, ricerca, ripresa ricerche, occasioni, storico ed export |
-| Pipeline media | motore unico per CD/DVD/giochi con filtro `item_type` fail-closed |
-| Raccolta EAN | `harvest medimops` per tutti i mercati; harvester librari migrati come moduli |
+| Pipeline libri | valutazione, ricerca, ripresa ricerche, occasioni, storico ed export (scan legacy, invariato) |
+| Pipeline media | motore unico per CD/DVD/giochi/vinili con filtro `item_type` fail-closed |
+| Secondo scan | `scan2` (discovery) per libri e media da Medimops, libri nello stesso `books.db` |
+| Raccolta EAN | `harvest medimops` per tutti i mercati, gestibile dalla dashboard; harvester librari migrati come moduli |
+| Export leggibili | sette file per mercato, incluso `momox_results.json` con valutazione, scraper e candidati |
 | Adapter | Momox, eBay e Vinted riscritti e testati offline |
 | CLI | `doctor`, `bench`, `db`, `value`, `scan`, `media`, `harvest`, `business`, `dashboard` |
 | Dashboard | pannello locale read-only con scan, export e backup |
 | Import legacy | 6.098 record, conteggi coincidenti, file originale intatto |
 
 Dati presenti nei database: `books` 6.099 valutazioni, 7.181 voci nello storico,
-16.096 annunci, 313 occasioni; `games` 120 valutazioni, 781 annunci, 106
-occasioni e 120 candidati Medimops; `cd` e `dvd` ancora vuoti. I quattro registri
-economici non contengono ancora alcuna transazione.
+16.096 annunci, 313 occasioni; `games` 120 valutazioni, 781 annunci e 106
+occasioni. I file candidati Medimops sono presenti in tutti i mercati (books 83,
+CD 36, DVD 20, giochi 258, vinili 89) e i corrispondenti export contengono
+sette file ciascuno, incluso `momox_results.json`. CD, DVD e vinili hanno ancora
+zero valutazioni. I registri economici non contengono ancora alcuna transazione.
 
 ## Punti di forza
 

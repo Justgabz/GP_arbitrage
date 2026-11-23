@@ -332,12 +332,25 @@ def test_export_requires_an_existing_database_and_writes_files(tmp_path):
     service = _seed(config, config_path)
     result = service.create_export("books")
 
-    assert result["count"] == 6
+    assert result["count"] == 7
     directory = Path(result["directory"])
     assert directory.is_dir()
     assert (directory / "opportunities.json").is_file()
     assert (directory / "valuations.csv").is_file()
+    assert (directory / "momox_results.json").is_file()
     assert result["market"] == "books"
+
+
+def test_exports_ignores_empty_directories(tmp_path):
+    config_path, config = _config(tmp_path)
+    service = _seed(config, config_path)
+    service.create_export("books")
+    stale = config.paths.exports_dir / "discovery"
+    stale.mkdir(parents=True, exist_ok=True)
+
+    payload = service.exports()
+
+    assert [market["market"] for market in payload["markets"]] == ["books"]
 
 
 def test_dashboard_backup_lists_created_files(tmp_path):
@@ -351,3 +364,40 @@ def test_dashboard_backup_lists_created_files(tmp_path):
     overview = service.backups()
     assert overview["count"] == 2
     assert overview["latest"]["name"].endswith(".db")
+
+
+def test_save_configuration_updates_file_and_service(tmp_path):
+    config_path, config = _config(tmp_path)
+    service = DashboardService(config, config_source=config_path)
+
+    payload = service.configuration()
+    payload["markets"]["books"]["min_buyback_price"] = 7.25
+    payload["markets"]["books"]["min_gross_margin"] = 5.5
+    payload["markets"]["books"]["estimates"]["outbound_shipping"] = 3.0
+    payload["integrations"]["momox"]["retries"] = 4
+    payload.pop("config_path", None)
+    payload.pop("credentials", None)
+
+    result = service.save_configuration(payload)
+
+    assert result["saved"] is True
+    assert service.config.markets["books"].min_buyback_price == 7.25
+    assert service.config.markets["books"].min_gross_margin == 5.5
+    assert service.config.integrations.momox.retries == 4
+
+    reloaded = load_config(config_path)
+    assert reloaded.markets["books"].min_buyback_price == 7.25
+    assert reloaded.markets["books"].estimates.outbound_shipping == 3.0
+
+
+def test_save_configuration_rejects_invalid_payload(tmp_path):
+    config_path, config = _config(tmp_path)
+    service = DashboardService(config, config_source=config_path)
+
+    payload = service.configuration()
+    payload["general"]["default_market"] = "missing"
+    payload.pop("config_path", None)
+    payload.pop("credentials", None)
+
+    with pytest.raises(DashboardError, match="Configurazione non valida|default_market"):
+        service.save_configuration(payload)

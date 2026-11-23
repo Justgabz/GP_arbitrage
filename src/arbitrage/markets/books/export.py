@@ -11,10 +11,11 @@ import json
 import os
 import tempfile
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable
 
-from arbitrage.storage.market import MarketDatabase
+from arbitrage.storage.market import MarketDatabase, from_cents
 
 VALUATION_FIELDS = (
     "identifier",
@@ -61,6 +62,105 @@ OPPORTUNITY_FIELDS = (
 )
 
 
+def _decimal_or_none(value: Any) -> Decimal | None:
+    if value is None or value == "":
+        return None
+    try:
+        return Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        return None
+
+
+def _outcome(opportunity: dict[str, Any] | None) -> str | None:
+    if not opportunity:
+        return None
+    margin = _decimal_or_none(opportunity.get("net_margin"))
+    if margin is None:
+        return None
+    if margin > 0:
+        return "Profitto"
+    if margin < 0:
+        return "Perdita"
+    return "Pareggio"
+
+
+def build_product_results(database: MarketDatabase) -> dict[str, Any]:
+    """Unisce valutazione, scraper e candidato in un unico indice per EAN.
+
+    La forma è volutamente simile al ``momox_results.json`` storico: chiave
+    ``results`` indicizzata per identificatore. Rispetto al file legacy ogni
+    prodotto include anche i dati grezzi di valutazione, tutte le occorrenze
+    degli scraper e l'eventuale candidato Medimops di origine.
+    """
+    valuations = {row["identifier"]: row for row in database.valuation_records()}
+
+    listings: dict[str, list[dict[str, Any]]] = {}
+    for row in database.listing_records():
+        listings.setdefault(row["identifier"], []).append(row)
+
+    opportunities: dict[str, list[dict[str, Any]]] = {}
+    for row in database.opportunity_records():
+        opportunities.setdefault(row["identifier"], []).append(row)
+
+    candidates: dict[str, dict[str, Any]] = {}
+    for row in database.harvest_candidates():
+        list_price = from_cents(row.get("list_price_cents"))
+        candidates[row["identifier"]] = {
+            "title": row.get("title"),
+            "source": row.get("source"),
+            "source_url": row.get("source_url"),
+            "list_price": None if list_price is None else str(list_price),
+            "discovered_at": row.get("discovered_at"),
+            "status": row.get("status"),
+            "notes": row.get("notes"),
+        }
+
+    results: dict[str, Any] = {}
+    identifiers = sorted(
+        set(valuations) | set(listings) | set(opportunities) | set(candidates)
+    )
+    for identifier in identifiers:
+        valuation = valuations.get(identifier)
+        item_listings = listings.get(identifier, [])
+        best_listings: dict[str, dict[str, Any]] = {}
+        for listing in item_listings:
+            marketplace = str(listing.get("marketplace") or "sconosciuto").strip().lower()
+            best_listings.setdefault(marketplace, listing)
+        candidate = candidates.get(identifier)
+        title = (
+            (valuation or {}).get("title")
+            or (candidate or {}).get("title")
+            or (item_listings[0].get("title") if item_listings else None)
+            or ""
+        )
+        best_opportunity = opportunities.get(identifier, [None])[0]
+
+        results[identifier] = {
+            "identifier": identifier,
+            "title": title,
+            "status": (valuation or {}).get("status"),
+            "price": (valuation or {}).get("price"),
+            "item_type": (valuation or {}).get("item_type"),
+            "error": (valuation or {}).get("error"),
+            "checked_at": (valuation or {}).get("checked_at"),
+            "valutato": valuation is not None,
+            "esito": _outcome(best_opportunity),
+            "scrapers_searched": sorted(best_listings),
+            "best_listing": item_listings[0] if item_listings else None,
+            "best_listings": best_listings,
+            "listings": item_listings,
+            "candidato": candidate,
+            "opportunita": best_opportunity,
+            "valutazione": valuation,
+        }
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "count": len(results),
+        "results": results,
+    }
+
+
 def export_market(database: MarketDatabase, output_dir: str | Path) -> dict[str, Path]:
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
@@ -76,6 +176,7 @@ def export_market(database: MarketDatabase, output_dir: str | Path) -> dict[str,
         "opportunities_json": target / "opportunities.json",
         "opportunities_csv": target / "opportunities.csv",
         "summary_json": target / "summary.json",
+        "momox_results_json": target / "momox_results.json",
     }
     _write_json(
         paths["valuations_json"],
@@ -103,6 +204,7 @@ def export_market(database: MarketDatabase, output_dir: str | Path) -> dict[str,
             "summary": summary,
         },
     )
+    _write_json(paths["momox_results_json"], build_product_results(database))
     return paths
 
 

@@ -131,7 +131,7 @@ def test_medimops_cli_saves_only_in_selected_market(tmp_path, monkeypatch, capsy
     )
 
     payload = json.loads(capsys.readouterr().out)
-    assert payload["catalogs"] == ["games-switch"]
+    assert payload["catalogs"] == ["games-switch", "games-ps5", "games-xbox"]
     assert payload["stats"]["new_items"] == 1
     assert payload["markets"]["games"]["new_items"] == 1
     assert (tmp_path / "data/markets/games.db").is_file()

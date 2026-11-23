@@ -42,7 +42,13 @@ JSON_PRODUCT_TYPES = {"Product", "Book", "MusicAlbum", "Movie", "VideoGame"}
 
 @dataclass(frozen=True)
 class CatalogTarget:
-    """Un catalogo Medimops e il mercato interno in cui va salvato."""
+    """Un catalogo Medimops e il mercato interno in cui va salvato.
+
+    ``min_list_price`` è un filtro di redditività: scarta i prodotti con prezzo
+    di listino troppo basso, che difficilmente lasciano margine dopo l'acquisto.
+    ``profit_hint`` registra l'euristica usata per scegliere il catalogo, così
+    finisce nelle note del candidato ed è verificabile a posteriori.
+    """
 
     key: str
     name: str
@@ -50,7 +56,22 @@ class CatalogTarget:
     market: str
     search_url: str
     only_italian_isbn: bool = False
+    min_list_price: Decimal | None = None
+    profit_hint: str = ""
 
+
+def _medimops_search(category_url: str, query: str) -> str:
+    return f"{category_url}?fcIsSearch=1&searchparam={query}"
+
+
+GAMES_URL = "https://www.medimops.de/spiele-C0300992/"
+MUSIC_URL = "https://www.medimops.de/musik-C0255882/"
+MOVIES_URL = "https://www.medimops.de/filme-C0284266/"
+BOOKS_URL = "https://www.medimops.de/buecher-italienische-buecher-C052876011/"
+
+HIGH_VALUE_HINT = "alto valore di listino, facile svendita usato"
+FRANCHISE_HINT = "titolo di franchising molto cercato, usato spesso svenduto"
+COLLECTOR_HINT = "edizione collezionabile, prezzo usato spesso inferiore al valore"
 
 CATALOGS: tuple[CatalogTarget, ...] = (
     CatalogTarget(
@@ -58,35 +79,90 @@ CATALOGS: tuple[CatalogTarget, ...] = (
         name="Videogiochi Nintendo Switch",
         category="games",
         market="games",
-        search_url=(
-            "https://www.medimops.de/spiele-C0300992/"
-            "?fcIsSearch=1&searchparam=nintendo+switch+spiel"
-        ),
+        search_url=_medimops_search(GAMES_URL, "nintendo+switch+spiel"),
+        min_list_price=Decimal("15.00"),
+        profit_hint=FRANCHISE_HINT,
+    ),
+    CatalogTarget(
+        key="games-ps5",
+        name="Videogiochi PlayStation 5",
+        category="games",
+        market="games",
+        search_url=_medimops_search(GAMES_URL, "playstation+5+spiel"),
+        min_list_price=Decimal("15.00"),
+        profit_hint=FRANCHISE_HINT,
+    ),
+    CatalogTarget(
+        key="games-xbox",
+        name="Videogiochi Xbox Series",
+        category="games",
+        market="games",
+        search_url=_medimops_search(GAMES_URL, "xbox+series+x+spiel"),
+        min_list_price=Decimal("15.00"),
+        profit_hint=FRANCHISE_HINT,
     ),
     CatalogTarget(
         key="music-iron-maiden",
         name="CD Musicali (Iron Maiden)",
         category="music",
         market="cd",
-        search_url=(
-            "https://www.medimops.de/musik-C0255882/"
-            "?fcIsSearch=1&searchparam=iron+maiden+cd"
-        ),
+        search_url=_medimops_search(MUSIC_URL, "iron+maiden+cd"),
+        min_list_price=Decimal("10.00"),
+        profit_hint=FRANCHISE_HINT,
+    ),
+    CatalogTarget(
+        key="music-cd-boxset",
+        name="CD box set e edizioni deluxe",
+        category="music",
+        market="cd",
+        search_url=_medimops_search(MUSIC_URL, "cd+box+set+limited+edition"),
+        min_list_price=Decimal("20.00"),
+        profit_hint=COLLECTOR_HINT,
+    ),
+    CatalogTarget(
+        key="vinyl-schallplatte",
+        name="Vinili e LP",
+        category="music",
+        market="vinyl",
+        search_url=_medimops_search(MUSIC_URL, "vinyl+schallplatte+lp"),
+        min_list_price=Decimal("15.00"),
+        profit_hint=COLLECTOR_HINT,
     ),
     CatalogTarget(
         key="movies-dvd",
         name="DVD (film)",
         category="movies",
         market="dvd",
-        search_url="https://www.medimops.de/filme-C0284266/",
+        search_url=MOVIES_URL,
+        min_list_price=Decimal("10.00"),
+        profit_hint=HIGH_VALUE_HINT,
+    ),
+    CatalogTarget(
+        key="movies-blu-ray-box",
+        name="Blu-ray, 4K e cofanetti",
+        category="movies",
+        market="dvd",
+        search_url=_medimops_search(MOVIES_URL, "blu-ray+4k+boxset"),
+        min_list_price=Decimal("20.00"),
+        profit_hint=COLLECTOR_HINT,
     ),
     CatalogTarget(
         key="books-italian",
         name="Libri Italiani",
         category="books",
         market="books",
-        search_url="https://www.medimops.de/buecher-italienische-buecher-C052876011/",
+        search_url=BOOKS_URL,
         only_italian_isbn=True,
+    ),
+    CatalogTarget(
+        key="books-bestseller",
+        name="Libri bestseller ad alto listino",
+        category="books",
+        market="books",
+        search_url=_medimops_search(BOOKS_URL, "bestseller+italiano"),
+        only_italian_isbn=True,
+        min_list_price=Decimal("18.00"),
+        profit_hint=HIGH_VALUE_HINT,
     ),
 )
 
@@ -641,6 +717,16 @@ def harvest_catalogs(
                         )
                         continue
 
+                    if state.target.min_list_price is not None:
+                        price = item.price
+                        if price is None or price < state.target.min_list_price:
+                            stats.skipped_filter += 1
+                            emit(
+                                f"  [-] Sotto soglia valore: {identifier} | "
+                                f"{item.title[:50]}"
+                            )
+                            continue
+
                     if state.target.only_italian_isbn and not is_italian_isbn(
                         identifier
                     ):
@@ -751,17 +837,19 @@ def select_catalogs(
 def catalogs_overview() -> str:
     lines = ["Cataloghi Medimops disponibili:", ""]
     for index, target in enumerate(CATALOGS, start=1):
+        price = f"min {target.min_list_price:.2f} EUR" if target.min_list_price else "no min price"
         lines.append(
             f"  {index}. [{target.category} -> {target.market}] "
             f"{target.name}  ({target.key})"
         )
         lines.append(f"     {target.search_url}")
+        lines.append(f"     {price} | {target.profit_hint or 'nessuna euristica'}")
     lines.extend(
         [
             "",
             "Selezione: indici 1-based, chiavi, categorie (games, music, movies,",
-            "books) o mercati (games, cd, dvd, books). Più valori separati da",
-            "virgola o spazio. Senza selezione: tutti i cataloghi.",
+            "books) o mercati (games, cd, dvd, vinyl, books). Più valori separati",
+            "da virgola o spazio. Senza selezione: tutti i cataloghi.",
         ]
     )
     return "\n".join(lines)

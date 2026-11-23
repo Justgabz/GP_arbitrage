@@ -25,7 +25,9 @@
       <button class="tab active" type="button" data-view="overview">Panoramica</button>
       <button class="tab" type="button" data-view="opportunities">Occasioni</button>
       <button class="tab" type="button" data-view="valuations">Valutazioni</button>
-      <button class="tab" type="button" data-view="scan">Scan</button>
+      <button class="tab" type="button" data-view="scan">Scan legacy</button>
+      <button class="tab" type="button" data-view="discovery">Scan discovery</button>
+      <button class="tab" type="button" data-view="harvester">Harvester</button>
       <button class="tab" type="button" data-view="business">Business</button>
       <button class="tab" type="button" data-view="config">Configurazione</button>
       <button class="tab" type="button" data-view="data">Dati e backup</button>
@@ -122,22 +124,22 @@
       <section id="view-scan" class="view" aria-labelledby="scan-title">
         <div class="section-head">
           <div>
-            <h2 id="scan-title">Scan libri e media</h2>
-            <p class="subtle">La dashboard instrada automaticamente al motore libri o media in base al mercato scelto.</p>
+            <h2 id="scan-title">Scan legacy</h2>
+            <p class="subtle">La pipeline libri storica, invariata: i ~10.000 ISBN estratti dagli harvester. Per i codici Medimops usa <b>Scan discovery</b>.</p>
           </div>
         </div>
         <article class="panel">
           <div class="panel-head"><h3>Candidati da file</h3><span class="subtle small">carica EAN/UPC/ISBN dai file del mercato o dal computer</span></div>
           <div class="filters" style="border:0;padding:0">
             <label>File disponibili
-              <select id="candidateFile"></select>
+              <select id="scanCandidateFile"></select>
             </label>
-            <button id="candidateLoad" class="button secondary" type="button">Carica nel campo</button>
+            <button id="scanCandidateLoad" class="button secondary" type="button">Carica nel campo</button>
             <label>Carica file locale
-              <input id="candidateUpload" type="file" accept=".txt,.csv" />
+              <input id="scanCandidateUpload" type="file" accept=".txt,.csv" />
             </label>
           </div>
-          <p id="candidateInfo" class="subtle small" style="margin-top:0.5rem"></p>
+          <p id="scanCandidateInfo" class="subtle small" style="margin-top:0.5rem"></p>
         </article>
 
         <form id="scanForm" class="stack">
@@ -187,13 +189,180 @@
         </article>
       </section>
 
+      <section id="view-discovery" class="view" aria-labelledby="discovery-title">
+        <div class="section-head">
+          <div>
+            <h2 id="discovery-title">Scan discovery</h2>
+            <p class="subtle">Secondo scan generico dedicato a libri da Medimops, CD, vinili, DVD e videogiochi. I libri finiscono nello <code>stesso database</code> dello scan legacy, senza duplicarlo.</p>
+          </div>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><h3>Candidati Medimops</h3><span class="subtle small">file <code>EAN | Titolo</code> generati dal harvester</span></div>
+          <div class="filters" style="border:0;padding:0">
+            <label>File disponibili
+              <select id="discoveryCandidateFile"></select>
+            </label>
+            <button id="discoveryCandidateLoad" class="button secondary" type="button">Carica nel campo</button>
+            <label>Carica file locale
+              <input id="discoveryCandidateUpload" type="file" accept=".txt,.csv" />
+            </label>
+          </div>
+          <p id="discoveryCandidateInfo" class="subtle small" style="margin-top:0.5rem"></p>
+        </article>
+
+        <form id="discoveryForm" class="stack">
+          <div class="grid two">
+            <article class="panel">
+              <div class="panel-head"><h3>Input EAN/UPC</h3><span class="subtle small">uno per riga, anche <code>EAN | Titolo</code></span></div>
+              <textarea id="discoveryInput" rows="10" placeholder="9788821457111&#10;4006381333931 | Titolo" style="width:100%;font-family:monospace"></textarea>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><h3>Opzioni</h3></div>
+              <div class="filters" style="border:0;padding:0">
+                <label>Mercato
+                  <select id="discoveryMarket" name="market"></select>
+                </label>
+                <label>Limite annunci
+                  <input id="discoveryLimit" type="number" min="1" max="1000" value="200" />
+                </label>
+                <label>Soglia Momox (€)
+                  <input id="discoveryMinPrice" type="number" min="0" step="0.01" placeholder="config" />
+                </label>
+              </div>
+              <div class="stack" style="margin-top:0.75rem">
+                <label><input type="checkbox" id="discoveryReevaluate" /> Rivaluta codici già presenti</label>
+                <label><input type="checkbox" id="discoveryRetryErrors" /> Riprova solo errori salvati</label>
+                <label><input type="checkbox" id="discoveryForce" /> Ripeti ricerche già registrate</label>
+                <label><input type="checkbox" id="discoveryNoExport" /> Non scrivere export</label>
+              </div>
+              <div class="stack" style="margin-top:0.75rem">
+                <span class="subtle small">Scraper:</span>
+                <label><input type="checkbox" id="discoveryEbay" checked /> eBay</label>
+                <label><input type="checkbox" id="discoveryVinted" checked /> Vinted</label>
+              </div>
+              <div class="actions" style="margin-top:0.75rem">
+                <button id="discoveryStart" class="button" type="submit">Avvia discovery</button>
+                <button id="discoveryCancel" class="button secondary" type="button">Annulla</button>
+              </div>
+            </article>
+          </div>
+        </form>
+        <article class="panel">
+          <div class="panel-head"><h3>Stato discovery</h3><span id="discoveryStatusText" class="subtle small">inattivo</span></div>
+          <pre id="discoveryProgress" class="empty" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:0.82rem"></pre>
+        </article>
+        <article id="discoveryResult" class="panel" hidden>
+          <div class="panel-head"><h3>Risultato</h3></div>
+          <div id="discoveryResultContent"></div>
+        </article>
+      </section>
+
+      <section id="view-harvester" class="view" aria-labelledby="harvester-title">
+        <div class="section-head">
+          <div>
+            <h2 id="harvester-title">Harvester</h2>
+            <p class="subtle">Tre fonti di identificatori: Medimops per tutti i mercati, Vinted e i cataloghi Simone/Open Library per i libri. Puoi avviarli tutti in sequenza oppure singolarmente.</p>
+          </div>
+        </div>
+        <form id="harvestForm" class="stack">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Harvester da avviare</h3>
+              <span class="subtle small">"Tutti" esegue Medimops → Vinted → Cataloghi</span>
+            </div>
+            <div class="filters" style="border:0;padding:0">
+              <label>Sorgente
+                <select id="harvestTarget">
+                  <option value="all">Tutti (Medimops → Vinted → Cataloghi)</option>
+                  <option value="medimops">Solo Medimops</option>
+                  <option value="vinted">Solo Vinted (libri)</option>
+                  <option value="catalogs">Solo Cataloghi Simone/Open Library (libri)</option>
+                </select>
+              </label>
+            </div>
+            <p id="harvestTargetHint" class="subtle small" style="margin-top:0.75rem"></p>
+          </article>
+          <article id="harvestCatalogPanel" class="panel">
+            <div class="panel-head">
+              <h3>Cataloghi Medimops</h3>
+              <span class="subtle small">seleziona quali fonti interrogare</span>
+            </div>
+            <div id="harvestCatalogList" class="stack empty">Caricamento cataloghi…</div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h3>Opzioni estrazione</h3></div>
+            <div class="filters" style="border:0;padding:0">
+              <label>Limite nuovi codici (0 = tutti)
+                <input id="harvestLimit" type="number" min="0" value="100" />
+              </label>
+              <label>Dimensione batch
+                <input id="harvestBatch" type="number" min="1" value="100" />
+              </label>
+              <label>Pagine max per catalogo (0 = tutte)
+                <input id="harvestPages" type="number" min="0" value="0" />
+              </label>
+              <label>Delay min (s)
+                <input id="harvestMinDelay" type="number" min="0" step="0.1" placeholder="config" />
+              </label>
+              <label>Delay max (s)
+                <input id="harvestMaxDelay" type="number" min="0" step="0.1" placeholder="config" />
+              </label>
+            </div>
+            <div class="stack" style="margin-top:0.75rem">
+              <label><input type="checkbox" id="harvestWriteFiles" checked /> Scrivi i file candidati <code>EAN | Titolo</code></label>
+            </div>
+            <div class="actions" style="margin-top:0.75rem">
+              <button id="harvestStart" class="button" type="submit">Avvia harvester</button>
+              <button id="harvestCancel" class="button secondary" type="button">Annulla</button>
+              <button id="harvestSyncFiles" class="button secondary" type="button">Rigenera file da DB</button>
+            </div>
+            <p id="harvestSyncResult" class="subtle small" style="margin-top:0.75rem"></p>
+          </article>
+        </form>
+        <article class="panel">
+          <div class="panel-head"><h3>Stato harvester</h3><span id="harvestStatusText" class="subtle small">inattivo</span></div>
+          <pre id="harvestProgress" class="empty" style="max-height:260px;overflow:auto;white-space:pre-wrap;font-size:0.82rem"></pre>
+        </article>
+        <article id="harvestResult" class="panel" hidden>
+          <div class="panel-head"><h3>Ultimo risultato</h3></div>
+          <div id="harvestResultContent"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Cataloghi e mercati</h3><span class="subtle small">codici già scoperti</span></div>
+          <div id="harvestCatalogs" class="table-wrap empty">Nessun dato caricato.</div>
+        </article>
+      </section>
+
       <section id="view-business" class="view" aria-labelledby="business-title">
         <div class="section-head">
           <div>
             <h2 id="business-title">Registro economico</h2>
-            <p class="subtle">Acquisti, vendite e spese reali. Nessuna logica fiscale.</p>
+            <p class="subtle">Registra entrate e uscite generiche e consulta report e grafici. Nessuna logica fiscale.</p>
           </div>
         </div>
+        <article class="panel">
+          <div class="panel-head">
+            <h3>Nuovo movimento</h3>
+            <span class="subtle small">solo i campi essenziali: tipo, data, mercato, descrizione e importo</span>
+          </div>
+          <form id="businessMovementForm" class="stack">
+            <div class="filters" style="border:0;padding:0">
+              <label>Tipo
+                <select id="businessMovementType">
+                  <option value="income">Entrata</option>
+                  <option value="expense">Uscita</option>
+                </select>
+              </label>
+              <label>Data<input id="businessMovementDate" type="date" /></label>
+              <label>Mercato<select id="businessMovementMarket"></select></label>
+              <label>Descrizione<input id="businessMovementDescription" type="text" placeholder="Es. vendita libri, imballaggi" /></label>
+              <label>Importo €<input id="businessMovementAmount" type="number" min="0" step="0.01" required /></label>
+            </div>
+            <div class="actions"><button id="businessMovementSubmit" class="button" type="submit">Registra movimento</button></div>
+            <p id="businessFormResult" class="subtle small" style="margin-top:0.5rem"></p>
+            <p class="subtle small">Le entrate generiche sono salvate come vendite senza costo: utile e ROI restano provvisori finché non registri i costi con la CLI.</p>
+          </form>
+        </article>
         <form id="businessFilters" class="filters">
           <label>Mercato
             <select id="businessMarket" name="market"></select>
@@ -234,10 +403,15 @@
         <div class="section-head">
           <div>
             <h2 id="config-title">Configurazione</h2>
-            <p class="subtle">Sola lettura. Le modifiche passano da <code>config/arbitrage.toml</code>.</p>
+            <p class="subtle">Modifica impostazioni e regole del progetto. Il salvataggio aggiorna <code>config/arbitrage.toml</code>.</p>
+          </div>
+          <div class="actions" style="margin:0">
+            <button id="configReset" class="button secondary" type="button">Ripristina</button>
+            <button id="configSave" class="button" type="button">Salva configurazione</button>
           </div>
         </div>
-        <div id="configContent" class="grid two empty">Nessuna configurazione caricata.</div>
+        <p id="configSaveResult" class="subtle small"></p>
+        <div id="configContent" class="stack empty">Nessuna configurazione caricata.</div>
       </section>
 
       <section id="view-data" class="view" aria-labelledby="data-title">
