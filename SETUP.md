@@ -38,7 +38,8 @@ python3 -m venv .venv
 
 Il comando installa il pacchetto in modalità editabile, crea il comando
 `.venv/bin/arbitrage` e installa tutte le dipendenze runtime (`beautifulsoup4`,
-`curl-cffi`, `python-dotenv`, `vinted-scraper`) e `pytest`.
+`curl-cffi`, `python-dotenv`, `vinted-scraper`, `pydantic`, `requests`) e
+`pytest`.
 
 Controllo immediato:
 
