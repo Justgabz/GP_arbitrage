@@ -44,8 +44,10 @@ Verifica rapida:
 .venv/bin/arbitrage doctor
 ```
 
-I 192 test sono offline: non richiedono rete né credenziali. Le credenziali
-reali restano in `.env` (radice del progetto) e non vengono stampate.
+I 211 test sono offline: non richiedono rete né credenziali. Le credenziali
+reali restano in `.env` (radice del progetto, creato da `.env.example`) e non
+vengono stampate. Per l'installazione su un PC nuovo e la gestione quotidiana,
+vedi [SETUP.md](SETUP.md).
 
 ## Configurazione
 
@@ -246,7 +248,8 @@ lettura e non crea un registro comune. Dettagli e schema in
 
 ## Limiti noti
 
-- Subito non è implementato e il selftest lo salta.
+- Subito è integrato come scraper configurabile, ma va ancora validato su
+  annunci reali; il selftest legacy continua a saltarlo.
 - Libraccio richiede un flusso autenticato non ancora supportato.
 - Vinted può fallire in apertura sessione con HTTP 406.
 - Gli harvester ISBN sono migrati come moduli (`arbitrage harvest vinted|catalogs`),

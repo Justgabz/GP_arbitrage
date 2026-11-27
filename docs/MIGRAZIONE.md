@@ -27,8 +27,9 @@ il confronto: `scripts/compare_pipelines_offline.py` esegue ancora
 | cataloghi Medimops | `integrations/catalogs/medimops.py` | Nuova sorgente di EAN per tutti i mercati |
 | `momox_results.json` | `data/markets/books.db` | Import disponibile e verificato |
 
-Subito e Libraccio non sono stati migrati: il primo non è implementato, il
-secondo richiede un flusso autenticato.
+Subito è stato aggiunto come adapter nella nuova architettura e può essere
+usato come scraper, ma richiede ancora una prova su annunci reali. Libraccio
+non è stato migrato: richiede un flusso autenticato.
 
 ## Confronto con il vecchio flusso
 
@@ -92,7 +93,7 @@ La differenza sugli annunci è attesa per la deduplicazione degli URL.
    (il confronto offline è verde; manca la prova live).
 2. Registrare fixture eBay/Vinted per i 9 ISBN sopra soglia ancora scoperti.
 3. Gestire esplicitamente il caso Vinted HTTP 406.
-4. Chiudere o documentare Subito e Libraccio.
+4. Validare Subito su annunci reali e chiudere o documentare Libraccio.
 5. Portare i due harvester librari a scrivere in `harvest_candidates`, mantenendoli
    separati dalla pipeline di scan.
 6. Allineare la classificazione di "Momox response contains no price" a

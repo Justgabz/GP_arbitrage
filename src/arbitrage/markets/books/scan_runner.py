@@ -101,7 +101,7 @@ def _scrapers(config: Config, requested: list[str] | None) -> dict[str, Any]:
     if names is None:
         names = [
             name
-            for name in ("ebay", "vinted")
+            for name in ("ebay", "vinted", "subito")
             if getattr(settings, name).enabled
         ]
     for name in (names or []):
@@ -122,6 +122,10 @@ def _scrapers(config: Config, requested: list[str] | None) -> dict[str, Any]:
                 per_page=settings.vinted.per_page,
                 request_delay=settings.vinted.request_delay,
             )
+        elif name == "subito" and (requested is not None or settings.subito.enabled):
+            from arbitrage.integrations.marketplaces.subito import SubitoBrowseScraper
+
+            scrapers["subito"] = SubitoBrowseScraper.from_settings(settings.subito)
     return scrapers
 
 
@@ -143,7 +147,7 @@ def run_scan(
     service._progress = emit
     scrapers = _scrapers(config, options.scrapers)
     if not scrapers:
-        raise ValueError("Nessuno scraper abilitato: seleziona ebay o vinted")
+        raise ValueError("Nessuno scraper abilitato: seleziona ebay, vinted o subito")
 
     market = config.market(options.market)
     estimates = market.estimates

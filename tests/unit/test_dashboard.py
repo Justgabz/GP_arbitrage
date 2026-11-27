@@ -375,6 +375,9 @@ def test_save_configuration_updates_file_and_service(tmp_path):
     payload["markets"]["books"]["min_gross_margin"] = 5.5
     payload["markets"]["books"]["estimates"]["outbound_shipping"] = 3.0
     payload["integrations"]["momox"]["retries"] = 4
+    payload["integrations"]["subito"]["timeout"] = 22.5
+    payload["integrations"]["subito"]["category"] = "37"
+    payload["integrations"]["subito"]["shippable_only"] = True
     payload.pop("config_path", None)
     payload.pop("credentials", None)
 
@@ -384,10 +387,16 @@ def test_save_configuration_updates_file_and_service(tmp_path):
     assert service.config.markets["books"].min_buyback_price == 7.25
     assert service.config.markets["books"].min_gross_margin == 5.5
     assert service.config.integrations.momox.retries == 4
+    assert service.config.integrations.subito.timeout == 22.5
+    assert service.config.integrations.subito.category == "37"
+    assert service.config.integrations.subito.shippable_only is True
 
     reloaded = load_config(config_path)
     assert reloaded.markets["books"].min_buyback_price == 7.25
     assert reloaded.markets["books"].estimates.outbound_shipping == 3.0
+    assert reloaded.integrations.subito.timeout == 22.5
+    assert reloaded.integrations.subito.category == "37"
+    assert reloaded.integrations.subito.shippable_only is True
 
 
 def test_save_configuration_rejects_invalid_payload(tmp_path):

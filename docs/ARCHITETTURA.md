@@ -373,7 +373,7 @@ sola lettura; un solo scan e un solo harvester alla volta.
 
 ## 10. Test e baseline
 
-- **192 test pytest**, tutti offline (nessuna rete né credenziale); il marker
+- **211 test pytest**, tutti offline (nessuna rete né credenziale); il marker
   `live` è disponibile ma disattivato di default.
 - `diagnostics/fixtures.py` registra e riproduce le risposte HTTP con chiavi
   SHA-256 e dati sensibili oscurati.
@@ -387,7 +387,8 @@ Dettagli e limiti in [BASELINE.md](BASELINE.md).
 
 ## 11. Cosa non è ancora implementato
 
-- Subito: non esiste alcun adapter.
+- Subito: adapter presente (`integrations/marketplaces/subito.py`) e collegato
+  a CLI, runner e dashboard; resta da validare su annunci reali.
 - Libraccio: servono il flusso autenticato e una decisione sull'automazione.
 - Vinted 406: il comportamento è documentato ma non gestito con retry mirato.
 - Triage ISBN (stati `dormant`, `next_review_at`, coda attiva, esperimento

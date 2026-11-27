@@ -1,7 +1,8 @@
 # Configurazione centrale di GP Arbitrage.
 #
 # Questo file contiene solo impostazioni non segrete. Token e credenziali
-# restano nel file .env del progetto legacy, che non viene copiato né stampato.
+# restano nel file .env della radice del progetto (vedi .env.example), che non
+# viene copiato né stampato.
 # Ogni percorso relativo è risolto dalla radice del repository.
 
 version = 1
@@ -43,7 +44,7 @@ packaging = 0.20
 [markets.books.discovery]
 source = "medimops"
 item_types = ["book"]
-scrapers = ["ebay", "vinted"]
+scrapers = ["ebay", "vinted", "subito"]
 ebay_category_ids = "171243"
 allow_unknown_item_type = true
 
@@ -69,7 +70,7 @@ packaging = 0.20
 valuation_provider = "momox"
 # Confronto case-insensitive. Verificare i tipi reali Momox su un EAN noto.
 item_types = ["cd"]
-scrapers = ["ebay", "vinted"]
+scrapers = ["ebay", "vinted", "subito"]
 # Nessuna categoria eBay implicita: aggiungere category IDs solo se verificati.
 ebay_category_ids = ""
 ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
@@ -93,7 +94,7 @@ packaging = 0.20
 [markets.dvd.media]
 valuation_provider = "momox"
 item_types = ["dvd"]
-scrapers = ["ebay", "vinted"]
+scrapers = ["ebay", "vinted", "subito"]
 ebay_category_ids = ""
 ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
 
@@ -117,7 +118,7 @@ packaging = 0.20
 valuation_provider = "momox"
 # Momox espone i videogiochi come "game" (verificato sugli EAN reali).
 item_types = ["game", "videogame"]
-scrapers = ["ebay", "vinted"]
+scrapers = ["ebay", "vinted", "subito"]
 ebay_category_ids = ""
 ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
 
@@ -142,7 +143,7 @@ valuation_provider = "momox"
 # I tipi reali restituiti da Momox vanno verificati con EAN noti: la pipeline
 # resta fail-closed, quindi non genera occasioni con tipi non confermati.
 item_types = ["vinyl", "vinylrecord", "record"]
-scrapers = ["ebay", "vinted"]
+scrapers = ["ebay", "vinted", "subito"]
 ebay_category_ids = ""
 ebay_condition = "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE"
 
@@ -178,6 +179,17 @@ domain = "https://www.vinted.it"
 max_pages = 10
 per_page = 96
 request_delay = 0.1
+
+[integrations.subito]
+enabled = true
+impersonate = "chrome"
+timeout = 15.0
+max_retries = 3
+retry_backoff = 2.0
+min_delay = 0.6
+max_delay = 1.4
+# category = "37"  # opzionale: 37 = Libri/Riviste
+shippable_only = false
 
 [business]
 database = "data/business.db"

@@ -77,8 +77,8 @@ class MediaSettings(_Model):
     valuation_provider: str = "momox"
     source: str = "medimops"
     item_types: list[str] = Field(default_factory=list)
-    scrapers: list[Literal["ebay", "vinted"]] = Field(
-        default_factory=lambda: ["ebay", "vinted"]
+    scrapers: list[Literal["ebay", "vinted", "subito"]] = Field(
+        default_factory=lambda: ["ebay", "vinted", "subito"]
     )
     ebay_category_ids: str | None = None
     ebay_condition: str | None = (
@@ -175,6 +175,24 @@ class VintedSettings(_Model):
     request_delay: float = Field(default=0.1, ge=0)
 
 
+class SubitoSettings(_Model):
+    enabled: bool = True
+    impersonate: str = "chrome"
+    timeout: float = Field(default=15.0, gt=0)
+    max_retries: int = Field(default=3, ge=1)
+    retry_backoff: float = Field(default=2.0, ge=0)
+    min_delay: float = Field(default=0.6, ge=0)
+    max_delay: float = Field(default=1.4, ge=0)
+    category: str | None = None
+    shippable_only: bool = False
+
+    @model_validator(mode="after")
+    def _delay_order(self) -> "SubitoSettings":
+        if self.max_delay < self.min_delay:
+            raise ValueError("integrations.subito: max_delay deve essere >= min_delay")
+        return self
+
+
 class MedimopsSettings(_Model):
     """Sorgente di identificatori, non provider di valutazione."""
 
@@ -198,6 +216,7 @@ class IntegrationSettings(_Model):
     medimops: MedimopsSettings = Field(default_factory=MedimopsSettings)
     ebay: EbaySettings = Field(default_factory=EbaySettings)
     vinted: VintedSettings = Field(default_factory=VintedSettings)
+    subito: SubitoSettings = Field(default_factory=SubitoSettings)
 
 
 class BusinessSettings(_Model):
@@ -568,6 +587,23 @@ def dump_config_toml(config: Config) -> str:
             if lines[idx].startswith("per_page = 0"):
                 lines[idx] = "# per_page = 96  # omesso: usa il default del client"
                 break
+
+    lines.extend(
+        _toml_lines_table(
+            "integrations.subito",
+            {
+                "enabled": integrations.subito.enabled,
+                "impersonate": integrations.subito.impersonate,
+                "timeout": integrations.subito.timeout,
+                "max_retries": integrations.subito.max_retries,
+                "retry_backoff": integrations.subito.retry_backoff,
+                "min_delay": integrations.subito.min_delay,
+                "max_delay": integrations.subito.max_delay,
+                "category": integrations.subito.category or "",
+                "shippable_only": integrations.subito.shippable_only,
+            },
+        )
+    )
 
     lines.extend(
         _toml_lines_table(

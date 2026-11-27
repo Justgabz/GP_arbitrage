@@ -264,4 +264,5 @@ JavaScript va in `app.js`.
 - i movimenti economici possono essere inseriti, non modificati o cancellati
   dalla UI: per correggerli serve la CLI o una modifica diretta al registro;
 - nessuna logica fiscale o IVA;
-- Subito e Libraccio restano non implementati.
+- Subito è selezionabile come scraper ma richiede validazione su annunci reali;
+  Libraccio resta non implementato.

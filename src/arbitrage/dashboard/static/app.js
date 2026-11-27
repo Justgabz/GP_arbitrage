@@ -1040,6 +1040,7 @@ async function startScanWith(prefix, extra = {}) {
   const scrapers = [];
   if (el(`${prefix}Ebay`).checked) scrapers.push("ebay");
   if (el(`${prefix}Vinted`).checked) scrapers.push("vinted");
+  if (el(`${prefix}Subito`).checked) scrapers.push("subito");
   const body = {
     market: el(`${prefix}Market`).value,
     input: el(`${prefix}Input`).value,
@@ -1471,6 +1472,17 @@ function renderConfig() {
           ["per_page", "Risultati per pagina", "number", 'min="1" step="1"'],
           ["request_delay", "Delay richiesta (s)", "number", 'min="0" step="0.1"'],
         ])}
+        ${renderIntegrationEditor("subito", "Subito", integrations.subito || {}, [
+          ["enabled", "Abilitata", "bool"],
+          ["impersonate", "Browser impersonato", "text"],
+          ["timeout", "Timeout (s)", "number", 'min="0.1" step="0.1"'],
+          ["max_retries", "Retry", "number", 'min="1" step="1"'],
+          ["retry_backoff", "Backoff retry", "number", 'min="0" step="0.1"'],
+          ["min_delay", "Delay minimo (s)", "number", 'min="0" step="0.1"'],
+          ["max_delay", "Delay massimo (s)", "number", 'min="0" step="0.1"'],
+          ["category", "Categoria (opzionale)", "text"],
+          ["shippable_only", "Solo annunci spedibili", "bool"],
+        ])}
       </div>
     </article>
 
@@ -1518,7 +1530,7 @@ function renderMarketEditor(name, market) {
          ${cfgInput("Provider valutazione", `markets.${name}.media.valuation_provider`, media.valuation_provider || "momox")}
          ${cfgInput("Sorgente", `markets.${name}.media.source`, media.source || "medimops")}
          ${cfgTextarea("Item types (virgola)", `markets.${name}.media.item_types`, cfgListValue(media.item_types), "Es: game, videogame")}
-         ${cfgTextarea("Scraper (virgola)", `markets.${name}.media.scrapers`, cfgListValue(media.scrapers), "Valori: ebay, vinted")}
+         ${cfgTextarea("Scraper (virgola)", `markets.${name}.media.scrapers`, cfgListValue(media.scrapers), "Valori: ebay, vinted, subito")}
          ${cfgInput("eBay category IDs", `markets.${name}.media.ebay_category_ids`, media.ebay_category_ids || "")}
          ${cfgInput("eBay condition", `markets.${name}.media.ebay_condition`, media.ebay_condition || "")}
          ${cfgCheck("Consenti item_type sconosciuto", `markets.${name}.media.allow_unknown_item_type`, Boolean(media.allow_unknown_item_type))}
@@ -1642,7 +1654,7 @@ function collectConfigForm() {
       market.media = {
         valuation_provider: "momox",
         item_types: ["item"],
-        scrapers: ["ebay", "vinted"],
+        scrapers: ["ebay", "vinted", "subito"],
         ebay_category_ids: "",
         ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
         allow_unknown_item_type: false,
@@ -1736,7 +1748,7 @@ function addMarketConfig() {
     market.media = {
       valuation_provider: "momox",
       item_types: [key],
-      scrapers: ["ebay", "vinted"],
+      scrapers: ["ebay", "vinted", "subito"],
       ebay_category_ids: "",
       ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
       allow_unknown_item_type: false,
@@ -1959,7 +1971,7 @@ function bindEvents() {
           valuation_provider: "momox",
           source: "medimops",
           item_types: [name],
-          scrapers: ["ebay", "vinted"],
+          scrapers: ["ebay", "vinted", "subito"],
           ebay_category_ids: "",
           ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
           allow_unknown_item_type: false,
@@ -1978,7 +1990,7 @@ function bindEvents() {
         market.discovery = {
           source: "medimops",
           item_types: market.media?.item_types?.length ? [...market.media.item_types] : [name],
-          scrapers: ["ebay", "vinted"],
+          scrapers: ["ebay", "vinted", "subito"],
           ebay_category_ids: "",
           ebay_condition: "USED_EXCELLENT|USED_VERY_GOOD|USED_GOOD|USED_ACCEPTABLE",
           allow_unknown_item_type: false,

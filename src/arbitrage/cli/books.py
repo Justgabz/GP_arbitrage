@@ -16,6 +16,7 @@ from arbitrage.cli.common import (
 from arbitrage.core.config import Config
 from arbitrage.integrations.buyback.momox import MomoxClient
 from arbitrage.integrations.marketplaces.ebay import EbayBrowseScraper
+from arbitrage.integrations.marketplaces.subito import SubitoBrowseScraper
 from arbitrage.integrations.marketplaces.vinted import VintedBrowseScraper
 from arbitrage.markets.books.export import export_market
 from arbitrage.markets.books.pipeline import BooksPipeline
@@ -57,13 +58,13 @@ def _register_commands(subparsers: argparse._SubParsersAction, *, legacy: bool) 
     value.set_defaults(handler=_value)
 
     scan = subparsers.add_parser(
-        "scan", help=prefix + "Valuta i libri e cerca annunci su eBay/Vinted"
+        "scan", help=prefix + "Valuta i libri e cerca annunci su eBay/Vinted/Subito"
     )
     _add_common_arguments(scan)
     scan.add_argument(
         "--scrapers",
         nargs="+",
-        choices=["ebay", "vinted"],
+        choices=["ebay", "vinted", "subito"],
         default=None,
         help="Marketplace da interrogare (default: quelli abilitati in configurazione)",
     )
@@ -265,7 +266,7 @@ def _scrapers(config: Config, requested: list[str] | None) -> dict[str, object]:
     if names is None:
         names = [
             name
-            for name in ("ebay", "vinted")
+            for name in ("ebay", "vinted", "subito")
             if getattr(settings, name).enabled
         ]
     for name in names:
@@ -282,4 +283,6 @@ def _scrapers(config: Config, requested: list[str] | None) -> dict[str, object]:
                 per_page=settings.vinted.per_page,
                 request_delay=settings.vinted.request_delay,
             )
+        elif name == "subito" and (requested is not None or settings.subito.enabled):
+            scrapers["subito"] = SubitoBrowseScraper.from_settings(settings.subito)
     return scrapers

@@ -71,15 +71,15 @@ tests/
 .venv/bin/python data/legacy/app/selftest.py
 ```
 
-Situazione attuale: **192 test pytest raccolti**, selftest **13 OK, 1 SKIP, 0
+Situazione attuale: **211 test pytest raccolti**, selftest **13 OK, 1 SKIP, 0
 FAIL**. I test pytest sono offline. Quelli live futuri useranno il marker `live`
 e richiederanno un'attivazione esplicita. Il selftest si trova nell'archivio
 legacy: `data/legacy/app/selftest.py` (la vecchia cartella
-`personal_experiment_1.0/` non esiste più).
+`personal_experiment_1.0/` non esiste più); è disponibile solo se hai copiato
+`data/` dal PC precedente.
 
-`pyproject.toml` dichiara `beautifulsoup4` e `curl-cffi`. L'ambiente corrente
-include anche `python-dotenv` e `vinted-scraper`, usati a runtime ma non
-dichiarati: se ricrei il venv, installali esplicitamente per gli harvester.
+`pyproject.toml` dichiara tutte le dipendenze runtime, incluso `python-dotenv`
+e `vinted-scraper`: basta `.venv/bin/python -m pip install -e '.[dev]'`.
 
 ## Come funzionano le fixture
 

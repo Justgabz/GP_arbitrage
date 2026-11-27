@@ -14,7 +14,7 @@ import re
 import time
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 from curl_cffi import requests as cffi_requests
 
@@ -336,6 +336,22 @@ class SubitoBrowseScraper:
         self.shippable_only = shippable_only
         self.title_resolver = title_resolver or resolve_title
         self._scraper = scraper
+
+    @classmethod
+    def from_settings(cls, settings: Any) -> "SubitoBrowseScraper":
+        """Costruisce l'adapter da ``integrations.subito`` senza import circolari."""
+        return cls(
+            config=SubitoScraperConfig(
+                impersonate=settings.impersonate,
+                timeout=settings.timeout,
+                max_retries=settings.max_retries,
+                retry_backoff=settings.retry_backoff,
+                min_delay=settings.min_delay,
+                max_delay=settings.max_delay,
+            ),
+            category=settings.category or None,
+            shippable_only=settings.shippable_only,
+        )
 
     @property
     def scraper(self) -> SubitoScraper:

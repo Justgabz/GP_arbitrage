@@ -7,6 +7,7 @@ import pytest
 from arbitrage.core.config import (
     PROJECT_ROOT,
     ConfigError,
+    MediaSettings,
     dump_config_toml,
     load_config,
     save_config,
@@ -148,6 +149,43 @@ database = "data/books.db"
     assert config.general.currency == "EUR"
 
 
+def test_load_config_reads_subito_settings(tmp_path):
+    path = _write_config(
+        tmp_path,
+        BASE.format(
+            books="data/books.db",
+            games="data/games.db",
+            business="data/business.db",
+        )
+        + """
+[integrations.subito]
+enabled = false
+impersonate = "firefox"
+timeout = 25.0
+max_retries = 5
+retry_backoff = 1.5
+min_delay = 1.0
+max_delay = 2.0
+category = "37"
+shippable_only = true
+""",
+    )
+
+    config = load_config(path)
+
+    assert config.integrations.subito.enabled is False
+    assert config.integrations.subito.impersonate == "firefox"
+    assert config.integrations.subito.timeout == 25.0
+    assert config.integrations.subito.max_retries == 5
+    assert config.integrations.subito.retry_backoff == 1.5
+    assert config.integrations.subito.min_delay == 1.0
+    assert config.integrations.subito.max_delay == 2.0
+    assert config.integrations.subito.category == "37"
+    assert config.integrations.subito.shippable_only is True
+    assert MediaSettings(item_types=["book"], scrapers=["subito"]).scrapers == ["subito"]
+    assert MediaSettings(item_types=["book"]).scrapers == ["ebay", "vinted", "subito"]
+
+
 def test_dump_and_save_config_round_trip(tmp_path):
     path = _config(tmp_path)
     config = load_config(path)
@@ -156,6 +194,9 @@ def test_dump_and_save_config_round_trip(tmp_path):
     config.markets["books"].min_gross_margin = 5.0
     config.markets["books"].estimates.outbound_shipping = 3.1
     config.integrations.momox.retries = 5
+    config.integrations.subito.max_retries = 6
+    config.integrations.subito.category = "37"
+    config.integrations.subito.shippable_only = True
 
     target = tmp_path / "saved.toml"
     saved = save_config(config, target)
@@ -166,7 +207,11 @@ def test_dump_and_save_config_round_trip(tmp_path):
     assert reloaded.markets["books"].min_gross_margin == 5.0
     assert reloaded.markets["books"].estimates.outbound_shipping == 3.1
     assert reloaded.integrations.momox.retries == 5
+    assert reloaded.integrations.subito.max_retries == 6
+    assert reloaded.integrations.subito.category == "37"
+    assert reloaded.integrations.subito.shippable_only is True
     assert "min_buyback_price" in dump_config_toml(reloaded)
+    assert "[integrations.subito]" in dump_config_toml(reloaded)
 
 
 def test_save_config_rejects_invalid_cross_config(tmp_path):

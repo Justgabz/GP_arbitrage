@@ -39,7 +39,7 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         "scan", help="Valutazione, ricerca annunci, occasioni ed export media"
     )
     _add_common_arguments(scan)
-    scan.add_argument("--scrapers", nargs="+", choices=["ebay", "vinted"], default=None)
+    scan.add_argument("--scrapers", nargs="+", choices=["ebay", "vinted", "subito"], default=None)
     scan.add_argument("--limit", type=int, default=200, help="Annunci massimi per marketplace")
     scan.add_argument("--force", action="store_true", help="Ripete ricerche già registrate")
     scan.add_argument("--min-price", help="Soglia minima di offerta Momox")

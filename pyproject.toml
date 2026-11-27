@@ -8,7 +8,12 @@ version = "0.1.0"
 description = "Strumenti locali per arbitraggio librario e analisi del business"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["beautifulsoup4>=4.12", "curl-cffi>=0.7"]
+dependencies = [
+  "beautifulsoup4>=4.12",
+  "curl-cffi>=0.7",
+  "python-dotenv>=1.0",
+  "vinted-scraper>=5.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

@@ -149,6 +149,10 @@ def build_scrapers(
                 per_page=integrations.vinted.per_page,
                 request_delay=integrations.vinted.request_delay,
             )
+        elif name == "subito" and (requested is not None or integrations.subito.enabled):
+            from arbitrage.integrations.marketplaces.subito import SubitoBrowseScraper
+
+            scrapers["subito"] = SubitoBrowseScraper.from_settings(integrations.subito)
     return scrapers
 
 
