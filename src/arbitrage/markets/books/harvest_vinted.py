@@ -28,6 +28,7 @@ from arbitrage.integrations.enrichment.title_lookup import (
     TITLE_SOURCES,
     TitleIsbnResolver,
 )
+from arbitrage.registry import register_codes
 from arbitrage.storage.market import MarketDatabase
 
 PROJECT_DIR = Path(__file__).resolve().parents[4]
@@ -138,6 +139,7 @@ def _append_potential_isbn(
         else:
             destination.write(f"{isbn}\n")
     saved.add(isbn)
+    register_codes([(isbn, clean_title)], market="books", source="harvest:vinted")
     return True
 
 

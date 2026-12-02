@@ -56,6 +56,11 @@ def _add_common_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--reevaluate", action="store_true", help="Rivaluta anche dati già presenti")
     parser.add_argument("--retry-errors", action="store_true", help="Riprova gli errori salvati")
+    parser.add_argument(
+        "--ignore-triage",
+        action="store_true",
+        help="Con --reevaluate ignora lo stato di triage e rivaluta comunque",
+    )
 
 
 def _value(args: argparse.Namespace) -> int:
@@ -65,7 +70,12 @@ def _value(args: argparse.Namespace) -> int:
     database = market_database(config, args.market)
     minimum = parse_money(args.min_price, name="--min-price") if args.min_price else None
     service = build_valuation_service(
-        config, database, args.market, min_price=minimum, progress=print
+        config,
+        database,
+        args.market,
+        min_price=minimum,
+        progress=print,
+        ignore_triage=args.ignore_triage,
     )
     candidates = service.read_candidates(args.input)
     outcome = service.evaluate_many(
@@ -125,6 +135,7 @@ def _scan(args: argparse.Namespace) -> int:
         MediaScanOptions(
             market=args.market,
             reevaluate=args.reevaluate,
+            ignore_triage=args.ignore_triage,
             retry_errors=args.retry_errors,
             force=args.force,
             limit=args.limit,

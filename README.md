@@ -22,6 +22,7 @@ delle occasioni e registro economico di acquisti, vendite e spese.
 | `arbitrage harvest medimops` | Scopre EAN/ISBN dai cataloghi Medimops e li salva per mercato |
 | `arbitrage business` | Acquisti, vendite, spese, report e ROI per mercato |
 | `arbitrage db` | Inizializzazione, stato, import e backup dei dati |
+| `arbitrage codes` | Registro trasversale dei codici: `sync`, `triage`, `status`, `export` |
 | `arbitrage dashboard` | Dashboard con Scan legacy, Scan discovery, Harvester e registro Business |
 | `arbitrage doctor` | Controllo di import e credenziali |
 | `arbitrage bench` | Riepilogo e confronto degli snapshot |
@@ -217,6 +218,8 @@ data/
 │   ├── dvd.db            # economia dei DVD
 │   ├── games.db          # economia dei videogiochi
 │   └── vinyl.db          # economia dei vinili
+├── registry/
+│   └── codes.db             # registro trasversale dei codici e stato di triage
 ├── candidates/<mercato>/ # file EAN/UPC per mercato (es. medimops.txt)
 └── exports/
     ├── books/            # export libri (legacy; condiviso se si usa scan2 books)
@@ -238,6 +241,7 @@ lettura e non crea un registro comune. Dettagli e schema in
 - [Guida sviluppatore](docs/GUIDA_SVILUPPATORE.md)
 - [Architettura](docs/ARCHITETTURA.md)
 - [Database](docs/DATABASE.md)
+- [Gestione codici e harvesting](docs/GESTIONE_CODICI.md)
 - [Gestione del business](docs/GESTIONE_BUSINESS.md)
 - [Analisi di mercato](docs/analisi/ANALISI_MERCATO.md)
 - [Valutazione del progetto](docs/analisi/VALUTAZIONE_PROGETTO.md)

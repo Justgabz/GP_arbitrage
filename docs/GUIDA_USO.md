@@ -198,6 +198,30 @@ Definizioni complete ed esempio numerico in
 Il file originale non viene modificato. L'import è atomico e confronta i
 conteggi attesi con quelli scritti. Dettagli in [DATABASE.md](DATABASE.md).
 
+## Stato dei codici e triage
+
+Ogni codice ha uno stato (`candidate`, `watch`, `dormant`, `no_offer`, `error`,
+`discarded`) e una data di prossima revisione. Lo scan rispetta questa data:
+con `--reevaluate` salta le chiamate a Momox sui codici non ancora dovuti.
+Per forzare la rivalutazione c'è `--ignore-triage`.
+
+```bash
+# Importa tutte le fonti nel registro e ricalcola lo stato (idempotente)
+.venv/bin/arbitrage codes sync
+
+# Conteggi per stato e mercato
+.venv/bin/arbitrage codes status
+
+# Esporta i candidati dei libri in CSV
+.venv/bin/arbitrage codes export --output candidati_libri.csv --state candidate --market books
+
+# Rivaluta ignorando lo stato di triage
+.venv/bin/arbitrage scan2 data/candidates/games/medimops.txt --market games --reevaluate --ignore-triage
+```
+
+Soglie, fasce e giorni di revisione sono in `[triage]` di `config/arbitrage.toml`.
+Dettagli in [GESTIONE_CODICI.md](GESTIONE_CODICI.md).
+
 ## Controllare che tutto funzioni
 
 Dalla radice del repository:

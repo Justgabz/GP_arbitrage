@@ -17,6 +17,8 @@ from urllib.parse import urlencode, urljoin, urlparse
 
 import requests
 
+from arbitrage.registry import register_codes
+
 
 # ------------------------------------------------------------
 # CONFIGURAZIONE
@@ -851,6 +853,12 @@ def export(books: list[Book], announce: bool = True) -> None:
         for temporary_path, _ in temporary_paths:
             if temporary_path.exists():
                 temporary_path.unlink()
+
+    register_codes(
+        ((book.isbn13, book.title) for book in ranked_books),
+        market="books",
+        source="harvest:catalogs",
+    )
 
     if announce:
         print(

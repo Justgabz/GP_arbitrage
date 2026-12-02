@@ -300,6 +300,12 @@ mercati; gli altri due harvester usano ancora i file TXT/CSV storici come
 registro grezzo. I file `medimops.txt` sono derivati dal DB e rigenerabili con
 `harvest medimops --sync-files` oppure `POST /api/harvest/sync-files`.
 
+Ogni harvester, oltre al proprio output, registra i codici nuovi nel registro
+trasversale `data/registry/codes.db` tramite `arbitrage.registry`. Il modulo
+`registry/codes.py` è l'unico punto di scrittura; `registry/sync.py` riallinea
+il registro dalle fonti già esistenti e applica il triage. Dettagli in
+[GESTIONE_CODICI.md](GESTIONE_CODICI.md).
+
 ## 7. Dati e isolamento
 
 | Tabella | Contenuto | Ciclo di vita |

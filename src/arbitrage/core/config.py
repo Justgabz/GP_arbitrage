@@ -230,10 +230,24 @@ class BusinessSettings(_Model):
         return value if value.is_absolute() else (PROJECT_ROOT / value).resolve()
 
 
+class TriageSettings(_Model):
+    """Fasce di stato dei codici. Le soglie in euro derivano da min_buyback_price."""
+
+    watch_ratio: float = Field(default=0.375, gt=0, le=1)
+    dormant_ratio: float = Field(default=0.0625, ge=0, le=1)
+    review_days_candidate: int = Field(default=14, ge=1)
+    review_days_watch: int = Field(default=30, ge=1)
+    review_days_dormant_mid: int = Field(default=90, ge=1)
+    review_days_dormant_low: int = Field(default=180, ge=1)
+    review_days_no_offer: int = Field(default=120, ge=1)
+    review_days_error: int = Field(default=1, ge=1)
+
+
 class Config(_Model):
     version: int = 1
     general: GeneralSettings = Field(default_factory=GeneralSettings)
     paths: PathSettings = Field(default_factory=PathSettings)
+    triage: TriageSettings = Field(default_factory=TriageSettings)
     markets: dict[str, MarketSettings] = Field(default_factory=dict)
     integrations: IntegrationSettings = Field(default_factory=IntegrationSettings)
     business: BusinessSettings = Field(default_factory=BusinessSettings)

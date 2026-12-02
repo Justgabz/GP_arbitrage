@@ -31,6 +31,7 @@ class DiscoveryScanOptions:
 
     market: str
     reevaluate: bool = False
+    ignore_triage: bool = False
     retry_errors: bool = False
     force: bool = False
     limit: int = 200
@@ -107,6 +108,7 @@ def build_valuation_service(
     *,
     min_price: str | Decimal | None = None,
     progress: Callable[[str], None] | None = None,
+    ignore_triage: bool = False,
 ) -> BookValuationService:
     market = config.market(market_name)
     discovery_settings(config, market_name)
@@ -116,6 +118,7 @@ def build_valuation_service(
         build_provider(config, market_name),
         min_price=minimum.quantize(Decimal("0.01")),
         progress=progress,
+        triage=None if ignore_triage else config.triage,
     )
 
 
@@ -197,6 +200,7 @@ def run_discovery_scan(
         options.market,
         min_price=options.min_price,
         progress=emit,
+        ignore_triage=options.ignore_triage,
     )
     scrapers = build_scrapers(config, options.market, options.scrapers)
     if not scrapers:

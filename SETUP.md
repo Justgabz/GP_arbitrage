@@ -151,7 +151,7 @@ Dettagli operativi: [README.md](README.md), [GUIDA_USO.md](docs/GUIDA_USO.md),
    ```
 
 3. Copia in un supporto sicuro:
-   - l'intera cartella `data/` (include DB, `-wal`/`-shm`, export, baseline,
+   - l'intera cartella `data/` (include DB, registro codici in `registry/`, `-wal`/`-shm`, export, baseline,
      candidati e legacy);
    - il file `.env` (contiene segreti: trasferiscilo in modo protetto);
    - `config/arbitrage.toml` **solo se lo avevi modificato localmente** senza

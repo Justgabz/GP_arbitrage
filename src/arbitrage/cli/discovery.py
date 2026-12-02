@@ -38,6 +38,11 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     )
     scan.add_argument("--reevaluate", action="store_true", help="Rivaluta dati già presenti")
     scan.add_argument("--retry-errors", action="store_true", help="Riprova gli errori salvati")
+    scan.add_argument(
+        "--ignore-triage",
+        action="store_true",
+        help="Con --reevaluate ignora lo stato di triage e rivaluta comunque",
+    )
     scan.add_argument("--force", action="store_true", help="Ripete ricerche già registrate")
     scan.add_argument("--scrapers", nargs="+", choices=["ebay", "vinted", "subito"], default=None)
     scan.add_argument("--limit", type=int, default=200, help="Annunci massimi per marketplace")
@@ -62,6 +67,7 @@ def _scan(args: argparse.Namespace) -> int:
         DiscoveryScanOptions(
             market=args.market,
             reevaluate=args.reevaluate,
+            ignore_triage=args.ignore_triage,
             retry_errors=args.retry_errors,
             force=args.force,
             limit=args.limit,

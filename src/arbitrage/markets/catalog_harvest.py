@@ -29,6 +29,7 @@ from arbitrage.integrations.catalogs.medimops import (
     MedimopsCatalogClient,
     harvest_catalogs,
 )
+from arbitrage.registry import register_codes
 from arbitrage.storage.market import MarketDatabase
 
 SOURCE = "medimops"
@@ -280,6 +281,12 @@ def run_medimops_harvest(
             notes="; ".join(notes_parts),
         )
         known[market].add(identifier)
+        register_codes(
+            [(identifier, item.title)],
+            market=market,
+            source=f"harvest:{SOURCE}",
+            path=config.paths.data_dir / "registry" / "codes.db",
+        )
         writer = writers.get(market)
         if writer is not None:
             writer.add(identifier, item.title)

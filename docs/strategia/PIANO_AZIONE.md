@@ -116,7 +116,7 @@ verificare sul campo il tipo restituito da Momox per CD e DVD.
 | Media | Importazione movimenti da CSV | Da fare |
 | Media | Gestione resi e note di credito | Da fare |
 | Media | Report per periodo (mese, trimestre) | Parziale (serie mensili in dashboard) |
-| Media | Triage ISBN con storico, stati e coda attiva | Pianificato, non implementato |
+| Media | Triage ISBN con storico, stati e coda attiva | Completato: vedi [GESTIONE_CODICI.md](../GESTIONE_CODICI.md) |
 | Bassa | Conversione valutaria | Da fare |
 | Bassa | Supporto videogiochi | Architettura completata; validazione live mancante |
 

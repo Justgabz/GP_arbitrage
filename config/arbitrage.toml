@@ -20,6 +20,22 @@ business_db = "data/business.db"
 exports_dir = "data/exports"
 legacy_results = "data/legacy/momox_results.json"
 
+# Stato dei codici (libri e media). Le soglie in euro sono calcolate da
+# min_buyback_price di ogni mercato: cambiando la soglia cambiano anche le fasce.
+#   offerta >= soglia                      -> candidate (ricerca web)
+#   offerta >= soglia * watch_ratio        -> watch
+#   offerta >= soglia * dormant_ratio      -> dormant (revisione media)
+#   offerta sotto soglia * dormant_ratio   -> dormant (revisione lunga)
+[triage]
+watch_ratio = 0.375
+dormant_ratio = 0.0625
+review_days_candidate = 14
+review_days_watch = 30
+review_days_dormant_mid = 90
+review_days_dormant_low = 180
+review_days_no_offer = 120
+review_days_error = 1
+
 [markets.books]
 enabled = true
 label = "Libri"

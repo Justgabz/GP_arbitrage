@@ -11,9 +11,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Callable, Iterable
 
+from arbitrage.core.config import TriageSettings
 from arbitrage.core.identifiers import normalize_identifier
-from arbitrage.core.models import BuybackQuote, Candidate
+from arbitrage.core.models import BuybackQuote, Candidate, utc_now
 from arbitrage.integrations.buyback.base import BuybackProvider
+from arbitrage.markets.triage import decide
 from arbitrage.storage.market import MarketDatabase
 
 
@@ -26,6 +28,7 @@ class ValuationOutcome:
             "candidates": 0,
             "evaluated": 0,
             "reused": 0,
+            "deferred": 0,
             "skipped_errors": 0,
             "offers": 0,
             "no_offers": 0,
@@ -43,10 +46,12 @@ class BookValuationService:
         *,
         min_price: Decimal = Decimal("6.50"),
         progress: Callable[[str], None] | None = None,
+        triage: TriageSettings | None = None,
     ) -> None:
         self.database = database
         self.provider = provider
         self.min_price = Decimal(str(min_price)).quantize(Decimal("0.01"))
+        self.triage = triage
         self._progress = progress or (lambda _message: None)
 
     def read_candidates(self, path: str | Path) -> list[Candidate]:
@@ -102,6 +107,8 @@ class BookValuationService:
                 return previous, "reused"
             if previous.status == "error" and not retry_errors:
                 return previous, "skipped_error"
+        if previous is not None and reevaluate and self._deferred(previous):
+            return previous, "triage_deferred"
 
         quote = self.provider.lookup(candidate.identifier)
         if quote.status == "error" and previous is not None and previous.status != "error":
@@ -126,6 +133,8 @@ class BookValuationService:
             outcome.quotes[candidate.identifier] = quote
             if state == "reused":
                 outcome.counts["reused"] += 1
+            elif state == "triage_deferred":
+                outcome.counts["deferred"] += 1
             elif state == "skipped_error":
                 outcome.counts["skipped_errors"] += 1
                 outcome.counts["errors"] += 1
@@ -143,6 +152,19 @@ class BookValuationService:
             else:
                 outcome.counts["errors"] += 1
         return outcome
+
+    def _deferred(self, previous: BuybackQuote) -> bool:
+        """True se lo stato del codice dice che la prossima revisione non è ancora dovuta."""
+        if self.triage is None or previous.status not in {"offer", "no_offer"}:
+            return False
+        decision = decide(
+            status=previous.status,
+            price_eur=float(previous.price) if previous.price is not None else None,
+            min_buyback_price=float(self.min_price),
+            checked_at=previous.checked_at,
+            settings=self.triage,
+        )
+        return decision.review_after > utc_now()
 
     def is_valuable(self, quote: BuybackQuote) -> bool:
         return quote.price is not None and quote.price > self.min_price

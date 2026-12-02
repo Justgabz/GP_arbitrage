@@ -10,6 +10,7 @@ personal_experiment_1.0/estrazione_libri/title_isbn_cache.json
 
 # Database, fixture live, snapshot ed export locali
 data/
+codes/
 .pytest_cache/
 .coverage
 htmlcov/

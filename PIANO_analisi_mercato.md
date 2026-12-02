@@ -13,8 +13,8 @@
 | Storico append-only delle valutazioni | **Fatto**: tabella `valuation_history`, una riga per ogni scrittura; 7.181 record in `books` |
 | Separazione `no_offer` / `error` sui dati storici | **Fatto**: 3.399 falsi errori riclassificati; import con 0 errori |
 | Stessa classificazione nel codice corrente | **Da fare**: `MomoxClient` tratta ancora "no price" senza status come `error` |
-| Stati `dormant` / `discarded`, `next_review_at`, coda attiva | **Da fare**: nessuna tabella o logica dedicata |
-| Report di triage in sola lettura | **Da fare**: la dashboard mostra lo stato corrente, non la coda proposta |
+| Stati `dormant` / `discarded`, `next_review_at`, coda attiva | **Fatto**: registro in `data/registry/codes.db`, stati e revisioni calcolati da `[triage]`; lo scan salta i codici non dovuti (`--ignore-triage` per forzare). `discarded` resta manuale |
+| Report di triage in sola lettura | **Fatto**: `scripts/triage_report.py` e `arbitrage codes status` |
 | Esperimento sulla cadenza (~500 ISBN) | **Da fare**: serve lo storico distribuito nel tempo |
 | Rischio condizione e canali di recupero | **Da fare**: descritti nel piano, non ancora nel modello dati |
 | Registro transazioni reali | **Struttura pronta**: DB `data/business/<mercato>.db`, ma ancora vuoti |

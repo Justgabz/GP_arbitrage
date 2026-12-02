@@ -14,6 +14,7 @@ from typing import Any
 
 from arbitrage.cli import books as books_cli
 from arbitrage.cli import business as business_cli
+from arbitrage.cli import codes as codes_cli
 from arbitrage.cli import dashboard as dashboard_cli
 from arbitrage.cli import db as db_cli
 from arbitrage.cli import discovery as discovery_cli
@@ -120,6 +121,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.set_defaults(handler=_doctor)
 
     db_cli.register(subparsers)
+    codes_cli.register(subparsers)
     books_cli.register(subparsers)
     media_cli.register(subparsers)
     discovery_cli.register(subparsers)

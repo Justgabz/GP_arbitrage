@@ -130,6 +130,22 @@ Le formule e il significato dei totali sono in
   `ROUND_HALF_UP`.
 - I ratio (ROI, margine percentuale) sono arrotondati a quattro decimali.
 
+## Registro dei codici (`data/registry/codes.db`)
+
+Indice trasversale di tutti gli ISBN/EAN, di qualunque mercato e fonte. Non
+contiene prezzi e non sostituisce i database di mercato: ne è il registro di
+identità e di stato. Procedure e regole in [GESTIONE_CODICI.md](GESTIONE_CODICI.md).
+
+| Tabella | Contenuto |
+|---|---|
+| `identifiers` | Una riga per codice: `identifier` (chiave), `market`, `markets`, `title`, `sources`, `first_seen_at`, `last_seen_at`, `state`, `next_review_at`, `discarded_reason`, `notes` |
+| `code_events` | Storia append-only: `discovered` alla scoperta, `triaged` a ogni cambio di stato, con motivo |
+| `source_files` | Manifest dei file importati, con SHA-256, righe e codici |
+
+Gli stati sono `new`, `candidate`, `watch`, `dormant`, `no_offer`, `error` e
+`discarded`. Le importazioni e gli harvester non modificano mai `state`,
+`next_review_at` e `discarded_reason`.
+
 ## Comandi
 
 ```bash

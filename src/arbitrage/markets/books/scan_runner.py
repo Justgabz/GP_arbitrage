@@ -24,6 +24,7 @@ from arbitrage.storage.market import MarketDatabase
 class ScanOptions:
     market: str = "books"
     reevaluate: bool = False
+    ignore_triage: bool = False
     retry_errors: bool = False
     force: bool = False
     limit: int = 200
@@ -90,7 +91,13 @@ def _valuation_service(config: Config, database: MarketDatabase, options: ScanOp
         max_delay=settings.max_delay,
         retries=settings.retries,
     )
-    service = BookValuationService(database, provider, min_price=minimum, progress=lambda _: None)
+    service = BookValuationService(
+        database,
+        provider,
+        min_price=minimum,
+        progress=lambda _: None,
+        triage=None if options.ignore_triage else config.triage,
+    )
     return service
 
 

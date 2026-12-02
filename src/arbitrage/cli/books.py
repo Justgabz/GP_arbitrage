@@ -103,6 +103,11 @@ def _add_common_arguments(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="Riprova solo gli identificatori con errore salvato",
     )
+    parser.add_argument(
+        "--ignore-triage",
+        action="store_true",
+        help="Con --reevaluate ignora lo stato di triage e rivaluta comunque",
+    )
 
 
 def _ensure_books_market(config: Config, market_name: str) -> None:
@@ -255,7 +260,11 @@ def _valuation_service(
         retries=settings.retries,
     )
     return BookValuationService(
-        database, provider, min_price=minimum, progress=print
+        database,
+        provider,
+        min_price=minimum,
+        progress=print,
+        triage=None if getattr(args, "ignore_triage", False) else config.triage,
     )
 
 
