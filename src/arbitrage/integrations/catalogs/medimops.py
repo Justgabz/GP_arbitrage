@@ -166,6 +166,119 @@ CATALOGS: tuple[CatalogTarget, ...] = (
     ),
 )
 
+# Nicchie aggiuntive ad alta redditivita' potenziale Momox. Tenute separate da
+# ``CATALOGS`` per non cambiare i gruppi storici ``select_catalogs`` ("games",
+# "music", "movies", "books") ne' gli indici 1-10.
+# Nota: ``min_list_price`` filtra il prezzo di vendita su Medimops, non quello di
+# Momox: la soglia reale di riacquisto Momox viene applicata dallo scan globale.
+ROOT_SEARCH_URL = "https://www.medimops.de/"
+
+EXTRA_NICHE_CATALOGS: tuple[CatalogTarget, ...] = (
+    CatalogTarget(
+        key="niche-books-medicina",
+        name="Libri di medicina e professioni sanitarie",
+        category="books",
+        market="books",
+        search_url=_medimops_search(ROOT_SEARCH_URL, "medicina+manuale"),
+        min_list_price=Decimal("6.00"),
+        profit_hint="testi medici/sanitari con riacquisto Momox storicamente alto",
+    ),
+    CatalogTarget(
+        key="niche-books-concorsi",
+        name="Libri per concorsi pubblici e prove",
+        category="books",
+        market="books",
+        search_url=_medimops_search(ROOT_SEARCH_URL, "concorsi+pubblici"),
+        min_list_price=Decimal("6.00"),
+        profit_hint="manualistica concorsi pubblici richiesta",
+    ),
+    CatalogTarget(
+        key="niche-books-codici",
+        name="Codici e commentari giuridici",
+        category="books",
+        market="books",
+        search_url=_medimops_search(ROOT_SEARCH_URL, "codice+civile"),
+        min_list_price=Decimal("8.00"),
+        profit_hint="codici e manuali di diritto edizione corrente",
+    ),
+    CatalogTarget(
+        key="niche-books-universita",
+        name="Manuali universitari vari",
+        category="books",
+        market="books",
+        search_url=_medimops_search(ROOT_SEARCH_URL, "universita+manuale"),
+        min_list_price=Decimal("8.00"),
+        profit_hint="manuali universitari ad alto prezzo editoriale",
+    ),
+    CatalogTarget(
+        key="niche-games-ps4",
+        name="Videogiochi PlayStation 4",
+        category="games",
+        market="games",
+        search_url=_medimops_search(GAMES_URL, "playstation+4+spiel"),
+        min_list_price=Decimal("12.00"),
+        profit_hint="catalogo PS4 ricco di titoli sottoquotati rispetto a Momox",
+    ),
+    CatalogTarget(
+        key="niche-games-nintendo-franchise",
+        name="Nintendo franchise Mario/Zelda/Kart",
+        category="games",
+        market="games",
+        search_url=_medimops_search(GAMES_URL, "nintendo+switch+mario"),
+        min_list_price=Decimal("15.00"),
+        profit_hint="franchise Nintendo stabili col prezzo alto anche usati",
+    ),
+    CatalogTarget(
+        key="niche-movies-4k",
+        name="Film 4K UHD / Blu-ray nuove uscite",
+        category="movies",
+        market="dvd",
+        search_url=_medimops_search(MOVIES_URL, "4k+uhd"),
+        min_list_price=Decimal("12.00"),
+        profit_hint="edizioni 4K/Blu-ray prezzo Medimops alto e riacquisto spesso favorevole",
+    ),
+    CatalogTarget(
+        key="niche-music-jazz-cd",
+        name="CD Jazz e collezione musicale",
+        category="music",
+        market="cd",
+        search_url=_medimops_search(MUSIC_URL, "jazz+cd"),
+        min_list_price=Decimal("6.00"),
+        profit_hint="CD jazz/collezione con buon valore di riacquisto",
+    ),
+    CatalogTarget(
+        key="niche-music-vinyl-jazz",
+        name="Vinili LP Jazz",
+        category="music",
+        market="vinyl",
+        search_url=_medimops_search(MUSIC_URL, "vinyl+jazz"),
+        min_list_price=Decimal("8.00"),
+        profit_hint="vinili jazz/LP indicati esplicitamente nel titolo",
+    ),
+)
+
+
+def select_extra_niche_catalogs(tokens: Sequence[str] | None = None) -> list[CatalogTarget]:
+    """Seleziona le nicchie extra per chiave, mercato o tutte se ``tokens`` vuoto."""
+    if not tokens:
+        return list(EXTRA_NICHE_CATALOGS)
+    selected: list[CatalogTarget] = []
+    for raw in tokens:
+        for token in raw.split(","):
+            cleaned = token.strip().lower()
+            if not cleaned:
+                continue
+            matches = [
+                t for t in EXTRA_NICHE_CATALOGS
+                if cleaned in {t.key.lower(), t.market.lower()}
+            ]
+            if not matches:
+                raise ValueError(f"nicchia Medimops sconosciuta: '{token}'")
+            for t in matches:
+                if t not in selected:
+                    selected.append(t)
+    return selected
+
 
 @dataclass(frozen=True)
 class CatalogItem:
@@ -454,6 +567,11 @@ class MedimopsCatalogClient:
         self._progress = progress or (lambda _message: None)
         self._sleep = sleeper
 
+    def close(self) -> None:
+        close = getattr(self.session, "close", None)
+        if callable(close):
+            close()
+
     def _emit(self, message: str) -> None:
         self._progress(message)
 
@@ -636,6 +754,7 @@ def harvest_catalogs(
     batch_size: int = 100,
     max_pages: int = 0,
     progress: Progress | None = None,
+    should_skip_url: Callable[[str], bool] | None = None,
 ) -> HarvestOutcome:
     """Alterna i cataloghi fino a esaurimento, limite o Ctrl+C.
 
@@ -699,6 +818,10 @@ def harvest_catalogs(
                 for url in batch:
                     if limit and stats.new_items >= limit:
                         break
+                    # Salta PRIMA del download della pagina prodotto gli URL gia'
+                    # raccolti nelle run precedenti (risparmia centinaia di HTTP).
+                    if should_skip_url is not None and should_skip_url(url):
+                        continue
 
                     item = client.extract_item_from_product_page(
                         url, category=state.target.category

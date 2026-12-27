@@ -113,7 +113,13 @@ class BooksPipeline:
                     self._progress(
                         f"[*] {identifier}: interrogazione {scraper.marketplace_name}..."
                     )
-                    listings = scraper.find(identifier, limit)
+                    try:
+                        listings = scraper.find(identifier, limit)
+                    except Exception as exc:
+                        self._progress(
+                            f"[!] Ricerca {name} fallita per {identifier}: {exc}"
+                        )
+                        continue
                     self.database.save_listings(identifier, listings, query=identifier)
                     self.database.mark_searched(identifier, name)
                     report.counts["listings"] += len(listings)

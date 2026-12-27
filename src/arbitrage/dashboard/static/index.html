@@ -25,7 +25,7 @@
       <button class="tab active" type="button" data-view="overview">Panoramica</button>
       <button class="tab" type="button" data-view="opportunities">Occasioni</button>
       <button class="tab" type="button" data-view="valuations">Valutazioni</button>
-      <button class="tab" type="button" data-view="scan">Scan legacy</button>
+      <button class="tab" type="button" data-view="scan">Scan prodotti Momox</button>
       <button class="tab" type="button" data-view="discovery">Scan discovery</button>
       <button class="tab" type="button" data-view="harvester">Harvester</button>
       <button class="tab" type="button" data-view="business">Business</button>
@@ -90,6 +90,11 @@
           <button class="button" type="submit">Filtra</button>
         </form>
         <p id="opportunityCount" class="subtle small">—</p>
+        <div class="pager">
+          <button id="opportunityPrev" class="button secondary" type="button" disabled>‹ Precedente</button>
+          <span id="opportunityPage" class="subtle small">—</span>
+          <button id="opportunityNext" class="button secondary" type="button" disabled>Successiva ›</button>
+        </div>
         <div id="opportunitiesTable" class="table-wrap empty">Nessun dato caricato.</div>
       </section>
 
@@ -118,14 +123,19 @@
           <button class="button" type="submit">Filtra</button>
         </form>
         <p id="valuationCount" class="subtle small">—</p>
+        <div class="pager">
+          <button id="valuationPrev" class="button secondary" type="button" disabled>‹ Precedente</button>
+          <span id="valuationPage" class="subtle small">—</span>
+          <button id="valuationNext" class="button secondary" type="button" disabled>Successiva ›</button>
+        </div>
         <div id="valuationsTable" class="table-wrap empty">Nessun dato caricato.</div>
       </section>
 
       <section id="view-scan" class="view" aria-labelledby="scan-title">
         <div class="section-head">
           <div>
-            <h2 id="scan-title">Scan legacy</h2>
-            <p class="subtle">La pipeline libri storica, invariata: i ~10.000 ISBN estratti dagli harvester. Per i codici Medimops usa <b>Scan discovery</b>.</p>
+            <h2 id="scan-title">Scan globale prodotti Momox</h2>
+            <p class="subtle">Unifica il vecchio scan e il legacy: valuta ogni ISBN/EAN una sola volta su Momox, scopre cosa Momox compra (libri, CD, DVD, vinili, giochi) e cerca le occasioni sui mercati giusti con DB isolati.</p>
           </div>
         </div>
         <article class="panel">
@@ -135,6 +145,7 @@
               <select id="scanCandidateFile"></select>
             </label>
             <button id="scanCandidateLoad" class="button secondary" type="button">Carica nel campo</button>
+            <button id="scanCandidateLoadAll" class="button secondary" type="button" title="Aggiunge al campo tutti i codici validi di TUTTI i file candidati senza duplicati e senza cancellare ciò che hai già scritto">Aggiungi tutti i file</button>
             <label>Carica file locale
               <input id="scanCandidateUpload" type="file" accept=".txt,.csv" />
             </label>
@@ -151,6 +162,13 @@
             <article class="panel">
               <div class="panel-head"><h3>Opzioni</h3></div>
               <div class="filters" style="border:0;padding:0">
+                <label>Modalità scan
+                  <select id="scanMode">
+                    <option value="unified" selected>Globale prodotti Momox (multi-prodotto, consigliato)</option>
+                    <option value="legacy">Classica / legacy (singolo mercato)</option>
+                    <option value="discovery">Discovery (MediaPipeline)</option>
+                  </select>
+                </label>
                 <label>Mercato
                   <select id="scanMarket" name="market"></select>
                 </label>
@@ -204,6 +222,7 @@
               <select id="discoveryCandidateFile"></select>
             </label>
             <button id="discoveryCandidateLoad" class="button secondary" type="button">Carica nel campo</button>
+            <button id="discoveryCandidateLoadAll" class="button secondary" type="button" title="Aggiunge al campo tutti i codici validi di TUTTI i file candidati senza duplicati e senza cancellare ciò che hai già scritto">Aggiungi tutti i file</button>
             <label>Carica file locale
               <input id="discoveryCandidateUpload" type="file" accept=".txt,.csv" />
             </label>
@@ -262,21 +281,26 @@
       <section id="view-harvester" class="view" aria-labelledby="harvester-title">
         <div class="section-head">
           <div>
-            <h2 id="harvester-title">Harvester</h2>
-            <p class="subtle">Tre fonti di identificatori: Medimops per tutti i mercati, Vinted e i cataloghi Simone/Open Library per i libri. Puoi avviarli tutti in sequenza oppure singolarmente.</p>
+            <h2 id="harvester-title">Harvester codici</h2>
+            <p class="subtle">Nuove fonti profittevoli con GTIN reali (Google Books per singola edizione, MusicBrainz con formati CD/vinile, eBay Browse API con budget controllato, nicchie Medimops extra) e fonti storiche. I nuovi codici finiscono in file pronti da caricare nello Scan prodotti Momox.</p>
           </div>
         </div>
         <form id="harvestForm" class="stack">
           <article class="panel">
             <div class="panel-head">
               <h3>Harvester da avviare</h3>
-              <span class="subtle small">"Tutti" esegue Medimops → Vinted → Cataloghi</span>
+              <span class="subtle small">nuove fonti in cima; le storiche restano disponibili</span>
             </div>
             <div class="filters" style="border:0;padding:0">
               <label>Sorgente
                 <select id="harvestTarget">
-                  <option value="all">Tutti (Medimops → Vinted → Cataloghi)</option>
-                  <option value="medimops">Solo Medimops</option>
+                  <option value="nuove_fonti" selected>Nuove fonti Momox: Google Books → MusicBrainz → eBay</option>
+                  <option value="googlebooks">Google Books (ISBN per singola edizione)</option>
+                  <option value="musicbrainz">MusicBrainz (barcode CD e vinili)</option>
+                  <option value="ebay">eBay Browse API (GTIN reali)</option>
+                  <option value="medimops_niche">Medimops nicchie extra</option>
+                  <option value="all">Tutte le storiche (Medimops → Vinted → Cataloghi)</option>
+                  <option value="medimops">Solo Medimops base</option>
                   <option value="vinted">Solo Vinted (libri)</option>
                   <option value="catalogs">Solo Cataloghi Simone/Open Library (libri)</option>
                 </select>

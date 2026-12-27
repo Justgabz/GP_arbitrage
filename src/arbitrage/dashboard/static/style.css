@@ -433,6 +433,19 @@ main {
   margin-bottom: 0.75rem;
 }
 
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.pager .button {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+}
+
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);

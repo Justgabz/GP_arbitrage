@@ -6,6 +6,8 @@ const state = {
   opportunities: null,
   business: null,
   harvesters: null,
+  opportunityPage: 0,
+  valuationPage: 0,
   view: "overview",
 };
 
@@ -199,12 +201,11 @@ function populateMarketSelects() {
 
   const scan = el("scanMarket");
   const previousScan = scan.value;
-  scan.innerHTML = marketOptions(false);
+  scan.innerHTML = '<option value="all">Tutti i prodotti Momox (auto)</option>' + marketOptions(false);
   if ([...scan.options].some((option) => option.value === previousScan)) {
     scan.value = previousScan;
-  }
-  if (!scan.value && state.summary) {
-    scan.value = state.summary.default_market;
+  } else {
+    scan.value = "all";
   }
 
   const discovery = el("discoveryMarket");
@@ -416,12 +417,43 @@ async function loadTopOpportunities() {
   }
 }
 
+function clampPageSize(value, fallback) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 1) return fallback;
+  return Math.min(Math.floor(parsed), 1000);
+}
+
+function resetPager(prefix) {
+  el(`${prefix}Prev`).disabled = true;
+  el(`${prefix}Next`).disabled = true;
+  el(`${prefix}Page`).textContent = "—";
+}
+
+function updatePager(prefix, data) {
+  const total = Number(data.total) || 0;
+  const limit = Math.max(1, Number(data.limit) || 1);
+  const offset = Math.max(0, Number(data.offset) || 0);
+  const shown = (data.records || []).length;
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(Math.floor(offset / limit), pages - 1);
+  el(`${prefix}Page`).textContent = total
+    ? `Pagina ${number(page + 1)} di ${number(pages)}`
+    : "Pagina 1 di 1";
+  el(`${prefix}Prev`).disabled = page <= 0;
+  el(`${prefix}Next`).disabled = total === 0 || offset + shown >= total;
+}
+
 async function loadOpportunities() {
   const market = el("opportunityMarket").value;
   const marketplace = el("opportunityMarketplace").value;
   const minMargin = el("opportunityMargin").value;
-  const limit = el("opportunityLimit").value || "100";
-  const params = new URLSearchParams({ market, limit });
+  const limit = clampPageSize(el("opportunityLimit").value, 100);
+  const offset = state.opportunityPage * limit;
+  const params = new URLSearchParams({
+    market,
+    limit: String(limit),
+    offset: String(offset),
+  });
   if (marketplace) params.set("marketplace", marketplace);
   if (minMargin) params.set("min_margin", minMargin);
   try {
@@ -441,6 +473,7 @@ async function loadOpportunities() {
   } catch (error) {
     el("opportunitiesTable").className = "table-wrap empty";
     el("opportunitiesTable").textContent = error.message;
+    resetPager("opportunity");
     toast(error.message, "error");
   }
 }
@@ -451,7 +484,8 @@ function renderOpportunities(data) {
     ? data.warning
     : `${number(data.total)} occasioni con i filtri correnti · ${number(
         data.records.length,
-      )} mostrate`;
+      )} in pagina`;
+  updatePager("opportunity", data);
   if (!data.records.length) {
     container.className = "table-wrap empty";
     container.textContent = data.warning || "Nessuna occasione con questi filtri.";
@@ -490,8 +524,13 @@ const VALUATION_STATUS_LABELS = {
 async function loadValuations() {
   const market = el("valuationMarket").value;
   const status = el("valuationStatus").value;
-  const limit = el("valuationLimit").value || "500";
-  const params = new URLSearchParams({ market, limit });
+  const limit = clampPageSize(el("valuationLimit").value, 500);
+  const offset = state.valuationPage * limit;
+  const params = new URLSearchParams({
+    market,
+    limit: String(limit),
+    offset: String(offset),
+  });
   if (status) params.set("status", status);
   try {
     const data = await api(`/api/valuations?${params}`);
@@ -499,6 +538,7 @@ async function loadValuations() {
   } catch (error) {
     el("valuationsTable").className = "table-wrap empty";
     el("valuationsTable").textContent = error.message;
+    resetPager("valuation");
     toast(error.message, "error");
   }
 }
@@ -512,7 +552,8 @@ function renderValuations(data) {
     ? data.warning
     : `${number(data.total)} valutazioni con i filtri correnti · ${number(
         data.records.length,
-      )} mostrate${statuses ? ` · ${statuses}` : ""}`;
+      )} in pagina${statuses ? ` · ${statuses}` : ""}`;
+  updatePager("valuation", data);
   if (!data.records.length) {
     container.className = "table-wrap empty";
     container.textContent = data.warning || "Nessuna valutazione con questi filtri.";
@@ -943,6 +984,11 @@ const HARVESTER_LABELS = {
   medimops: "Medimops",
   vinted: "Vinted",
   catalogs: "Cataloghi",
+  googlebooks: "Google Books",
+  musicbrainz: "MusicBrainz",
+  ebay: "eBay GTIN",
+  medimops_niche: "Medimops nicchie",
+  nuove_fonti: "Nuove fonti",
 };
 
 async function loadScan() {
@@ -982,13 +1028,24 @@ function renderScanStatusInto(data, prefix) {
     resultBox.hidden = false;
     const result = data.result;
     const counts = result.counts || {};
-    const extra = ["media", "discovery"].includes(result.pipeline)
-      ? `<dt>Sorgente</dt><dd>${esc(result.source || "medimops")}</dd>
-         <dt>Riusati</dt><dd>${number(counts.reused)}</dd>
-         <dt>Tipo non consentito</dt><dd>${number(counts.wrong_item_type)}</dd>
-         <dt>Tipo sconosciuto</dt><dd>${number(counts.unknown_item_type)}</dd>
-         <dt>Sotto soglia</dt><dd>${number(counts.below_threshold)}</dd>`
-      : `<dt>Sorgente</dt><dd>harvester storici</dd>`;
+    const byMarket = Object.entries(result.by_market || {})
+      .map(([m, info]) => `${esc(m)}: ${number((info.counts || {}).opportunities)} occasioni`)
+      .join("<br>") || "—";
+    const newTypes = (result.new_item_types || []).map((x) => `${esc(x.item_type)} (${number(x.count)})`).join(", ") || "nessuno";
+    const extra = result.pipeline === "unified"
+      ? `<dt>Chiamate Momox</dt><dd>${number(counts.momox_calls)}</dd>
+         <dt>Riusate cache</dt><dd>${number(counts.reused)}</dd>
+         <dt>Sotto soglia</dt><dd>${number(counts.below_threshold)}</dd>
+         <dt>Esito per mercato</dt><dd>${byMarket}</dd>
+         <dt>Nuovi tipi Momox rilevati</dt><dd>${newTypes}</dd>
+         <dt>Export filter.py</dt><dd><code>${esc((result.exports || {}).annunci_campione_json || "—")}</code></dd>`
+      : ["media", "discovery"].includes(result.pipeline)
+        ? `<dt>Sorgente</dt><dd>${esc(result.source || "medimops")}</dd>
+           <dt>Riusati</dt><dd>${number(counts.reused)}</dd>
+           <dt>Tipo non consentito</dt><dd>${number(counts.wrong_item_type)}</dd>
+           <dt>Tipo sconosciuto</dt><dd>${number(counts.unknown_item_type)}</dd>
+           <dt>Sotto soglia</dt><dd>${number(counts.below_threshold)}</dd>`
+        : `<dt>Sorgente</dt><dd>harvester storici</dd>`;
     resultContent.innerHTML = `<div class="kv">
       <dt>Mercato</dt><dd>${esc(result.market)}</dd>
       <dt>Pipeline</dt><dd>${esc(result.pipeline || "books")}</dd>
@@ -1028,7 +1085,16 @@ function renderScanStatusInto(data, prefix) {
 
 async function startScan(event) {
   event.preventDefault();
-  await startScanWith("scan");
+  const mode = el("scanMode") ? el("scanMode").value : "unified";
+  if (mode === "legacy") {
+    if (el("scanMarket").value === "all") {
+      toast("Per la modalità classica scegli un mercato specifico, oppure usa Globale.", "error");
+      return;
+    }
+    await startScanWith("scan", { pipeline: "legacy" });
+    return;
+  }
+  await startScanWith("scan", { pipeline: mode });
 }
 
 async function startDiscoveryScan(event) {
@@ -1081,7 +1147,11 @@ async function loadCandidateFiles(prefix = "scan") {
     const select = el(`${prefix}CandidateFile`);
     const previous = select.value;
     select.innerHTML = (data.files || [])
-      .map((file) => `<option value="${esc(file.name)}">${esc(file.name)} (${fileSize(file.size_bytes)})</option>`)
+      .map((file) => {
+        const key = file.key || file.name;
+        const shortLabel = key.replace(/^legacy\//, "STORICO legacy/").replace(/^estrazione_libri\//, "ATTIVO estrazione_libri/");
+        return `<option value="${esc(key)}">${esc(shortLabel)} (${fileSize(file.size_bytes)})</option>`;
+      })
       .join("");
     if (!select.options.length) {
       select.innerHTML = '<option value="">Nessun file</option>';
@@ -1108,6 +1178,41 @@ async function loadCandidateIntoInput(prefix = "scan") {
     const data = await api("/api/candidates/load", { method: "POST", body });
     el(`${prefix}Input`).value = data.content || "";
     toast(`Caricati ${number((data.content || "").split(/\n/).filter(Boolean).length)} codici.`);
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function loadAllCandidateFilesIntoInput(prefix = "scan") {
+  try {
+    const data = await api("/api/candidates/load", {
+      method: "POST",
+      body: { all: true, market: "all" },
+    });
+    const input = el(`${prefix}Input`);
+    const existingLines = input.value.split(/\r?\n/).filter((l) => l.trim());
+    const seenTokens = new Set(
+      existingLines
+        .map((l) => l.split("|")[0].split(",")[0].replace(/[\s-]/g, "").toUpperCase())
+        .filter(Boolean),
+    );
+    const additions = [];
+    for (const rawLine of (data.content || "").split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const token = line.split("|")[0].trim().replace(/[\s-]/g, "").toUpperCase();
+      if (token && !seenTokens.has(token)) {
+        seenTokens.add(token);
+        additions.push(line);
+      }
+    }
+    const total = existingLines.length + additions.length;
+    input.value = [...existingLines, ...additions].join("\n") + (total ? "\n" : "");
+    el(`${prefix}CandidateInfo`).textContent =
+      `Aggiunti ${number(additions.length)} nuovi codici da ${number(data.files_read)} file ` +
+      `(${number(data.unique_codes)} codici validi unici trovati in tutti i file, ` +
+      `${number(data.invalid_skipped)} righe non valide ignorate). Totale nel campo: ${number(total)}.`;
+    toast(`Aggiunti ${number(additions.length)} nuovi codici da ${number(data.files_read)} file (totale ${number(total)}).`);
   } catch (error) {
     toast(error.message, "error");
   }
@@ -1140,7 +1245,12 @@ function updateHarvestTargetUI() {
     el(id).disabled = !usesMedimops;
   }
   const hints = {
-    all: "Medimops usa batch, limite e delay; Vinted usa 'Pagine max per catalogo'; Cataloghi usa 'Limite nuovi codici'. I tre giri sono sequenziali.",
+    nuove_fonti: "Esegue Google Books → MusicBrainz → eBay. 'Limite nuovi codici' (0 = 200 per fonte) e 'Pagine max' (0 = default sicuri) valgono per fonte. Scrive un file unico in data/candidates/ caricabile nello Scan globale.",
+    googlebooks: "Google Books API: ISBN_13 di singola edizione nelle nicchie ad alto riacquisto Momox, filtro severo sulla lingua. Limite = nuovi ISBN per il giro completo delle nicchie.",
+    musicbrainz: "MusicBrainz API: barcode EAN/UPC reali separati automaticamente per formato CD o vinile. Rate limit rispettato >=1 richiesta/secondo. Per '0 = tutti' usa tetto pagine sicuro.",
+    ebay: "eBay Browse API: GTIN reali da getItem con cache item/epid e budget giornaliero (niente spam di chiamate). Sort newlyListed per nuovi annunci.",
+    medimops_niche: "Nicchie Medimops extra (medicina, concorsi, 4K, jazz LP, PS4/Nintendo) con salto automatico degli URL prodotto gia' scaricati in passato.",
+    all: "Medimops usa batch, limite e delay; Vinted usa 'Pagine max per catalogo'; Cataloghi usa 'Limite nuovi codici'. I tre giri storici sono sequenziali.",
     medimops: "Batch, limite, pagine e delay valgono per Medimops.",
     vinted: "Vinted estrae ISBN dai titoli degli annunci: usa 'Pagine max per catalogo' (0 = 10). Non scarica le pagine dettaglio.",
     catalogs: "Cataloghi Simone/Open Library: 'Limite nuovi codici' (0 = fino ad Annulla). Batch e delay non si applicano.",
@@ -1894,19 +2004,47 @@ function bindEvents() {
   el("refresh").addEventListener("click", refreshAll);
   el("opportunityFilters").addEventListener("submit", (event) => {
     event.preventDefault();
+    state.opportunityPage = 0;
     loadOpportunities();
   });
   el("opportunityMarket").addEventListener("change", () => {
     el("opportunityMarketplace").value = "";
+    state.opportunityPage = 0;
     loadOpportunities();
   });
-  el("opportunityMarketplace").addEventListener("change", loadOpportunities);
+  el("opportunityMarketplace").addEventListener("change", () => {
+    state.opportunityPage = 0;
+    loadOpportunities();
+  });
+  el("opportunityPrev").addEventListener("click", () => {
+    state.opportunityPage = Math.max(0, state.opportunityPage - 1);
+    loadOpportunities();
+  });
+  el("opportunityNext").addEventListener("click", () => {
+    state.opportunityPage += 1;
+    loadOpportunities();
+  });
   el("valuationFilters").addEventListener("submit", (event) => {
     event.preventDefault();
+    state.valuationPage = 0;
     loadValuations();
   });
-  el("valuationMarket").addEventListener("change", loadValuations);
-  el("valuationStatus").addEventListener("change", loadValuations);
+  el("valuationMarket").addEventListener("change", () => {
+    state.valuationPage = 0;
+    loadValuations();
+  });
+  el("valuationStatus").addEventListener("change", () => {
+    state.valuationPage = 0;
+    loadValuations();
+  });
+  el("valuationPrev").addEventListener("click", () => {
+    state.valuationPage = Math.max(0, state.valuationPage - 1);
+    loadValuations();
+  });
+  el("valuationNext").addEventListener("click", () => {
+    state.valuationPage += 1;
+    loadValuations();
+  });
   el("businessFilters").addEventListener("submit", (event) => {
     event.preventDefault();
     loadBusiness();
@@ -1915,6 +2053,7 @@ function bindEvents() {
   el("scanForm").addEventListener("submit", startScan);
   el("scanCancel").addEventListener("click", cancelScanRequest);
   el("scanCandidateLoad").addEventListener("click", () => loadCandidateIntoInput("scan"));
+  el("scanCandidateLoadAll").addEventListener("click", () => loadAllCandidateFilesIntoInput("scan"));
   el("scanCandidateUpload").addEventListener("change", (event) => {
     bindLocalFile(event, "scan");
   });
@@ -1926,6 +2065,9 @@ function bindEvents() {
   el("discoveryCancel").addEventListener("click", cancelScanRequest);
   el("discoveryCandidateLoad").addEventListener("click", () =>
     loadCandidateIntoInput("discovery"),
+  );
+  el("discoveryCandidateLoadAll").addEventListener("click", () =>
+    loadAllCandidateFilesIntoInput("discovery"),
   );
   el("discoveryCandidateUpload").addEventListener("change", (event) => {
     bindLocalFile(event, "discovery");

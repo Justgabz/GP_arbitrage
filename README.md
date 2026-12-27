@@ -1,272 +1,260 @@
 # GP Arbitrage
 
-Progetto locale per arbitraggio di libri e media (CD, DVD, videogiochi):
-ricerca EAN/UPC, valutazione Momox, confronto con annunci eBay/Vinted, report
-delle occasioni e registro economico di acquisti, vendite e spese.
+**Local Momox buyback arbitrage research platform** for books, CDs, DVDs/Blu-rays, vinyl records, and video games.
 
-> **Stato:** Fasi 0, 1, 2, 4 (dashboard locale) e 5 (architettura media)
-> completate. Esistono **due scan**: lo scan *legacy*, che è la pipeline libri
-> storica invariata sui ~10.000 ISBN degli harvester, e lo scan *discovery*,
-> dedicato a libri, CD, vinili, DVD e videogiochi presi da Medimops. I libri di
-> entrambi gli scan finiscono nello **stesso `data/markets/books.db`**. Medimops
-> è solo una **sorgente di EAN/ISBN**: la valutazione resta affidata a Momox.
+GP Arbitrage discovers product identifiers (ISBN / EAN / UPC / GTIN) from structured catalog APIs and niche catalogs, quotes real buyback prices from Momox, searches marketplace listings on **eBay**, **Vinted**, and **Subito.it**, filters listing reliability with an optional LLM-assisted filter, and keeps a per-market business ledger — all driven from either a unified CLI or a local web dashboard.
 
-## Cosa funziona oggi
+> **Disclaimer:** This is a personal research tool. It is not affiliated with, endorsed by, or supported by Momox, eBay, Vinted, Subito.it, Medimops, Google, or MusicBrainz. Use it responsibly, respect each service's terms of service and rate limits, and verify listing condition and product match manually before purchasing.
 
-| Componente | Responsabilità |
+---
+
+## Key features
+
+| Area | What it does |
 |---|---|
-| `arbitrage legacy scan` | **Scan legacy**: pipeline libri storica invariata (alias: `arbitrage scan`) |
-| `arbitrage legacy value` | Solo valutazione Momox dei libri (alias: `arbitrage value`) |
-| `arbitrage scan2` | **Scan discovery**: libri, CD, vinili, DVD e giochi da Medimops (alias: `arbitrage discovery`) |
-| `arbitrage media` | Pipeline media storica: `value` e `scan` per CD, DVD, videogiochi |
-| `arbitrage harvest medimops` | Scopre EAN/ISBN dai cataloghi Medimops e li salva per mercato |
-| `arbitrage business` | Acquisti, vendite, spese, report e ROI per mercato |
-| `arbitrage db` | Inizializzazione, stato, import e backup dei dati |
-| `arbitrage codes` | Registro trasversale dei codici: `sync`, `triage`, `status`, `export` |
-| `arbitrage dashboard` | Dashboard con Scan legacy, Scan discovery, Harvester e registro Business |
-| `arbitrage doctor` | Controllo di import e credenziali |
-| `arbitrage bench` | Riepilogo e confronto degli snapshot |
+| **Unified global scan (`scan`)** | `arbitrage scan` and `arbitrage legacy scan` share one two-phase engine: quote each code on Momox **at most once**, route it to the right market by Momox's real `item_type`, then search listings and evaluate margins using that market's rules. |
+| **Cross-DB quote reuse & safety** | Reuses Momox valuations already cached in *any* market database, skips `discarded` codes from the code registry, and stops Momox calls immediately on persistent `HTTP 403/429` responses. |
+| **Database & business isolation** | Each product family (`books`, `cd`, `dvd`, `games`, `vinyl`) has its own market SQLite database and isolated business ledger. Valuations are only written to the DB matching their Momox product type. |
+| **GTIN-first harvesting** | New structured sources produce **real GTIN/ISBN/barcodes** instead of guessing ISBNs from free-text titles: Google Books (per-edition ISBN with strict language check), MusicBrainz (real barcodes with CD vs vinyl format), eBay Browse API (`getItem` GTIN with `epid` dedup and daily call budgets). |
+| **Niche & legacy harvesters** | Medimops base catalogs plus high-value niche catalogs with pre-download URL skipping, Vinted book ISBN search, Edizioni Simone / Open Library catalogs, and multi-source batch runs. |
+| **Clean listing searches** | Subito searches by exact ISBN/code (`isbn_only`, book category `38` for books), eBay searches via exact `gtin=` parameter, and Vinted results are capped to `--limit`. |
+| **Reliability filter (`filter.py`)** | Optional standalone filter (`temp/filtro_annunci/filter.py`) scrapes candidate listings, applies deterministic copy/PDF/spiral pre-filters, scores `is_original` and `is_exact_match` via Gemini in batches, orders all items (competitions included) by reliability score, and computes price margins gated by reliability. |
+| **Business ledger & registry** | Track purchases, sales, expenses, margins, and ROI per market; maintain a cross-market code registry (`codes.db`) with state triage (`new`, `candidate`, `watch`, `dormant`, `no_offer`, `error`, `discarded`) and SQLite-consistent backups. |
+| **Local web dashboard** | Zero-dependency HTTP dashboard (`ThreadingHTTPServer`) with scan/harvest launch & live progress, candidate file loading (including a deduplicated "Add all files" action), business ledger forms, configuration editor, and backups. |
 
-Il codice legacy è stato archiviato in `data/legacy/app/` e non è più operativo:
-dati, credenziali e risultati sono stati migrati nella nuova struttura.
+---
 
-## Installazione
+## Architecture at a glance
 
-Dalla radice del repository, usando il virtual environment già presente:
+The unified scan runs in **two isolated phases** (`src/arbitrage/markets/product_scan.py`):
 
-```bash
-.venv/bin/python -m pip install -e '.[dev]'
-```
+1. **Phase A — Global Momox quotation & routing**
+   - Normalize and deduplicate all input identifiers (ISBN-10 → ISBN-13, UPC-12 → EAN-13, EAN-8 validated).
+   - Load cached quotes across all market databases; call a single shared `MomoxClient` only for unknown/expired codes.
+   - Route each non-error quote by Momox `product.type`:
+     - `book` → `books`, `game` → `games`, `dvd` → `dvd`, `cd` → `cd`, vinyl types → `vinyl`.
+   - Unmapped/new `item_type` values returned by Momox are reported in `new_item_types` (and cached so they are not re-queried on every run), helping discover new categories Momox buys.
 
-Verifica rapida:
+2. **Phase B — Market listing search & economics**
+   - Persist each valuation **only** in its matching market database (even `no_offer` or below-threshold offers are cached for reuse).
+   - Apply the destination market's `min_buyback_price` and `BookRules` (`min_gross_margin` strict `>` plus cost estimates).
+   - Search only selected marketplaces using exact code/GTIN queries and keep in the run output only listings actually returned during that run (`include_cached_opportunities=False` by default).
+   - Export per-market reports and write a **cumulative, multi-market `annunci_campione.json`** ready for the reliability filter.
 
-```bash
-.venv/bin/python -m pytest
-.venv/bin/arbitrage doctor
-```
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 
-I 211 test sono offline: non richiedono rete né credenziali. Le credenziali
-reali restano in `.env` (radice del progetto, creato da `.env.example`) e non
-vengono stampate. Per l'installazione su un PC nuovo e la gestione quotidiana,
-vedi [SETUP.md](SETUP.md).
+---
 
-## Configurazione
+## Requirements
 
-Le impostazioni non segrete sono in [`config/arbitrage.toml`](config/arbitrage.toml):
-percorsi dei database, soglie, mercati e parametri delle integrazioni. Un file
-alternativo si passa con `--config` oppure con la variabile `ARBITRAGE_CONFIG`.
+- Python **3.11+** (tested on 3.13)
+- SQLite (bundled with standard Python)
+- Optional API credentials depending on which features you use:
+  - **Momox**: `MOMOX_API_TOKEN` (required for buyback valuations)
+  - **eBay**: `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` (for eBay search and eBay GTIN harvesting)
+  - **Google Books**: `GOOGLE_BOOKS_API_KEY` (optional, recommended for higher daily quota)
+  - **Gemini**: `GEMINI_API_KEY` (only for the optional `filter.py` LLM scoring step)
 
-Token e credenziali restano in variabili d'ambiente e non vengono mai salvati
-nella configurazione, negli export o nelle fixture.
+---
 
-## I due scan
-
-| Scan | Comando | Sorgente |
-|---|---|---|
-| **Legacy** | `arbitrage legacy scan` (alias storico: `arbitrage scan`) | ~10.000 ISBN degli harvester storici |
-| **Discovery** | `arbitrage scan2` (alias: `arbitrage discovery`) | Cataloghi Medimops |
-
-La pipeline legacy è **invariata**: il gruppo `legacy` richiama gli stessi
-handler di `value` e `scan`. I libri dei due scan condividono `books.db`.
+## Installation
 
 ```bash
-# Crea tutti i database e i registri economici per mercato
-.venv/bin/arbitrage db init --all
+# 1. Clone and enter the repository
+git clone https://github.com/Justgabz/GP_arbitrage.git
+cd GP_arbitrage
 
-# SCAN LEGACY: pipeline libri storica
-.venv/bin/arbitrage legacy value tests/datasets/books_baseline.txt
-.venv/bin/arbitrage legacy scan tests/datasets/books_baseline.txt
+# 2. Create and activate a virtual environment
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
 
-# SCAN DISCOVERY: libri da Medimops -> stesso books.db
-.venv/bin/arbitrage scan2 data/candidates/books/medimops.txt --market books
+# 3. Install the package with development dependencies
+python -m pip install -U pip
+python -m pip install -e ".[dev]"
 
-# SCAN DISCOVERY: CD, vinili, DVD, giochi
-.venv/bin/arbitrage scan2 data/candidates/cd/medimops.txt --market cd
-.venv/bin/arbitrage scan2 data/candidates/vinyl/medimops.txt --market vinyl
-.venv/bin/arbitrage scan2 data/candidates/dvd/medimops.txt --market dvd
-.venv/bin/arbitrage scan2 data/candidates/games/medimops.txt --market games
+# 4. Configure credentials (never committed)
+cp .env.example .env       # Windows PowerShell: Copy-Item .env.example .env
+# Edit .env and fill in your own API tokens/keys.
 
-# Comandi media storici, ancora disponibili
-.venv/bin/arbitrage media value ean_cd.txt --market cd
-.venv/bin/arbitrage media scan ean_cd.txt --market cd
+# 5. Initialize local databases
+arbitrage db init --all
+
+# 6. Verify installation and run the offline test suite
+arbitrage doctor
+pytest -q
 ```
 
-### Scoperta candidati con Medimops
+For full cross-platform setup and PC-to-PC migration instructions, see [`SETUP.md`](SETUP.md).
 
-Medimops è una sorgente di identificatori, non un provider di valutazione: i
-codici estratti vengono poi valutati con Momox.
+---
+
+## Quick start
+
+### 1. Harvest new product codes
+
+New structured sources (recommended):
 
 ```bash
-# Elenca i cataloghi disponibili (nessuna richiesta di rete)
-.venv/bin/arbitrage harvest medimops --list-catalogs
+# Run Google Books -> MusicBrainz -> eBay sequentially into one unified code file
+arbitrage harvest nuove-fonti --limit-per-source 200
 
-# Tutti i cataloghi, alternati, fino a 100 nuovi codici
-.venv/bin/arbitrage harvest medimops --limit 100
-
-# CD, DVD, vinili e videogiochi (i libri restano nello stesso books.db)
-.venv/bin/arbitrage harvest medimops games music movies --limit 200
-
-# Solo libri: ISBN salvati in data/markets/books.db
-.venv/bin/arbitrage harvest medimops books --limit 50
-
-# Rigenera i file candidates da tutti i DB, senza crawl
-.venv/bin/arbitrage harvest medimops --sync-files
-
-# Un solo comando valuta i candidati di ogni mercato
-.venv/bin/arbitrage scan2 data/candidates/books/medimops.txt --market books
-.venv/bin/arbitrage scan2 data/candidates/cd/medimops.txt --market cd
-.venv/bin/arbitrage scan2 data/candidates/vinyl/medimops.txt --market vinyl
-.venv/bin/arbitrage scan2 data/candidates/dvd/medimops.txt --market dvd
-.venv/bin/arbitrage scan2 data/candidates/games/medimops.txt --market games
+# Or run individual sources:
+arbitrage harvest googlebooks --limit 300
+arbitrage harvest musicbrainz --limit 200 --media all   # all | cd | vinyl
+arbitrage harvest ebay --limit 200 --get-item-budget 400 --sort newlyListed
+arbitrage harvest medimops-niche --limit 150
 ```
 
-I nuovi cataloghi puntano ad articoli ad alto valore di listino e a franchising
-molto cercati (PS5, Xbox, CD box set, vinili, Blu-ray/4K, bestseller), cioè
-prodotti che tendono a essere svenduti usati. Ogni catalogo ha un
-`min_list_price` che scarta i prodotti troppo economici.
+Legacy sources remain available (`arbitrage harvest medimops`, `arbitrage harvest vinted -- --mode isbn`, `arbitrage harvest catalogs -- --limit 100`). Note the `--` separator for the legacy pass-through wrappers.
 
-Ogni categoria scrive solo nel proprio database e nel proprio file:
+Harvester output files (in `CODICE | Title` format) are written under `data/candidates/<market>/<source>.txt`, and each run also updates `data/candidates/harvest_latest_new_codes.txt` with the new codes from that run.
 
-| Catalogo | Database | File candidati |
-|---|---|---|
-| libri | `data/markets/books.db` | `data/candidates/books/medimops.txt` |
-| CD | `data/markets/cd.db` | `data/candidates/cd/medimops.txt` |
-| vinili | `data/markets/vinyl.db` | `data/candidates/vinyl/medimops.txt` |
-| DVD | `data/markets/dvd.db` | `data/candidates/dvd/medimops.txt` |
-| giochi | `data/markets/games.db` | `data/candidates/games/medimops.txt` |
+### 2. Run the unified global Momox scan
 
-I file candidati sono presenti per tutti i mercati (books 83, CD 36, DVD 20,
-giochi 258, vinili 89) e `--sync-files` li ricrea in modo idempotente dal DB.
-Ogni export di mercato produce sette file in `data/exports/<mercato>/`, incluso
-`momox_results.json`: un indice per identificatore con valutazione Momox, listing
-degli scraper, esito dell'opportunità e candidato Medimops di origine.
-
-Il catalogo libri è incluso di default; `--skip-books` lo esclude. Nessun file
-o database mescola libri e media; i libri discovery condividono però `books.db`
-con lo scan legacy. `Ctrl+C` interrompe il crawl senza perdere i codici già
-salvati; una nuova esecuzione salta i duplicati.
-
-Gli harvester si controllano anche dalla dashboard nella sezione **Harvester**.
-
-Input: un ISBN/EAN per riga, anche nel formato `ISBN | Titolo`.
-Output discovery: `data/markets/<mercato>.db` ed `data/exports/<mercato>/`, la
-stessa cartella export usata dagli altri comandi: non esiste più una copia in
-`data/exports/discovery/`.
-
-## Registro economico
-
-Ogni mercato ha il proprio file: `data/business/books.db`, `cd.db`, `dvd.db`,
-`games.db`. Non esistono collegamenti tra acquisti e vendite di file diversi.
+`scan` and `legacy scan` are the same unified scanner and accept mixed ISBN/EAN files:
 
 ```bash
-# Acquisto nei libri
-.venv/bin/arbitrage business purchase \
-  --market books --unit-cost 5.00 --shipping 2.00 --quantity 2
+# Scan codes harvested in the multi-source batch across all Momox markets
+arbitrage scan data/candidates/harvest_batch_new_codes.txt
 
-# Vendita collegata all'acquisto 1 dello stesso mercato
-.venv/bin/arbitrage business sale \
-  --market books --gross 20.00 --shipping-charged 3.00 --fees 2.00 \
-  --shipping 2.00 --purchase-id 1
+# Restrict to specific marketplaces or limit listings per marketplace
+arbitrage scan input_codes.txt --scrapers ebay subito --limit 30
 
-# Spesa attribuita esplicitamente a un mercato
-.venv/bin/arbitrage business expense --market cd --amount 9.99
+# Restrict destination to a single market (optional; default is all Momox markets)
+arbitrage scan input_codes.txt --market books
 
-# Report di un mercato oppure aggregato globale in sola lettura
-.venv/bin/arbitrage business report --market books
-.venv/bin/arbitrage business report
+# Book-only Momox valuation without marketplace search
+arbitrage value input_codes.txt
 ```
 
-Per le operazioni correnti usa la dashboard, scheda **Business** → **Nuovo
-movimento**: scegli `Entrata` o `Uscita`, data, mercato, descrizione e importo.
-KPI, grafici e tabelle si aggiornano subito. Per acquisti collegati, commissioni
-e costi del venduto restano i comandi `arbitrage business` qui sopra.
+The unified scanner writes per-market exports under `data/exports/<market>/` and a combined `annunci_campione.json` in the repository root (suitable as input to `filter.py`).
 
-Il report calcola incasso lordo e netto, COGS, margine, spese, utile netto e
-ROI. Le definizioni complete sono in
-[docs/GESTIONE_BUSINESS.md](docs/GESTIONE_BUSINESS.md).
+### 3. (Optional) Reliability filtering with `filter.py`
 
-## Baseline e controllo delle regressioni
+The listing reliability filter lives in `temp/filtro_annunci/filter.py` (only source code is tracked; caches, `.env` and outputs in that folder are gitignored):
+
+1. Copy `annunci_campione.json` to `temp/filtro_annunci/annunci.json`.
+2. Ensure `GEMINI_API_KEY` is in `.env` (or `temp/filtro_annunci/.env`) or environment variables. Install `google-genai` optionally (`pip install -e ".[llm]"`) or let the built-in `requests` REST fallback handle calls.
+3. Run from `temp/filtro_annunci/`:
 
 ```bash
-.venv/bin/python scripts/replay_baseline.py --fail-on-regression
-
-.venv/bin/arbitrage bench summarize \
-  data/baseline/books/momox_snapshot.json
-.venv/bin/arbitrage bench compare \
-  data/baseline/books/momox_snapshot.json data/replay/books/momox_snapshot.json
-.venv/bin/arbitrage bench compare-listings \
-  data/baseline/books/vinted_snapshot.json data/replay/books/vinted_snapshot.json
+python filter.py            # resume from cache (default)
+python filter.py --no-llm   # scraping + deterministic pre-filter only (no LLM calls)
+python filter.py --from-zero # archive previous cache/outputs and re-evaluate from scratch
 ```
 
-Il replay riproduce **30/30 valutazioni Momox, 3/3 annunci eBay e 23/23 annunci
-Vinted senza differenze**. Per rinnovare il baseline e per i limiti dei test
-live leggere [docs/BASELINE.md](docs/BASELINE.md).
+Outputs (all local, gitignored):
+- `report_affidabilita.md` — one unified list ordered by score (competitions evaluated and interleaved, tagged `(CONCORSO)`).
+- `libri_concorso.md` / `libri_concorso.json` — only competition books, sorted by score.
+- `annunci_valutati.json` — complete structured results, with `affidabile` and `conveniente` gated by reliability, product match and original-copy checks.
 
-## Dati e mercati
+### 4. Launch the local dashboard
 
-```
-data/
-├── markets/
-│   ├── books.db          # valutazioni, annunci, occasioni di TUTTI i libri
-│   ├── cd.db             # pipeline media
-│   ├── dvd.db            # pipeline media
-│   ├── games.db          # pipeline media
-│   └── vinyl.db          # pipeline media (vinili)
-├── business/
-│   ├── books.db          # economia dei libri
-│   ├── cd.db             # economia dei CD
-│   ├── dvd.db            # economia dei DVD
-│   ├── games.db          # economia dei videogiochi
-│   └── vinyl.db          # economia dei vinili
-├── registry/
-│   └── codes.db             # registro trasversale dei codici e stato di triage
-├── candidates/<mercato>/ # file EAN/UPC per mercato (es. medimops.txt)
-└── exports/
-    ├── books/            # export libri (legacy; condiviso se si usa scan2 books)
-    ├── cd/
-    ├── dvd/
-    ├── games/
-    └── vinyl/
+```bash
+arbitrage dashboard --host 127.0.0.1 --port 8765
 ```
 
-Un database di mercato e un registro economico per ogni mercato, senza file
-condivisi. La dashboard può mostrare un'aggregazione globale, ma la calcola in
-lettura e non crea un registro comune. Dettagli e schema in
-[docs/DATABASE.md](docs/DATABASE.md).
+Then open <http://127.0.0.1:8765>. The dashboard provides:
+- **Scan products Momox**: unified multi-product scan (default), classic single-market, or discovery mode; load a single candidate file or **Add all files** (deduplicated merge across all candidate files).
+- **Scan discovery**: legacy discovery pipeline for Medimops-derived candidates.
+- **Harvester**: launch new structured sources (`Google Books`, `MusicBrainz`, `eBay`, `Medimops niches`, or the combined `New sources` batch) or legacy sources, with live progress and cancellation.
+- **Business**: record purchases, sales and expenses per market and view profitability.
+- **Configuration / Data & backups**: edit non-secret TOML settings and create SQLite-consistent backups.
 
-## Documentazione
+---
 
-- [Dashboard locale](docs/DASHBOARD.md)
-- [Guida d'uso](docs/GUIDA_USO.md)
-- [Guida sviluppatore](docs/GUIDA_SVILUPPATORE.md)
-- [Architettura](docs/ARCHITETTURA.md)
-- [Database](docs/DATABASE.md)
-- [Gestione codici e harvesting](docs/GESTIONE_CODICI.md)
-- [Gestione del business](docs/GESTIONE_BUSINESS.md)
-- [Analisi di mercato](docs/analisi/ANALISI_MERCATO.md)
-- [Valutazione del progetto](docs/analisi/VALUTAZIONE_PROGETTO.md)
-- [Piano d'azione](docs/strategia/PIANO_AZIONE.md)
-- [Decisioni architetturali](docs/decisioni/ADR.md)
-- [Migrazione dal legacy](docs/MIGRAZIONE.md)
-- [Baseline della Fase 0](docs/BASELINE.md)
+## Main CLI reference
 
-## Limiti noti
+| Command | Purpose |
+|---|---|
+| `arbitrage doctor` | Check imports, configuration, and presence of environment credentials |
+| `arbitrage db init --all` | Initialize market databases and business ledgers |
+| `arbitrage db status` | Show database record counts and status |
+| `arbitrage db backup` | Create consistent SQLite backups via the SQLite backup API |
+| `arbitrage codes sync\|triage\|status\|export` | Maintain and export the cross-market code registry and triage state |
+| `arbitrage scan <input>` | **Unified global scan**: Momox valuation once + routing + marketplace search |
+| `arbitrage legacy scan <input>` | Identical alias of `arbitrage scan` |
+| `arbitrage value <input>` | Momox valuation only for books |
+| `arbitrage media value\|scan` | Legacy media-specific pipeline (`--market cd\|dvd\|games\|vinyl`) |
+| `arbitrage scan2` (`discovery`) | Legacy discovery pipeline using `discovery_settings` |
+| `arbitrage harvest ...` | Harvest from `googlebooks`, `musicbrainz`, `ebay`, `medimops-niche`, `nuove-fonti`, `medimops`, `vinted`, `catalogs` |
+| `arbitrage business purchase\|sale\|expense\|report` | Track real transactions and compute ROI per market |
+| `arbitrage dashboard` | Start the local web dashboard |
+| `arbitrage bench ...` | Summarize and diff Momox valuation snapshots |
 
-- Subito è integrato come scraper configurabile, ma va ancora validato su
-  annunci reali; il selftest legacy continua a saltarlo.
-- Libraccio richiede un flusso autenticato non ancora supportato.
-- Vinted può fallire in apertura sessione con HTTP 406.
-- Gli harvester ISBN sono migrati come moduli (`arbitrage harvest vinted|catalogs`),
-  ma scrivono ancora nei file TXT/CSV storici in `data/estrazione_libri/`; solo
-  Medimops alimenta la tabella `harvest_candidates`.
-- I movimenti economici si registrano dalla dashboard o da CLI, ma non si
-  possono ancora modificare o cancellare dalla UI.
-- I tipi `item_type` restituiti da Momox per CD/DVD/vinili vanno verificati con
-  EAN reali: la pipeline media è fail-closed su tipo assente o non atteso. Lo
-  scan discovery può ammettere tipo mancante solo dove configurato
-  (`allow_unknown_item_type`, attivo per i libri); il mercato `vinyl` resta
-  fail-closed finché non viene verificato con EAN reali.
-- Medimops è solo una sorgente di identificatori: le quotazioni restano Momox.
-  I cataloghi (URL, `min_list_price` e filtro ISBN italiani) sono definiti in
-  `src/arbitrage/integrations/catalogs/medimops.py`.
-- Nessuna logica fiscale e nessun mercato senza EAN/UPC.
+Full options and examples are in [`docs/CLI.md`](docs/CLI.md).
+
+---
+
+## Configuration
+
+Non-secret settings live in [`config/arbitrage.toml`](config/arbitrage.toml):
+- Market definitions, `min_buyback_price`, `min_gross_margin`, cost `estimates`.
+- Triage schedule (`[triage]`), integration rate limits, and marketplace settings.
+
+Secrets are read **only** from environment variables (`.env` or process environment). Use `--config path/to/file.toml` before the subcommand or set `ARBITRAGE_CONFIG` to load an alternative TOML file.
+
+Details: [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md).
+
+---
+
+## Privacy & repository hygiene
+
+The repository is configured to keep all private or bulky runtime state local:
+- `.env` and `.env.*` (except `.env.example`) are ignored and never committed.
+- `data/` (all SQLite databases, backups, harvest candidates, caches and exports) is ignored.
+- `annunci_campione.json` and log files are ignored.
+- `temp/` tracks **only** `filter.py` and `regen_report_momox.py`; scraped listings, caches and outputs stay local.
+
+---
+
+## Testing
+
+All tests run **offline** without API credentials or network access (HTTP calls are replayed or faked in temporary directories):
+
+```bash
+pytest -q
+```
+
+Current suite: **266 tests** across `tests/unit` and `tests/integration`. See [`docs/TESTING.md`](docs/TESTING.md).
+
+---
+
+## Project layout
+
+```text
+GP_arbitrage/
+├── config/arbitrage.toml          # Non-secret configuration
+├── pyproject.toml                 # Packaging and CLI entry point (arbitrage)
+├── .env.example                   # Environment variables template
+├── README.md, SETUP.md            # English documentation
+├── docs/                          # English reference docs (+ legacy-it/ archived Italian docs)
+├── scripts/                       # Maintenance / baseline comparison scripts
+├── src/arbitrage/
+│   ├── cli/                       # CLI commands (scan, harvest, codes, business, db, dashboard)
+│   ├── core/                      # Identifiers, models, configuration, cost rules helpers
+│   ├── integrations/              # Momox, eBay, Subito, Vinted, Medimops, Google Books, MusicBrainz
+│   ├── markets/                   # product_scan, product_harvest, books, media, discovery, triage
+│   ├── registry/                  # Cross-market code registry (codes.db) and triage sync
+│   ├── storage/                   # SQLite market DBs, business DBs, atomic backups
+│   └── dashboard/                 # Local HTTP server, service layer and static frontend
+├── temp/filtro_annunci/filter.py  # Optional LLM reliability filter (source only is tracked)
+└── tests/                         # Offline unit and integration tests
+```
+
+---
+
+## Documentation index
+
+- [`SETUP.md`](SETUP.md) — installation and multi-PC data handling
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — architecture, data model and invariants
+- [`docs/CLI.md`](docs/CLI.md) — complete CLI reference
+- [`docs/HARVESTING.md`](docs/HARVESTING.md) — harvesting sources, budgets and outputs
+- [`docs/DASHBOARD.md`](docs/DASHBOARD.md) — local dashboard guide and HTTP API
+- [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) — configuration and environment variables
+- [`docs/TESTING.md`](docs/TESTING.md) — testing guide
+
+Archived Italian design documents are preserved under [`docs/legacy-it/`](docs/legacy-it/) for historical reference.

@@ -111,7 +111,7 @@ def test_medimops_list_catalogs_does_not_need_a_config(capsys):
 
 def test_medimops_cli_saves_only_in_selected_market(tmp_path, monkeypatch, capsys):
     config = tmp_path / "arbitrage.toml"
-    config.write_text(TOML.format(root=tmp_path), encoding="utf-8")
+    config.write_text(TOML.format(root=tmp_path.as_posix()), encoding="utf-8")
     monkeypatch.setattr("arbitrage.cli.harvest.MedimopsCatalogClient", FakeClient)
 
     assert (

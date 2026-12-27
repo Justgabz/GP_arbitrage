@@ -98,11 +98,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     body.get("options") or {},
                 )
             elif path == "/api/candidates/load":
-                payload = {
-                    "content": self.server.service.read_candidate_file(
-                        body.get("name", ""), body.get("market")
+                if body.get("all") or body.get("all_files"):
+                    payload = self.server.service.read_all_candidate_codes(
+                        body.get("market")
                     )
-                }
+                else:
+                    payload = {
+                        "content": self.server.service.read_candidate_file(
+                            body.get("name", ""), body.get("market")
+                        )
+                    }
             elif path == "/api/scan/cancel":
                 payload = self.server.service.cancel_scan()
             elif path == "/api/harvest":
@@ -139,12 +144,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 marketplace=_first(query, "marketplace"),
                 min_margin=_first(query, "min_margin"),
                 limit=_first(query, "limit"),
+                offset=_first(query, "offset"),
             )
         if path == "/api/valuations":
             return service.valuations(
                 _first(query, "market"),
                 status=_first(query, "status"),
                 limit=_first(query, "limit"),
+                offset=_first(query, "offset"),
             )
         if path == "/api/business":
             return service.business(
@@ -175,7 +182,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             raise DashboardError("Content-Length non valido") from exc
         if length == 0:
             return {}
-        if length > 1_000_000:
+        # 20 MB: consente di inviare decine di migliaia di ISBN/EAN in un singolo scan.
+        if length > 20_000_000:
             raise DashboardError("Corpo della richiesta troppo grande", status=413)
         raw = self.rfile.read(length)
         try:

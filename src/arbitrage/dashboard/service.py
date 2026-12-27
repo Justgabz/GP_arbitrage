@@ -22,6 +22,7 @@ from pydantic import ValidationError
 from arbitrage.core.config import (
     Config,
     ConfigError,
+    PROJECT_ROOT,
     config_path as resolve_config_path,
     save_config,
 )
@@ -32,7 +33,7 @@ from arbitrage.integrations.catalogs.medimops import (
     MedimopsCatalogClient,
     select_catalogs,
 )
-from arbitrage.markets.books.export import export_market
+from arbitrage.markets.books.export import export_market, write_annunci_campione
 from arbitrage.markets.books.scan_runner import ScanOptions, run_scan
 from arbitrage.markets.catalog_harvest import (
     MedimopsHarvestOptions,
@@ -44,6 +45,11 @@ from arbitrage.markets.discovery.scan_runner import (
     run_discovery_scan,
 )
 from arbitrage.markets.media.scan_runner import MediaScanOptions, run_media_scan
+from arbitrage.markets.product_harvest import (
+    run_new_sources_harvest,
+    run_product_harvest,
+)
+from arbitrage.markets.product_scan import ProductScanOptions, run_product_scan
 from arbitrage.storage.backup import (
     BackupError,
     backup_config,
@@ -73,10 +79,28 @@ class DashboardError(RuntimeError):
 
 
 HARVESTER_ORDER = ("medimops", "vinted", "catalogs")
+NEW_HARVEST_TARGETS = {
+    "googlebooks",
+    "musicbrainz",
+    "ebay",
+    "medimops_niche",
+    "nuove_fonti",
+}
+HARVESTER_ALIASES = {
+    "new_sources": "nuove_fonti",
+    "new-sources": "nuove_fonti",
+    "medimops-plus": "medimops_niche",
+    "medimops-niche": "medimops_niche",
+}
 HARVESTER_LABELS = {
     "medimops": "Medimops",
     "vinted": "Vinted (libri)",
     "catalogs": "Cataloghi Simone / Open Library (libri)",
+    "googlebooks": "Google Books (ISBN nicchie alto valore)",
+    "musicbrainz": "MusicBrainz (barcode CD / vinili)",
+    "ebay": "eBay Browse API (GTIN reali)",
+    "medimops_niche": "Medimops nicchie extra",
+    "nuove_fonti": "Nuove fonti (Google Books → MusicBrainz → eBay)",
 }
 
 
@@ -370,6 +394,7 @@ class DashboardService:
         marketplace: str | None = None,
         min_margin: str | None = None,
         limit: str | int | None = None,
+        offset: str | int | None = None,
     ) -> dict[str, Any]:
         name = self._market_name(market)
         database = self._market_database(name, required=False)
@@ -380,6 +405,7 @@ class DashboardService:
             "total": 0,
             "marketplaces": [],
             "limit": DEFAULT_LIMIT,
+            "offset": 0,
             "warning": None,
         }
         if database is None:
@@ -419,13 +445,22 @@ class DashboardService:
         if parsed_limit < 1:
             raise DashboardError("Il limite deve essere almeno 1")
         parsed_limit = min(parsed_limit, MAX_LIMIT)
+        parsed_offset = 0
+        if offset not in (None, ""):
+            try:
+                parsed_offset = int(offset)
+            except (TypeError, ValueError) as exc:
+                raise DashboardError("Offset non valido") from exc
+        if parsed_offset < 0:
+            raise DashboardError("L'offset non può essere negativo")
 
         result.update(
             {
-                "records": records[:parsed_limit],
+                "records": records[parsed_offset : parsed_offset + parsed_limit],
                 "total": len(records),
                 "marketplaces": marketplaces,
                 "limit": parsed_limit,
+                "offset": parsed_offset,
             }
         )
         return result
@@ -436,6 +471,7 @@ class DashboardService:
         *,
         status: str | None = None,
         limit: str | int | None = None,
+        offset: str | int | None = None,
     ) -> dict[str, Any]:
         name = self._market_name(market)
         database = self._market_database(name, required=False)
@@ -446,6 +482,7 @@ class DashboardService:
             "total": 0,
             "statuses": {},
             "limit": DEFAULT_LIMIT,
+            "offset": 0,
             "warning": None,
         }
         if database is None:
@@ -481,13 +518,23 @@ class DashboardService:
             price = Decimal(record["price"]) if record["price"] is not None else Decimal("-1")
             return price, record["identifier"]
 
+        parsed_offset = 0
+        if offset not in (None, ""):
+            try:
+                parsed_offset = int(offset)
+            except (TypeError, ValueError) as exc:
+                raise DashboardError("Offset non valido") from exc
+        if parsed_offset < 0:
+            raise DashboardError("L'offset non può essere negativo")
+
         records = sorted(records, key=sort_key, reverse=True)
         result.update(
             {
-                "records": records[:parsed_limit],
+                "records": records[parsed_offset : parsed_offset + parsed_limit],
                 "total": len(records),
                 "statuses": statuses,
                 "limit": parsed_limit,
+                "offset": parsed_offset,
             }
         )
         return result
@@ -906,6 +953,29 @@ class DashboardService:
         except BackupError as exc:
             raise DashboardError(str(exc), status=500) from exc
 
+    def export_campione(self, market: str | None = None) -> dict[str, Any]:
+        """Esporta le opportunità correnti in ``annunci_campione.json``.
+
+        Il file vive nella radice del progetto e raccoglie per ogni annuncio
+        URL, identificatore e titolo del target e la valutazione Momox.
+        """
+        name = self._market_name(market)
+        database = self._market_database(name, required=False)
+        if database is None:
+            raise DashboardError(
+                "Il database del mercato non esiste ancora: "
+                f"{self._market_settings(name).database}",
+                status=404,
+            )
+        target = PROJECT_ROOT / "annunci_campione.json"
+        count = write_annunci_campione(database.opportunity_records(), target)
+        return {
+            "market": name,
+            "path": str(target),
+            "count": count,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
     # -------------------------------------------------------------------- scan
     def scan_status(self) -> dict[str, Any]:
         with self._scan_lock:
@@ -916,18 +986,34 @@ class DashboardService:
         return state
 
     def start_scan(self, market: str | None, input_text: str, options: dict[str, Any]) -> dict[str, Any]:
-        name = self._market_name(market)
-        settings = self.config.market(name)
         text = (input_text or "").strip()
         if not text:
             raise DashboardError("Inserisci almeno un ISBN o EAN.")
         requested = str(options.get("pipeline") or "").strip().lower()
-        if requested not in {"", "legacy", "media", "discovery"}:
-            raise DashboardError(
-                "Pipeline non valida: scegli legacy, media o discovery.", status=400
-            )
+        unified_tokens = {"unified", "products", "product", "global", "globale"}
+        if requested in unified_tokens:
+            name = str(market or "all").strip()
+            if name.lower() in {"", "all", "global", "globale", "momox"}:
+                name = "all"
+                opts_market: str | None = None
+            else:
+                name = self._market_name(name)
+                opts_market = name
+            text_for_state_market = name
+        else:
+            if requested not in {"", "legacy", "media", "discovery"}:
+                raise DashboardError(
+                    "Pipeline non valida: scegli legacy, media, discovery o unified.", status=400
+                )
+            name = self._market_name(market)
+            opts_market = name
+            text_for_state_market = name
+
+        settings = self.config.market("books") if opts_market is None and "books" in self.config.markets else (
+            self.config.market(opts_market) if opts_market else self.config.market(name)
+        )
         # Senza scelta esplicita la dashboard mantiene il comportamento storico.
-        pipeline = requested or settings.pipeline
+        pipeline = "unified" if requested in unified_tokens else (requested or settings.pipeline)
         if pipeline == "discovery" and not (
             settings.discovery is not None or settings.media is not None
         ):
@@ -941,9 +1027,10 @@ class DashboardService:
                 raise DashboardError("Uno scan è già in corso.", status=409)
             self._scan_cancel = False
             values = {
-                "market": name,
+                "market": opts_market if pipeline == "unified" else name,
                 "reevaluate": bool(options.get("reevaluate")),
                 "retry_errors": bool(options.get("retry_errors")),
+                "ignore_triage": bool(options.get("ignore_triage")),
                 "force": bool(options.get("force")),
                 "limit": int(options.get("limit") or 200),
                 "scrapers": options.get("scrapers") or None,
@@ -951,10 +1038,10 @@ class DashboardService:
                 "no_export": bool(options.get("no_export")),
                 "export_dir": options.get("export_dir") or None,
             }
-            if pipeline == "discovery":
-                opts: ScanOptions | MediaScanOptions | DiscoveryScanOptions = (
-                    DiscoveryScanOptions(**values)
-                )
+            if pipeline == "unified":
+                opts: Any = ProductScanOptions(**values)
+            elif pipeline == "discovery":
+                opts = DiscoveryScanOptions(**values)
             elif pipeline == "media":
                 opts = MediaScanOptions(**values)
             else:
@@ -963,7 +1050,7 @@ class DashboardService:
                 "status": "running",
                 "started_at": datetime.now(timezone.utc).isoformat(),
                 "finished_at": None,
-                "market": name,
+                "market": text_for_state_market if pipeline == "unified" else name,
                 "pipeline": pipeline,
                 "options": {
                     "pipeline": pipeline,
@@ -985,7 +1072,11 @@ class DashboardService:
             daemon=True,
         )
         thread.start()
-        return {"started": True, "market": name, "pipeline": pipeline}
+        return {
+            "started": True,
+            "market": text_for_state_market if pipeline == "unified" else name,
+            "pipeline": pipeline,
+        }
 
     def _run_scan_job(
         self,
@@ -1002,25 +1093,39 @@ class DashboardService:
                 self._scan_state["progress"] = list(progress_lines)
 
         try:
-            if isinstance(options, DiscoveryScanOptions):
-                runner = run_discovery_scan
-            elif isinstance(options, MediaScanOptions):
-                runner = run_media_scan
+            if isinstance(options, ProductScanOptions):
+                result = run_product_scan(
+                    self.config,
+                    input_text,
+                    options,
+                    progress=progress,
+                    is_cancelled=lambda: self._scan_cancel,
+                )
             else:
-                runner = run_scan
-            result = runner(
-                self.config,
-                options,
-                input_text,
-                progress=progress,
-                is_cancelled=lambda: self._scan_cancel,
-            )
+                if isinstance(options, DiscoveryScanOptions):
+                    runner = run_discovery_scan
+                elif isinstance(options, MediaScanOptions):
+                    runner = run_media_scan
+                else:
+                    runner = run_scan
+                result = runner(
+                    self.config,
+                    options,
+                    input_text,
+                    progress=progress,
+                    is_cancelled=lambda: self._scan_cancel,
+                )
             result.log = progress_lines
             with self._scan_lock:
                 self._scan_state["status"] = "completed"
                 self._scan_state["finished_at"] = datetime.now(timezone.utc).isoformat()
                 self._scan_state["result"] = result
                 self._scan_state["progress"] = list(progress_lines)
+            if not isinstance(options, ProductScanOptions):
+                try:
+                    self.export_campione(options.market)
+                except Exception:  # l'export non deve far fallire lo scan
+                    pass
         except Exception as exc:
             cancelled = "annullato" in str(exc).lower()
             with self._scan_lock:
@@ -1109,7 +1214,8 @@ class DashboardService:
 
     def start_harvest(self, options: dict[str, Any]) -> dict[str, Any]:
         target = str(options.get("target") or "medimops").strip().lower()
-        if target not in HARVESTER_ORDER and target != "all":
+        target = HARVESTER_ALIASES.get(target, target)
+        if target not in HARVESTER_ORDER and target != "all" and target not in NEW_HARVEST_TARGETS:
             raise DashboardError(f"Harvester sconosciuto: {target}.")
         jobs = list(HARVESTER_ORDER) if target == "all" else [target]
 
@@ -1245,6 +1351,10 @@ class DashboardService:
                             raise RuntimeError("Harvest annullato dall'utente.")
                     elif name == "vinted":
                         run["new_items"] = self._run_vinted_job(options, progress)
+                    elif name in NEW_HARVEST_TARGETS:
+                        new_res = self._run_new_harvest_job(name, options, progress)
+                        run["new_items"] = int(new_res.get("new_items") or 0)
+                        run["files"] = self._new_harvest_files(new_res)
                     else:
                         run["new_items"] = self._run_catalogs_job(options, progress)
                     run["status"] = "completed"
@@ -1294,12 +1404,61 @@ class DashboardService:
             ):
                 stats[field] = getattr(medimops_stats, field, 0)
             markets = medimops_result.markets
+        new_files = sorted(
+            {
+                str(f)
+                for r in runs
+                for f in (r.get("files") or [])
+                if f
+            }
+        )
         return {
             "target": options["target"],
             "harvesters": runs,
             "stats": stats,
             "markets": markets,
+            "new_codes_files": new_files,
         }
+
+    @staticmethod
+    def _new_harvest_files(res: dict[str, Any]) -> list[str]:
+        paths: list[str] = []
+        for key in ("new_codes_file", "batch_codes_file"):
+            if res.get(key):
+                paths.append(str(res[key]))
+        return paths
+
+    def _run_new_harvest_job(
+        self,
+        name: str,
+        options: dict[str, Any],
+        progress: Callable[[str], None],
+    ) -> dict[str, Any]:
+        limit = max(0, int(options.get("limit") or 0))
+        max_pages = max(0, int(options.get("max_pages") or 0))
+        write_files = bool(options.get("write_files", True))
+        if name == "nuove_fonti":
+            return run_new_sources_harvest(
+                self.config,
+                limit_per_source=limit or 200,
+                progress=progress,
+            )
+        kwargs: dict[str, Any] = {"write_files": write_files}
+        if max_pages:
+            if name == "googlebooks":
+                kwargs["max_pages_per_query"] = max_pages
+            elif name == "musicbrainz":
+                kwargs["max_pages_per_prefix"] = max_pages
+            elif name == "ebay":
+                kwargs["max_pages_per_target"] = max_pages
+            elif name == "medimops_niche":
+                kwargs["max_pages"] = max_pages
+        # Per eBay consenti override budget getItem dai parametri opzionali UI/API.
+        if name == "ebay" and options.get("get_item_budget") is not None:
+            kwargs["get_item_budget"] = int(options.get("get_item_budget") or 0)
+        return run_product_harvest(
+            self.config, name, limit=limit or 150, progress=progress, **kwargs
+        )
 
     def _run_medimops_job(
         self,
@@ -1365,10 +1524,12 @@ class DashboardService:
         )
         for path in (catalogs.CSV_OUTPUT, catalogs.TXT_OUTPUT):
             path.parent.mkdir(parents=True, exist_ok=True)
+        before = len(catalogs._read_existing_books())
         with self._harvest_output(progress):
             books = catalogs.build_candidates(limit, resume=True)
             catalogs.export(books)
-        return len(books)
+        # Solo i codici realmente nuovi rispetto a quelli gia' su disco, non tutti.
+        return max(0, len(books) - before)
 
     def cancel_harvest(self) -> dict[str, Any]:
         with self._harvest_lock:
@@ -1381,19 +1542,24 @@ class DashboardService:
         root = self.config.paths.data_dir
         directories = [root / "candidates"]
         if market in (None, "", "all", "globale"):
+            directories.append(root / "estrazione_libri")
             directories.append(root / "legacy" / "estrazione_libri")
             directories.extend(
                 root / "candidates" / name
-                for name, settings in sorted(self.config.markets.items())
-                if settings.pipeline == "media"
+                for name in sorted(set(self.config.markets) | {"general"})
             )
+            # Includi anche eventuali sottocartelle reali non mappate nei mercati TOML.
+            cand_root = root / "candidates"
+            if cand_root.is_dir():
+                directories.extend(
+                    sorted(p for p in cand_root.iterdir() if p.is_dir())
+                )
         else:
             name = self._market_name(market)
-            settings = self._market_settings(name)
-            if settings.pipeline == "books":
+            directories.append(root / "candidates" / name)
+            if name == "books":
+                directories.append(root / "estrazione_libri")
                 directories.append(root / "legacy" / "estrazione_libri")
-            else:
-                directories.append(root / "candidates" / name)
         unique: list[Path] = []
         for path in directories:
             if path.is_dir() and path not in unique:
@@ -1409,11 +1575,15 @@ class DashboardService:
                     continue
                 if path.suffix.lower() not in {".txt", ".csv"}:
                     continue
-                if path.name.startswith("."):
+                if path.name.startswith(".") or path.name.lower().startswith("checkpoint") or path.name.endswith(".tmp"):
                     continue
+                rel_key = path.resolve().relative_to(
+                    self.config.paths.data_dir.resolve()
+                ).as_posix()
                 items.append(
                     {
                         "name": path.name,
+                        "key": rel_key,
                         "directory": str(directory),
                         "path": str(path),
                         "size_bytes": path.stat().st_size,
@@ -1423,30 +1593,139 @@ class DashboardService:
 
     def read_candidate_file(self, name: str, market: str | None = None) -> str:
         name = (name or "").strip()
-        if not name or "/" in name or "\\" in name or ".." in name:
+        if not name or ".." in name.split("/") or name.startswith("/") or "\\" in name or ":" in name:
             raise DashboardError("Nome file non valido")
-        for directory in self.candidate_directories(market):
-            path = directory / name
-            if path.is_file():
+
+        # Risolve SOLO file effettivamente elencati nelle cartelle consentite per
+        # quel mercato: nessuna traversal possibile, e gestisce omonimi in cartelle
+        # diverse (es. estrazione_libri/isbn_potenziali.txt vs legacy/...).
+        candidates = self.candidate_files(market)["files"]
+        chosen: dict[str, Any] | None = None
+        for item in candidates:
+            if item.get("key") == name:
+                chosen = item
+                break
+        if chosen is None and "/" not in name:
+            for item in candidates:
+                if item["name"] == name:
+                    chosen = item
+                    break
+        if chosen is None:
+            raise DashboardError("File candidati non trovato", status=404)
+
+        path = Path(chosen["path"])
+        if path.suffix.lower() == ".csv":
+            lines: list[str] = []
+            with path.open(encoding="utf-8", errors="replace") as handle:
+                header = handle.readline().strip().split(",")
+                index = 0
+                for i, column in enumerate(header):
+                    if column.strip().lower() in {"isbn", "isbn13", "isbn10", "ean", "ean13"}:
+                        index = i
+                        break
+                for line in handle:
+                    parts = line.strip().split(",")
+                    if len(parts) <= index:
+                        continue
+                    value = parts[index].strip().strip('"')
+                    if value:
+                        lines.append(value)
+            return "\n".join(lines)
+        return path.read_text(encoding="utf-8", errors="replace")
+
+    def read_all_candidate_codes(self, market: str | None = None) -> dict[str, Any]:
+        """Legge TUTTI i file candidati e restituisce i codici validi deduplicati.
+
+        Usa il pool globale di cartelle candidate (root, sotto-cartelle per mercato,
+        ``general``, ``estrazione_libri`` e storico legacy), cosi' "tutti i file"
+        significa davvero tutti i file indipendentemente dal mercato selezionato
+        nel selettore (che puo' comunque filtrare se passato esplicitamente).
+        """
+        from arbitrage.core.identifiers import normalize_identifier
+
+        market_key = (market or "all").strip().lower()
+        directories = self.candidate_directories(
+            "all" if market_key in {"", "all", "global", "globale", "tutti"} else market
+        )
+        paths: list[Path] = []
+        seen_paths: set[str] = set()
+        for directory in directories:
+            if not directory.is_dir():
+                continue
+            for path in sorted(directory.iterdir()):
+                if not path.is_file() or path.suffix.lower() not in {".txt", ".csv"}:
+                    continue
+                low = path.name.lower()
+                if low.startswith(".") or low.startswith("checkpoint") or path.name.endswith(".tmp"):
+                    continue
+                resolved = str(path.resolve())
+                if resolved in seen_paths:
+                    continue
+                seen_paths.add(resolved)
+                paths.append(path)
+
+        codes: list[str] = []
+        seen_codes: set[str] = set()
+        raw_tokens = 0
+        invalid_skipped = 0
+        files_read = 0
+
+        def add_raw(raw: object) -> None:
+            nonlocal raw_tokens, invalid_skipped
+            text = str(raw or "").strip()
+            if not text or text.startswith("#") or text.startswith("{"):
+                return
+            token = text.split("|", maxsplit=1)[0].split(",", maxsplit=1)[0].strip()
+            if not token:
+                return
+            raw_tokens += 1
+            norm = normalize_identifier(token)
+            if norm is None or norm in seen_codes:
+                if norm is None:
+                    invalid_skipped += 1
+                return
+            seen_codes.add(norm)
+            codes.append(norm)
+
+        import csv
+
+        for path in paths:
+            try:
                 if path.suffix.lower() == ".csv":
-                    lines: list[str] = []
+                    with path.open(encoding="utf-8", errors="replace", newline="") as handle:
+                        reader = csv.reader(handle)
+                        header = next(reader, None)
+                        if header is None:
+                            continue
+                        files_read += 1
+                        header_low = [h.strip().lower().lstrip("\ufeff") for h in header]
+                        col = next(
+                            (
+                                i for i, h in enumerate(header_low)
+                                if h in {"isbn13", "isbn", "isbn10", "ean", "ean13", "identifier", "code", "barcode", "gtin"}
+                            ),
+                            0,
+                        )
+                        for row in reader:
+                            if col < len(row):
+                                add_raw(row[col])
+                else:
+                    files_read += 1
                     with path.open(encoding="utf-8", errors="replace") as handle:
-                        header = handle.readline().strip().split(",")
-                        index = 0
-                        for i, column in enumerate(header):
-                            if column.strip().lower() in {"isbn", "isbn13", "isbn10", "ean", "ean13"}:
-                                index = i
-                                break
                         for line in handle:
-                            parts = line.strip().split(",")
-                            if len(parts) <= index:
-                                continue
-                            value = parts[index].strip().strip('"')
-                            if value:
-                                lines.append(value)
-                    return "\n".join(lines)
-                return path.read_text(encoding="utf-8", errors="replace")
-        raise DashboardError("File candidati non trovato", status=404)
+                            add_raw(line)
+            except OSError:
+                continue
+
+        content = "\n".join(codes) + ("\n" if codes else "")
+        return {
+            "content": content,
+            "count": len(codes),
+            "unique_codes": len(codes),
+            "files_read": files_read,
+            "raw_tokens": raw_tokens,
+            "invalid_skipped": invalid_skipped,
+        }
 
 
 __all__ = ["CREDENTIALS", "DashboardError", "DashboardService"]

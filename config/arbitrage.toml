@@ -204,7 +204,11 @@ max_retries = 3
 retry_backoff = 2.0
 min_delay = 0.6
 max_delay = 1.4
-# category = "37"  # opzionale: 37 = Libri/Riviste
+# WARNING: this category filter is GLOBAL (shared by books, games/media and
+# discovery). Do NOT set it globally just for books: the books pipeline already
+# uses category "38" (Libri e Riviste, verified on Hades; NOT "37") and ISBN-only
+# search by default. Keep commented unless overriding for all markets knowingly.
+# category = "38"  # 38 = Books/Magazines (37 is NOT books)
 shippable_only = false
 
 [business]

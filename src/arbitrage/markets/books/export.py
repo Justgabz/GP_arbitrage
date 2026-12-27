@@ -208,6 +208,36 @@ def export_market(database: MarketDatabase, output_dir: str | Path) -> dict[str,
     return paths
 
 
+def write_annunci_campione(
+    records: Iterable[dict[str, Any]], output_path: str | Path
+) -> int:
+    """Scrive ``annunci_campione.json`` a partire dalle opportunità.
+
+    Ogni riga riassume un annuncio: URL, identificatore del target, titolo del
+    target e valutazione Momox come numero. Il file è un elenco piatto ordinato
+    per identificatore e URL, pensato per l'analisi degli annunci raccolti.
+    Restituisce il numero di righe scritte.
+    """
+    rows: list[dict[str, Any]] = []
+    for record in records:
+        url = record.get("url")
+        identifier = record.get("identifier")
+        price = _decimal_or_none(record.get("buyback_price"))
+        if not url or not identifier or price is None:
+            continue
+        rows.append(
+            {
+                "url": url,
+                "isbn_target": identifier,
+                "titolo_target": str(record.get("title") or "").strip(),
+                "valutazione_momox": float(price),
+            }
+        )
+    rows.sort(key=lambda row: (str(row["isbn_target"]), str(row["url"])))
+    _write_json(Path(output_path), rows)
+    return len(rows)
+
+
 def _write_json(path: Path, payload: Any) -> None:
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     _atomic_write(path, text)

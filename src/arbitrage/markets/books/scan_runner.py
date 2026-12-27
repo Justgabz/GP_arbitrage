@@ -130,9 +130,18 @@ def _scrapers(config: Config, requested: list[str] | None) -> dict[str, Any]:
                 request_delay=settings.vinted.request_delay,
             )
         elif name == "subito" and (requested is not None or settings.subito.enabled):
-            from arbitrage.integrations.marketplaces.subito import SubitoBrowseScraper
+            from arbitrage.integrations.marketplaces.subito import (
+                BOOKS_CATEGORY_ID,
+                SubitoBrowseScraper,
+            )
 
-            scrapers["subito"] = SubitoBrowseScraper.from_settings(settings.subito)
+            # Mercato libri: ricerca rigorosa solo per ISBN e categoria libri (38),
+            # senza imporre la categoria globalmente agli altri mercati (giochi/media).
+            scrapers["subito"] = SubitoBrowseScraper.from_settings(
+                settings.subito,
+                isbn_only=True,
+                default_category=BOOKS_CATEGORY_ID,
+            )
     return scrapers
 
 

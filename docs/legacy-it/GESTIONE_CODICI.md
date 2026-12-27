@@ -27,6 +27,34 @@ stato, con un motivo.
 | Vinted (ISBN) | `arbitrage harvest vinted` | `data/estrazione_libri/isbn_potenziali.txt` | sì, a ogni codice nuovo (`harvest:vinted`) | solo in `--mode evaluate` |
 | Cataloghi Simone / Open Library | `arbitrage harvest catalogs` | `data/estrazione_libri/isbn_potenziali.{csv,txt}` | sì, a ogni export (`harvest:catalogs`) | no |
 | Import storici | `arbitrage codes sync` | `data/legacy/estrazione_libri/*` | sì (`file:...`) | `valuations` importate da `momox_results.json` |
+| **Google Books (nuovo)** | `arbitrage harvest googlebooks` | `data/candidates/books/googlebooks.txt` | sì, in batch (`harvest:googlebooks`) | `harvest_candidates` (solo nuovi ISBN, `source` altrui mai sovrascritta) |
+| **MusicBrainz (nuovo)** | `arbitrage harvest musicbrainz` | `data/candidates/{cd,vinyl}/musicbrainz.txt` | sì, in batch (`harvest:musicbrainz`) | `harvest_candidates` per formato CD/vinile |
+| **eBay GTIN (nuovo)** | `arbitrage harvest ebay` | `data/candidates/<mercato>/ebay.txt` | sì, in batch (`harvest:ebay`) | `harvest_candidates` con prezzo annuncio eBay in `list_price` |
+| **Medimops nicchie (nuovo)** | `arbitrage harvest medimops-niche` | `data/candidates/<mercato>/medimops_niche.txt` | sì (`harvest:medimops_niche`) | `harvest_candidates` + skip URL già scaricati |
+| **Batch multi-fonte** | `arbitrage harvest nuove-fonti` | `data/candidates/harvest_batch_new_codes.txt` | da ciascuna fonte | file unico pronto per `arbitrage scan` |
+
+### Scan unificato prodotti Momox (`scan` e `legacy scan` sono la stessa cosa)
+
+Da questa riforma `arbitrage scan` e `arbitrage legacy scan` puntano allo stesso motore
+unificato (`markets/product_scan.py`) che cerca **prodotti in generale che Momox compra**:
+
+- **Fase A (quotazione Momox globale):** deduplica i codici (ISBN-10/13, EAN, UPC), riusa le
+  valutazioni già presenti in **qualsiasi** DB mercato (niente doppie chiamate Momox), salta i
+  `discarded` del registro, usa un solo `MomoxClient` con circuit breaker su HTTP 403/429 e
+  instrada per `item_type` reale di Momox (`book`→`books`, `game`→`games`, `dvd`→`dvd`,
+  `cd`→`cd`, vinili espliciti→`vinyl`; i vinili che Momox etichetta `cd` finiscono su `cd` e
+  vengono quindi effettivamente cercati). Nuovi `item_type` sconosciuti vengono elencati in
+  `new_item_types` e salvati in `data/exports/unified_scan_last.json`.
+- **Fase B (ricerca annunci per mercato):** scrive ogni valutazione **solo nel DB del mercato
+  coerente**, applica soglia `min_buyback_price` e `BookRules` di quel mercato e cerca su
+  Subito per codice esatto (`isbn_only`), eBay per parametro `gtin` esatto e Vinted limitato a
+  `limit`. Di default l'output contiene **solo annunci trovati nella run corrente** sui
+  marketplace richiesti (non vecchi listing sporchi di altri scrapers).
+- `arbitrage legacy scan` resta alias identico (`handler` condiviso); `media scan` e `scan2`
+  restano disponibili per compatibilità.
+- File unici di nuovi codici prodotti dagli harvester nuovi:
+  `data/candidates/harvest_latest_new_codes.txt` (ultima fonte) e
+  `data/candidates/harvest_batch_new_codes.txt` (batch multi-fonte).
 
 I file grezzi **restano**: la deduplica di Vinted e dei cataloghi li legge ancora.
 Il registro viene aggiornato in parallelo, quindi i due livelli non divergono.

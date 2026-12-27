@@ -9,6 +9,8 @@ from __future__ import annotations
 import base64
 import logging
 import os
+import re
+import urllib.parse
 from decimal import Decimal, InvalidOperation
 from typing import Any, Callable
 
@@ -222,6 +224,179 @@ class EbayBrowseScraper(MarketplaceScraper):
             require_isbn=False,
         )
 
+    def _api_get_json(self, url: str, *, params: dict[str, Any]) -> dict[str, Any] | None:
+        """GET autenticato con refresh token su 401 e retry/backoff su 429/5xx."""
+        if not self.client_id or not self.client_secret:
+            raise EbayConfigurationError(
+                "Imposta EBAY_CLIENT_ID e EBAY_CLIENT_SECRET per usare eBay Browse API."
+            )
+        if self._access_token is None:
+            self._access_token = self._get_access_token()
+
+        retriable = {429, 500, 502, 503, 504}
+        last_error = "errore sconosciuto"
+        for attempt in range(1, 4):
+            response = self.request(
+                "GET",
+                url,
+                params=params,
+                headers={
+                    "Authorization": f"Bearer {self._access_token}",
+                    "X-EBAY-C-MARKETPLACE-ID": self.marketplace_id,
+                },
+            )
+            status = response.status_code
+            if status == 401 and attempt == 1:
+                self._access_token = self._get_access_token()
+                continue
+            if status == 404:
+                return None
+            if status in retriable:
+                last_error = f"HTTP {status}"
+                if attempt < 3:
+                    retry_after = response.headers.get("Retry-After")
+                    try:
+                        wait = float(retry_after) if retry_after else 0.0
+                    except (TypeError, ValueError):
+                        wait = 0.0
+                    self._sleep(max(min(30.0, 2.0**attempt), min(30.0, wait)) + 0.2)
+                    continue
+            response.raise_for_status()
+            return response.json()
+        raise MarketplaceError(f"eBay API non disponibile dopo 3 tentativi ({last_error})")
+
+    def search_raw_summaries(
+        self,
+        *,
+        query: str | None = None,
+        gtin: str | None = None,
+        category_ids: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        sort: str | None = "newlyListed",
+        condition: str | None = "USED",
+        buying_options: tuple[str, ...] = ("FIXED_PRICE",),
+    ) -> list[dict[str, Any]]:
+        """Ritorna gli ``itemSummaries`` grezzi con filtri eBay validi.
+
+        Corregge tre bug storici di ``search``: nessun ``sort=bestMatch`` invalido
+        (bestMatch = ``sort=None``), ``priceCurrency`` solo insieme a un filtro
+        ``price`` e condizioni valide (``USED``/``NEW``/``UNSPECIFIED`` oppure
+        ``conditionIds`` se passata stringa numerica con pipe).
+        Per ``gtin`` non viene inviato ``q`` (incompatibili in Browse API).
+        """
+        normalized_gtin = normalize_identifier(gtin) if gtin else None
+        clean_query = (query or "").strip() or None
+        if normalized_gtin:
+            clean_query = None  # gtin e q non si combinano
+
+        filters: list[str] = []
+        if min_price is not None or max_price is not None:
+            low = "0" if min_price is None else f"{min_price:g}"
+            high = "" if max_price is None else f"{max_price:g}"
+            filters.append(f"price:[{low}..{high}]")
+            filters.append("priceCurrency:EUR")
+        if buying_options:
+            filters.append(f"buyingOptions:{{{'|'.join(buying_options)}}}")
+        if condition:
+            cond = condition.strip()
+            if cond.upper() in {"USED", "NEW", "UNSPECIFIED"}:
+                filters.append(f"conditions:{{{cond.upper()}}}")
+            elif re.fullmatch(r"\d+(\|\d+)*", cond):
+                filters.append(f"conditionIds:{{{cond}}}")
+
+        valid_sort = {None, "price", "-price", "newlyListed", "endingSoonest"}
+        use_sort = sort if sort in valid_sort else None
+        params: dict[str, Any] = {
+            "limit": max(1, min(int(limit), 200)),
+            "offset": max(0, int(offset)),
+            "fieldgroups": "EXTENDED",
+        }
+        if filters:
+            params["filter"] = ",".join(filters)
+        if clean_query:
+            params["q"] = clean_query
+        elif normalized_gtin:
+            params["gtin"] = normalized_gtin
+        if category_ids and not normalized_gtin:
+            params["category_ids"] = category_ids
+        elif category_ids and normalized_gtin:
+            # Con gtin le categorie L1 sono vietate; il chiamante puo' comunque passare leaf.
+            params["category_ids"] = category_ids
+        if use_sort:
+            params["sort"] = use_sort
+
+        data = self._api_get_json(self.search_url, params=params)
+        return list((data or {}).get("itemSummaries") or [])
+
+    def search_by_gtin(
+        self,
+        identifier: str,
+        limit: int = 50,
+        *,
+        min_price: float | None = None,
+        condition: str | None = "USED",
+    ) -> list[Listing]:
+        """Cerca su eBay per GTIN esatto (matching server-side eBay sul prodotto)."""
+        normalized = normalize_identifier(identifier)
+        if normalized is None or limit <= 0:
+            return []
+        target = max(1, int(limit))
+        listings: list[Listing] = []
+        seen: set[str] = set()
+        page_size = min(target, 100)
+        offset = 0
+        while len(listings) < target:
+            batch = self.search_raw_summaries(
+                gtin=normalized,
+                limit=min(page_size, target - len(listings)) if offset == 0 else page_size,
+                offset=offset,
+                min_price=min_price,
+                sort="price",
+                condition=condition,
+            )
+            if not batch:
+                break
+            for item in batch:
+                item_id = str(item.get("itemId") or "")
+                if item_id and item_id in seen:
+                    continue
+                if item_id:
+                    seen.add(item_id)
+                price = _decimal_at((item.get("price") or {}).get("value"))
+                if price is None or price <= 0:
+                    continue
+                try:
+                    listings.append(
+                        Listing(
+                            title=str(item.get("title") or "Annuncio eBay"),
+                            url=str(item.get("itemWebUrl") or ""),
+                            price=price,
+                            currency=str((item.get("price") or {}).get("currency") or "EUR"),
+                            identifier=normalized,
+                            shipping_cost=_shipping_cost(item.get("shippingOptions") or []),
+                            marketplace=self.marketplace_name,
+                        )
+                    )
+                except (KeyError, ValueError):
+                    continue
+            offset += len(batch)
+            if len(batch) < page_size or len(listings) >= target:
+                break
+        return listings[:target]
+
+    def get_item_gtins(self, item_id: str) -> list[str]:
+        """Legge i GTIN reali di un annuncio con ``getItem`` (fieldgroups=PRODUCT)."""
+        if not item_id:
+            return []
+        quoted = urllib.parse.quote(str(item_id), safe="")
+        data = self._api_get_json(
+            f"{self.item_url}/{quoted}", params={"fieldgroups": "PRODUCT"}
+        )
+        return extract_gtins_from_detail(data or {})
+
     def _fetch_isbn_with_fallback(
         self,
         item_id: str,
@@ -350,3 +525,167 @@ def _shipping_cost(options: list[dict[str, Any]]) -> Decimal | None:
         if (price := _decimal_at(option.get("shippingCost", {}).get("value"))) is not None
     ]
     return min(costs) if costs else None
+
+
+# ---------------------------------------------------------------------------
+# Estrazione GTIN reali (EAN/UPC/ISBN) per harvesting e ricerca esatta per GTIN.
+# Aggiunti senza modificare i metodi storici ``search`` e ``find``.
+# ---------------------------------------------------------------------------
+
+_GTIN_ASPECT_NAMES = frozenset(
+    {
+        "ean",
+        "ean / upc",
+        "ean/upc",
+        "ean upc",
+        "upc",
+        "gtin",
+        "isbn",
+        "isbn-10",
+        "isbn-13",
+        "isbn 10",
+        "isbn 13",
+        "isbn10",
+        "isbn13",
+        "codice a barre",
+        "codice ean",
+        "barcode",
+        "bar code",
+    }
+)
+_KEYWORD_GTIN_RE = re.compile(
+    r"(?:\b(?:ean|upc|gtin|isbn(?:[-\s]?(?:10|13))?|barcode)\b)\D{0,12}"
+    r"(\d[\d\s-]{6,20}[\dXx])(?!\d)",
+    re.IGNORECASE,
+)
+_BARE_DIGITS_RE = re.compile(r"(?<![\d\w])(?:\d[\s-]?){7,12}[\dXx]?(?![\d\w])")
+
+
+def normalize_gtin_candidate(value: Any) -> str | None:
+    """Normalizza un GTIN/EAN/UPC/ISBN scartando placeholder e zeri fittizi."""
+    if value is None:
+        return None
+    text = str(value).strip().upper()
+    if not text or text in {"N/A", "NA", "NONE", "NULL", "-", "DOES NOT APPLY"}:
+        return None
+    normalized = normalize_identifier(text)
+    if normalized is None:
+        return None
+    digits = re.sub(r"\D", "", normalized)
+    if digits and set(digits) == {"0"}:
+        return None
+    return normalized
+
+
+def _gtins_from_text(text: str) -> list[str]:
+    found: list[str] = []
+    for isbn in find_isbns(text):
+        norm = normalize_gtin_candidate(isbn)
+        if norm and norm not in found:
+            found.append(norm)
+    for match in _KEYWORD_GTIN_RE.finditer(text):
+        norm = normalize_gtin_candidate(match.group(1))
+        if norm and norm not in found:
+            found.append(norm)
+    for raw in _BARE_DIGITS_RE.findall(text):
+        digits = re.sub(r"\D", "", raw)
+        if len(digits) in (12, 13):
+            norm = normalize_gtin_candidate(digits)
+            if norm and norm not in found:
+                found.append(norm)
+    return found
+
+
+def _aspect_pairs(raw: Any) -> list[tuple[str, list[str]]]:
+    """Supporta sia ``name``/``value`` sia ``localizedName``/``localizedValues``."""
+    pairs: list[tuple[str, list[str]]] = []
+    if isinstance(raw, dict):
+        name = raw.get("name") or raw.get("localizedName") or ""
+        values = raw.get("value") if "value" in raw else raw.get("localizedValues")
+        if isinstance(values, str):
+            values = [values]
+        elif not isinstance(values, list):
+            values = []
+        pairs.append((str(name).strip().casefold(), [str(v) for v in values if v is not None]))
+    return pairs
+
+
+def extract_gtins_from_summary(summary: dict[str, Any]) -> list[str]:
+    """Livello 1 (nessuna chiamata extra): solo titolo, shortDescription e aspect."""
+    if not isinstance(summary, dict):
+        return []
+    found: list[str] = []
+    for gtin in summary.get("gtins") or []:
+        norm = normalize_gtin_candidate(gtin)
+        if norm and norm not in found:
+            found.append(norm)
+    chunks = [str(summary.get("title") or ""), str(summary.get("shortDescription") or "")]
+    for pair in summary.get("itemSpecifics") or []:
+        for name, values in _aspect_pairs(pair):
+            if name in _GTIN_ASPECT_NAMES:
+                chunks.extend(values)
+    for text in chunks:
+        for norm in _gtins_from_text(text):
+            if norm not in found:
+                found.append(norm)
+    return found
+
+
+def extract_gtins_from_detail(detail: dict[str, Any]) -> list[str]:
+    """Livello 2: estrae i GTIN dal JSON ``getItem`` (campo gtin, product, aspect)."""
+    if not isinstance(detail, dict):
+        return []
+    found: list[str] = []
+
+    def _push(raw: Any) -> None:
+        norm = normalize_gtin_candidate(raw)
+        if norm and norm not in found:
+            found.append(norm)
+
+    _push(detail.get("gtin"))
+    product = detail.get("product") if isinstance(detail.get("product"), dict) else {}
+    for gtin in product.get("gtins") or []:
+        _push(gtin)
+
+    for container in product.get("additionalProductIdentities") or []:
+        if not isinstance(container, dict):
+            continue
+        entries = container.get("productIdentity") or []
+        if isinstance(entries, dict):
+            entries = [entries]
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            id_type = str(entry.get("identifierType") or "").strip().upper()
+            if id_type in {"GTIN", "EAN", "UPC", "ISBN"} or not id_type:
+                _push(entry.get("identifierValue"))
+
+    aspect_chunks: list[str] = []
+    for raw in detail.get("localizedAspects") or []:
+        for name, values in _aspect_pairs(raw):
+            if name in _GTIN_ASPECT_NAMES:
+                aspect_chunks.extend(values)
+    aspect_groups = product.get("aspectGroups") or []
+    for group in aspect_groups:
+        if not isinstance(group, dict):
+            continue
+        for raw in group.get("aspect") or group.get("aspects") or []:
+            for name, values in _aspect_pairs(raw):
+                if name in _GTIN_ASPECT_NAMES:
+                    aspect_chunks.extend(values)
+
+    for value in aspect_chunks:
+        for norm in _gtins_from_text(str(value)):
+            if norm not in found:
+                found.append(norm)
+    # Se trovato nei campi strutturati non serve il testo libero.
+    if found:
+        return found
+
+    text = " ".join(
+        str(detail.get(k) or "") for k in ("title", "shortDescription")
+    )
+    for norm in _gtins_from_text(text):
+        if norm not in found:
+            found.append(norm)
+    return found

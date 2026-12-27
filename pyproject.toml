@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arbitrage-business"
-version = "0.1.0"
-description = "Strumenti locali per arbitraggio librario e analisi del business"
+version = "0.2.0"
+description = "Local Momox buyback arbitrage research platform with multi-source GTIN harvesting, marketplace scanning, LLM listing filter and business ledger"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+llm = ["google-genai>=1.0"]
 
 [project.scripts]
 arbitrage = "arbitrage.cli.__main__:main"
@@ -34,5 +35,5 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = [
-  "live: test che richiedono rete e credenziali; disabilitati per default",
+  "live: tests that require network access and real credentials; disabled by default",
 ]

@@ -61,7 +61,7 @@ database = "{root}/data/business/legacy.db"
 
 def _config(tmp_path: Path):
     path = tmp_path / "arbitrage.toml"
-    path.write_text(ISOLATED.format(root=tmp_path), encoding="utf-8")
+    path.write_text(ISOLATED.format(root=tmp_path.as_posix()), encoding="utf-8")
     return load_config(path)
 
 
@@ -113,9 +113,10 @@ def test_isolated_config_resolves_business_database_per_market(tmp_path):
 
 
 def test_isolated_config_requires_every_business_database(tmp_path):
-    body = ISOLATED.format(root=tmp_path)
+    root = tmp_path.as_posix()
+    body = ISOLATED.format(root=root)
     body = body.replace(
-        f'business_database = "{tmp_path}/data/business/cd.db"\n', ""
+        f'business_database = "{root}/data/business/cd.db"\n', ""
     )
     path = tmp_path / "incomplete.toml"
     path.write_text(body, encoding="utf-8")
@@ -125,14 +126,15 @@ def test_isolated_config_requires_every_business_database(tmp_path):
 
 
 def test_media_market_cannot_share_the_global_business_database(tmp_path):
-    body = ISOLATED.format(root=tmp_path)
+    root = tmp_path.as_posix()
+    body = ISOLATED.format(root=root)
     body = body.replace(
-        f'business_database = "{tmp_path}/data/business/books.db"',
-        f'business_database = "{tmp_path}/data/business/legacy.db"',
+        f'business_database = "{root}/data/business/books.db"',
+        f'business_database = "{root}/data/business/legacy.db"',
     )
     body = body.replace(
-        f'business_database = "{tmp_path}/data/business/cd.db"',
-        f'business_database = "{tmp_path}/data/business/legacy.db"',
+        f'business_database = "{root}/data/business/cd.db"',
+        f'business_database = "{root}/data/business/legacy.db"',
     )
     path = tmp_path / "shared.toml"
     path.write_text(body, encoding="utf-8")
@@ -142,7 +144,7 @@ def test_media_market_cannot_share_the_global_business_database(tmp_path):
 
 
 def test_media_market_requires_media_settings(tmp_path):
-    body = ISOLATED.format(root=tmp_path)
+    body = ISOLATED.format(root=tmp_path.as_posix())
     body = body.replace('[markets.cd.media]\nitem_types = ["cd"]', "# media assente\n#")
     path = tmp_path / "no-media.toml"
     path.write_text(body, encoding="utf-8")

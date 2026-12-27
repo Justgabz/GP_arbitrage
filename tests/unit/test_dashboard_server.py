@@ -44,7 +44,7 @@ database = "{root}/data/business.db"
 
 def _config(tmp_path: Path):
     path = tmp_path / "arbitrage.toml"
-    path.write_text(BASE.format(root=tmp_path), encoding="utf-8")
+    path.write_text(BASE.format(root=tmp_path.as_posix()), encoding="utf-8")
     return path, load_config(path)
 
 

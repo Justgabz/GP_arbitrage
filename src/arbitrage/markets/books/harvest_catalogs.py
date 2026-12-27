@@ -455,24 +455,21 @@ def _read_existing_books() -> dict[str, Book]:
             if not reader.fieldnames or "isbn13" not in reader.fieldnames:
                 raise ValueError(f"Colonna 'isbn13' mancante in {CSV_OUTPUT}")
             for row in reader:
-                isbn = normalize_isbn(row.get("isbn13") or "")
+                # Usa solo il campo ISBN (tollerante a spazi/hyphen o '| titolo').
+                raw_col = str(row.get("isbn13") or "").split("|", maxsplit=1)[0]
+                isbn = normalize_isbn(raw_col)
                 if not isbn or isbn in existing:
                     continue
                 raw_price = (row.get("prezzo_listino") or "").strip()
                 try:
                     price = float(raw_price) if raw_price else None
-                except ValueError as exc:
-                    raise ValueError(
-                        f"Prezzo non valido per ISBN {isbn} in {CSV_OUTPUT}: {raw_price}"
-                    ) from exc
+                except ValueError:
+                    price = None
                 raw_page_count = (row.get("pagine") or "").strip()
                 try:
                     page_count = int(raw_page_count) if raw_page_count else None
-                except ValueError as exc:
-                    raise ValueError(
-                        f"Numero di pagine non valido per ISBN {isbn} in "
-                        f"{CSV_OUTPUT}: {raw_page_count}"
-                    ) from exc
+                except ValueError:
+                    page_count = None
                 existing[isbn] = Book(
                     isbn13=isbn,
                     title=(row.get("titolo") or "").strip(),
@@ -483,13 +480,23 @@ def _read_existing_books() -> dict[str, Book]:
                 )
 
     if TXT_OUTPUT.is_file():
-        with TXT_OUTPUT.open(encoding="utf-8") as source:
-            for line in source:
-                isbn = normalize_isbn(line.strip())
+        with TXT_OUTPUT.open(encoding="utf-8", errors="ignore") as source:
+            for raw_line in source:
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                # Righe nel formato 'ISBN | Titolo' (scritte da harvest vinted):
+                # valida SOLO la parte ISBN, altrimenti i numeri del titolo/anno
+                # si concatenano all'ISBN e la linea viene persa all'export!
+                if "|" in line:
+                    raw_code, raw_title = line.split("|", maxsplit=1)
+                else:
+                    raw_code, raw_title = line, ""
+                isbn = normalize_isbn(raw_code)
                 if isbn and isbn not in existing:
                     existing[isbn] = Book(
                         isbn13=isbn,
-                        title="",
+                        title=raw_title.strip(),
                         publisher="",
                         list_price=None,
                         source_url="",
@@ -803,9 +810,17 @@ def build_candidates(
 # ------------------------------------------------------------
 
 def export(books: list[Book], announce: bool = True) -> None:
-    unique_books: dict[str, Book] = {}
+    # Non-distruttivo: include sempre i codici gia' presenti su disco (TXT o CSV)
+    # cosi' anche una lista parziale non puo' cancellare ISBN raccolti da altre
+    # fonti (es. Vinted) o da run precedenti.
+    unique_books: dict[str, Book] = dict(_read_existing_books())
     for book in books:
-        unique_books.setdefault(book.isbn13, book)
+        isbn = normalize_isbn(getattr(book, "isbn13", "") or "")
+        if isbn and isbn not in unique_books:
+            unique_books[isbn] = book
+        elif isbn and (not unique_books[isbn].title and book.title):
+            # Arricchisci metadati mancanti senza mai togliere un codice.
+            unique_books[isbn] = book
     ranked_books = _rank_books(unique_books)
 
     temporary_paths: list[tuple[Path, Path]] = []
@@ -845,7 +860,9 @@ def export(books: list[Book], announce: bool = True) -> None:
                         ])
                 else:
                     for book in ranked_books:
-                        temporary_file.write(f"{book.isbn13}\n")
+                        title = " ".join(str(book.title or "").replace("|", "/").split())
+                        line = f"{book.isbn13} | {title}\n" if title else f"{book.isbn13}\n"
+                        temporary_file.write(line)
 
         for temporary_path, output_path in temporary_paths:
             os.replace(temporary_path, output_path)

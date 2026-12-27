@@ -52,7 +52,7 @@ shippable_only = true
 
 def _config(tmp_path: Path):
     path = tmp_path / "arbitrage.toml"
-    path.write_text(TOML.format(root=tmp_path), encoding="utf-8")
+    path.write_text(TOML.format(root=tmp_path.as_posix()), encoding="utf-8")
     return load_config(path)
 
 
@@ -120,3 +120,27 @@ def test_cli_parsers_accept_subito_scraper():
     assert books.scrapers == ["subito"]
     assert media.scrapers == ["subito"]
     assert discovery.scrapers == ["subito"]
+
+
+def test_books_subito_is_isbn_only_38_while_games_media_discovery_unchanged(tmp_path):
+    # Config senza category globale impostata: solo il mercato libri deve usare
+    # isbn_only + categoria libri "38", mentre giochi/media/discovery restano larghi.
+    clean_toml = TOML.replace('category = "37"\n', "")
+    path = tmp_path / "arbitrage-clean.toml"
+    path.write_text(clean_toml.format(root=tmp_path.as_posix()), encoding="utf-8")
+    config = load_config(path)
+
+    books_cli_scraper = books_cli._scrapers(config, ["subito"])["subito"]
+    books_runner_scraper = books_runner._scrapers(config, ["subito"])["subito"]
+    games_media_scraper = media_runner.build_scrapers(config, "games")["subito"]
+    games_discovery_scraper = discovery_runner.build_scrapers(
+        config, "games"
+    )["subito"]
+
+    for adapter in (books_cli_scraper, books_runner_scraper):
+        assert adapter.isbn_only is True
+        assert adapter.category == "38"
+
+    for adapter in (games_media_scraper, games_discovery_scraper):
+        assert adapter.isbn_only is False
+        assert adapter.category is None

@@ -60,7 +60,7 @@ database = "{root}/data/business.db"
 
 def _config(tmp_path: Path):
     path = tmp_path / "arbitrage.toml"
-    path.write_text(BASE.format(root=tmp_path), encoding="utf-8")
+    path.write_text(BASE.format(root=tmp_path.as_posix()), encoding="utf-8")
     return path, load_config(path)
 
 
@@ -237,12 +237,21 @@ def test_opportunities_filter_by_marketplace_margin_and_limit(tmp_path):
 
     limited = service.opportunities("books", limit=1)
     assert limited["total"] == 3
+    assert limited["offset"] == 0
     assert len(limited["records"]) == 1
+
+    paged = [
+        service.opportunities("books", limit=1, offset=start)["records"][0]["url"]
+        for start in range(every["total"])
+    ]
+    assert len(set(paged)) == every["total"]
 
     with pytest.raises(DashboardError, match="margine"):
         service.opportunities("books", min_margin="non-un-numero")
     with pytest.raises(DashboardError, match="limite"):
         service.opportunities("books", limit="0")
+    with pytest.raises(DashboardError, match="offset"):
+        service.opportunities("books", offset="-1")
 
 
 def test_valuations_list_all_statuses_and_filters(tmp_path):
@@ -266,8 +275,15 @@ def test_valuations_list_all_statuses_and_filters(tmp_path):
 
     offers = service.valuations("books", status="OFFER", limit=1)
     assert offers["total"] == 2
+    assert offers["offset"] == 0
     assert len(offers["records"]) == 1
     assert offers["records"][0]["identifier"] == "9788821457111"
+
+    paged = [
+        service.valuations("books", limit=1, offset=start)["records"][0]["identifier"]
+        for start in range(every["total"])
+    ]
+    assert len(set(paged)) == every["total"]
 
     missing = service.valuations("games")
     assert missing["exists"] is False
@@ -277,6 +293,8 @@ def test_valuations_list_all_statuses_and_filters(tmp_path):
         service.valuations("books", status="sconosciuto")
     with pytest.raises(DashboardError, match="limite"):
         service.valuations("books", limit="0")
+    with pytest.raises(DashboardError, match="offset"):
+        service.valuations("books", offset="-1")
 
 
 def test_business_register_filters_by_market_and_channel(tmp_path):

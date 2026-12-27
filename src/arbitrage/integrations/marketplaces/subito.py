@@ -26,6 +26,23 @@ logger = logging.getLogger(__name__)
 
 TitleResolver = Callable[[str], Optional[str]]
 
+# ID categoria Subito verificato via API Hades: Libri e Riviste = "38".
+# (Attenzione: "37" NON e' Libri, restituisce ad es. Elettrodomestici.)
+BOOKS_CATEGORY_ID = "38"
+
+# Hades restituisce al massimo 100 annunci per pagina anche se si passa lim=200.
+MAX_PAGE_SIZE = 100
+
+# Parole vuote che non devono mai chiudere (o costituire) una query di ricerca:
+# query come "Fondamenti di" producono su Hades quasi il 100% di risultati casuali.
+STOPWORDS_QUERY = frozenset(
+    {
+        "di", "del", "dello", "della", "dei", "degli", "delle", "da", "dal", "dalla",
+        "in", "nel", "nella", "per", "col", "con", "su", "sul", "a", "al", "alla",
+        "e", "ed", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    }
+)
+
 
 @dataclass(frozen=True)
 class SubitoListing:
@@ -55,7 +72,7 @@ class SubitoScraperConfig:
     min_delay: float = 0.6
     max_delay: float = 1.4
     max_query_words: int = 5
-    min_query_words: int = 2
+    min_query_words: int = 3
     default_sort: str = "priceasc"
     proxy: Optional[str] = None
 
@@ -133,7 +150,13 @@ class SubitoScraper:
 
         candidates: list[str] = []
         for count in range(upper, lower - 1, -1):
-            query = " ".join(words[:count])
+            subset = words[:count]
+            # Mai query composte solo da connettivi o che terminano con un connettivo.
+            if not subset or subset[-1].lower() in STOPWORDS_QUERY:
+                continue
+            if sum(1 for w in subset if w.lower() not in STOPWORDS_QUERY) < 2:
+                continue
+            query = " ".join(subset)
             if query and query not in candidates:
                 candidates.append(query)
         return candidates
@@ -161,8 +184,9 @@ class SubitoScraper:
         params = {
             "q": query,
             "t": "s",
-            "lim": limit,
-            "start": start,
+            # Hades tronca comunque a 100: rendiamolo esplicito.
+            "lim": max(1, min(int(limit), MAX_PAGE_SIZE)),
+            "start": max(0, int(start)),
             "sort": sort or self.config.default_sort,
         }
         if category:
@@ -214,13 +238,31 @@ class SubitoScraper:
         payload: dict,
         matched_query: str,
         shippable_only: bool = False,
+        category: Optional[str] = None,
     ) -> list[SubitoListing]:
         listings: list[SubitoListing] = []
 
         for ad in payload.get("ads", []):
+            if not isinstance(ad, dict):
+                continue
             title = ad.get("subject", "").strip()
             if not title or not self._is_valid_listing(title):
                 continue
+
+            # Solo annunci in vendita ("s"): difesa se Hades inserisce suggerimenti.
+            ad_type = ad.get("type")
+            if isinstance(ad_type, dict):
+                type_key = str(ad_type.get("key") or "").strip().lower()
+                if type_key and type_key != "s":
+                    continue
+
+            # Difesa sul filtro categoria: se Hades restituisce suggerimenti fuori
+            # categoria (capita quando i risultati filtrati sono pochi), li scartiamo.
+            ad_category = ad.get("category")
+            if category is not None and isinstance(ad_category, dict):
+                cat_key = str(ad_category.get("key") or "").strip()
+                if cat_key and cat_key != str(category):
+                    continue
 
             price: Optional[float] = None
             shippable = False
@@ -233,12 +275,18 @@ class SubitoScraper:
 
                 if uri == "/price":
                     try:
-                        price = float(values[0].get("key"))
-                    except (TypeError, ValueError):
+                        raw_price = values[0].get("key")
+                        price = float(str(raw_price).replace(",", "."))
+                    except (TypeError, ValueError, IndexError):
                         price = None
                 elif uri == "/item_shippable":
                     shippable = values[0].get("key") == "1"
 
+            # Prezzi None (tipico dei Servizi/lezioni) e prezzi 0 (prezzo trattabile /
+            # placeholder) non sono libri acquistabili: non devono nemmeno far
+            # risultare "non vuota" una ricerca che altrimenti andrebbe in fallback.
+            if price is None or price <= 0:
+                continue
             if shippable_only and not shippable:
                 continue
 
@@ -278,12 +326,15 @@ class SubitoScraper:
             logger.debug("Subito tentativo %d/%d -> %r", index, len(queries), query)
             payload = self._fetch_page(
                 query=query,
-                limit=limit,
+                limit=min(max(int(limit), 1), MAX_PAGE_SIZE),
                 start=start,
                 category=category,
             )
             listings = self._parse_ads(
-                payload, matched_query=query, shippable_only=shippable_only
+                payload,
+                matched_query=query,
+                shippable_only=shippable_only,
+                category=category,
             )
             if listings:
                 return listings
@@ -330,15 +381,27 @@ class SubitoBrowseScraper:
         shippable_only: bool = False,
         title_resolver: Optional[TitleResolver] = None,
         scraper: Optional[SubitoScraper] = None,
+        isbn_only: bool = False,
     ) -> None:
         self.config = config or SubitoScraperConfig()
         self.category = category
         self.shippable_only = shippable_only
         self.title_resolver = title_resolver or resolve_title
         self._scraper = scraper
+        # Modalita' rigorosa (mercato libri): cerca SOLO il codice, mai il titolo.
+        # Hades indicizza anche il corpo annuncio, quindi trova l'ISBN anche quando
+        # il venditore non lo mette nel titolo. Default False per non alterare
+        # i mercati media/giochi/discovery che usano codici EAN non libri.
+        self.isbn_only = isbn_only
 
     @classmethod
-    def from_settings(cls, settings: Any) -> "SubitoBrowseScraper":
+    def from_settings(
+        cls,
+        settings: Any,
+        *,
+        isbn_only: bool = False,
+        default_category: Optional[str] = None,
+    ) -> "SubitoBrowseScraper":
         """Costruisce l'adapter da ``integrations.subito`` senza import circolari."""
         return cls(
             config=SubitoScraperConfig(
@@ -349,8 +412,9 @@ class SubitoBrowseScraper:
                 min_delay=settings.min_delay,
                 max_delay=settings.max_delay,
             ),
-            category=settings.category or None,
+            category=settings.category or (default_category if isbn_only else None),
             shippable_only=settings.shippable_only,
+            isbn_only=isbn_only,
         )
 
     @property
@@ -369,6 +433,18 @@ class SubitoBrowseScraper:
         if normalized is None or limit <= 0:
             return []
 
+        if self.isbn_only:
+            # Solo ricerca per ISBN, senza fallback testuale e senza risolvere il titolo.
+            # Per gli ISBN l'effettiva query e' proprio l'ISBN (matched_query == identifier).
+            results = self.scraper.search_by_query(
+                normalized,
+                limit=min(limit, MAX_PAGE_SIZE),
+                category=self.category,
+                shippable_only=self.shippable_only,
+                use_fallback=False,
+            )
+            return self._to_listings(results, normalized, limit)
+
         title = self.title_resolver(normalized)
         if not title or not title.strip():
             logger.info("Subito: nessun titolo risolto per %s", normalized)
@@ -376,7 +452,7 @@ class SubitoBrowseScraper:
 
         results = self.scraper.search_by_query(
             title,
-            limit=limit,
+            limit=min(limit, MAX_PAGE_SIZE),
             category=self.category,
             shippable_only=self.shippable_only,
         )
@@ -400,7 +476,7 @@ class SubitoBrowseScraper:
             price = Decimal(str(item.price))
         except (InvalidOperation, TypeError, ValueError):
             return None
-        if price < 0:
+        if price <= 0:
             return None
 
         try:
@@ -419,6 +495,7 @@ class SubitoBrowseScraper:
 
 
 __all__ = [
+    "BOOKS_CATEGORY_ID",
     "SubitoBrowseScraper",
     "SubitoListing",
     "SubitoScraper",

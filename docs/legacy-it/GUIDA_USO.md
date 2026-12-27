@@ -1,18 +1,19 @@
 # Guida d'uso
 
-## I due scan
+## Gli scan
 
-Esistono due pipeline distinte, gestibili anche dalla dashboard:
+Dal 26/12/2026 `scan` e `legacy scan` sono **unificati**: entrambi eseguono lo scan
+globale dei prodotti che Momox compra. `value` e `legacy value` restano dedicati
+alla valutazione libri.
 
 | Scan | Comando | Sorgente | Cosa fa |
 |---|---|---|---|
-| **Legacy** | `arbitrage legacy scan` (alias storico: `arbitrage scan`) | ~10.000 ISBN estratti dagli harvester storici | La pipeline libri originale, **invariata** |
-| **Discovery** | `arbitrage scan2` (alias: `arbitrage discovery`) | Cataloghi Medimops | Secondo scan generico per libri, CD, vinili, DVD e videogiochi |
+| **Globale prodotti Momox (default `scan`)** | `arbitrage scan` (alias identico: `arbitrage legacy scan`) | Qualsiasi lista mista di ISBN/EAN/UPC | Motore unificato: quota Momox una sola volta, instrada per `item_type` sui mercati giusti (libri, CD, DVD, giochi, vinili) con DB isolati |
+| **Classica singolo mercato (legacy)** | `arbitrage media scan <file> --market <m>` (o `legacy` mode in dashboard) | File per il mercato scelto | Motori storici `BooksPipeline`/`MediaPipeline` ancora disponibili |
+| **Discovery** | `arbitrage scan2` (alias: `arbitrage discovery`) | Cataloghi Medimops | Secondo scan generico (`MediaPipeline` per `discovery_settings`) |
 
-La pipeline legacy non è stata modificata: il gruppo `legacy` è solo un nome
-nuovo che richiama gli stessi handler di `value` e `scan`. I **libri di entrambi
-gli scan finiscono nello stesso `data/markets/books.db`**, senza database
-paralleli né duplicazioni.
+I libri continuano a finire in `data/markets/books.db` e gli altri tipi nei propri
+DB mercato (`cd.db`, `dvd.db`, `games.db`, `vinyl.db`), senza database paralleli.
 
 Il codice legacy è stato archiviato in `data/legacy/app/` (backup in
 `/tmp/opencode/backups/`); i suoi dati, credenziali e risultati sono stati
@@ -23,9 +24,10 @@ migrati nella nuova struttura. Le guide originali restano in
 # Crea tutti i database di mercato e i registri economici
 .venv/bin/arbitrage db init --all
 
-# SCAN LEGACY: libri, pipeline storica invariata
+# Valutazione libri Momox e SCAN GLOBALE prodotti Momox (legacy scan = scan)
 .venv/bin/arbitrage legacy value tests/datasets/books_baseline.txt
-.venv/bin/arbitrage legacy scan tests/datasets/books_baseline.txt
+.venv/bin/arbitrage scan data/candidates/harvest_batch_new_codes.txt
+.venv/bin/arbitrage legacy scan data/candidates/harvest_batch_new_codes.txt
 
 # SCAN DISCOVERY: libri presi da Medimops -> stesso books.db
 .venv/bin/arbitrage scan2 data/candidates/books/medimops.txt --market books

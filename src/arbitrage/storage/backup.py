@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
@@ -43,8 +44,8 @@ def backup_database(source: str | Path, destination: str | Path) -> Path:
     )
     os.close(fd)
     try:
-        with sqlite3.connect(source_path, timeout=30) as source_connection:
-            with sqlite3.connect(temporary) as target_connection:
+        with closing(sqlite3.connect(source_path, timeout=30)) as source_connection:
+            with closing(sqlite3.connect(temporary)) as target_connection:
                 source_connection.backup(target_connection)
         os.replace(temporary, destination_path)
     except sqlite3.Error as exc:

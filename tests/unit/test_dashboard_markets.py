@@ -58,7 +58,7 @@ database = "{root}/data/business/legacy.db"
 
 def _service(tmp_path: Path) -> DashboardService:
     path = tmp_path / "arbitrage.toml"
-    path.write_text(TOML.format(root=tmp_path), encoding="utf-8")
+    path.write_text(TOML.format(root=tmp_path.as_posix()), encoding="utf-8")
     return DashboardService(load_config(path), config_source=path)
 
 

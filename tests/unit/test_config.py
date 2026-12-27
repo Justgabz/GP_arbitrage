@@ -64,7 +64,11 @@ def test_load_config_keeps_absolute_paths(tmp_path):
     business = tmp_path / "custom" / "business.db"
     path = _write_config(
         tmp_path,
-        BASE.format(books=books, games=games, business=business),
+        BASE.format(
+            books=books.as_posix(),
+            games=games.as_posix(),
+            business=business.as_posix(),
+        ),
     )
     config = load_config(path)
     assert config.market_database("books") == books

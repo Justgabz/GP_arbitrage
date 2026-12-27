@@ -294,3 +294,124 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         "--json", action="store_true", help="Stampa un riepilogo JSON"
     )
     medimops.set_defaults(handler=_medimops)
+
+    # Nuove sorgenti strutturate (parser nativo: niente REMAINDER).
+    gb = commands.add_parser(
+        "googlebooks",
+        help="Harvest ISBN per singola edizione da Google Books (nicchie alto valore, lingua verificata)",
+    )
+    gb.add_argument("-l", "--limit", type=int, default=300, help="Massimo nuovi ISBN")
+    gb.add_argument("--max-pages", type=int, default=8, help="Pagine max per nicchia")
+    gb.add_argument("--json", action="store_true")
+    gb.set_defaults(handler=_new_harvest_cli)
+
+    mb = commands.add_parser(
+        "musicbrainz",
+        help="Harvest barcode EAN/UPC reali da MusicBrainz separati per CD e vinili",
+    )
+    mb.add_argument("-l", "--limit", type=int, default=300, help="Massimo nuovi codici")
+    mb.add_argument("--media", choices=["all", "cd", "vinyl"], default="all")
+    mb.add_argument("--max-pages", type=int, default=8, help="Pagine max per prefisso barcode")
+    mb.add_argument("--json", action="store_true")
+    mb.set_defaults(handler=_new_harvest_cli)
+
+    eb = commands.add_parser(
+        "ebay",
+        help="Harvest GTIN reali da eBay Browse API (con cache item/epid e budget getItem)",
+    )
+    eb.add_argument("-l", "--limit", type=int, default=200, help="Massimo nuovi codici")
+    eb.add_argument("--get-item-budget", type=int, default=400, help="Budget getItem per questa run")
+    eb.add_argument("--daily-cap", type=int, default=2000, help="Tetto getItem giornaliero")
+    eb.add_argument("--max-pages", type=int, default=6, help="Pagine search max per target")
+    eb.add_argument("--sort", choices=["newlyListed", "price"], default="newlyListed", help="Ordinamento annunci eBay (price = piu' economici prima)")
+    eb.add_argument("--json", action="store_true")
+    eb.set_defaults(handler=_new_harvest_cli)
+
+    mn = commands.add_parser(
+        "medimops-niche",
+        aliases=["medimops-niche-extra"],
+        help="Nicchie Medimops ad alto valore con skip degli URL gia' scaricati",
+    )
+    mn.add_argument("niches", nargs="*", help="Chiavi nicchia o mercato (default: tutte)")
+    mn.add_argument("-l", "--limit", type=int, default=200, help="Massimo nuovi codici")
+    mn.add_argument("--max-pages", type=int, default=6, help="Pagine max per nicchia")
+    mn.add_argument("--json", action="store_true")
+    mn.set_defaults(handler=_new_harvest_cli)
+
+    ns = commands.add_parser(
+        "nuove-fonti",
+        aliases=["new-sources"],
+        help="Esegue in sequenza Google Books -> MusicBrainz -> eBay e salva un file unico di nuovi codici",
+    )
+    ns.add_argument(
+        "-l", "--limit-per-source", type=int, default=200,
+        help="Massimo nuovi codici per ciascuna sorgente",
+    )
+    ns.add_argument("--json", action="store_true")
+    ns.set_defaults(handler=_new_harvest_cli)
+
+
+def _new_harvest_cli(args: argparse.Namespace) -> int:
+    from arbitrage.markets.product_harvest import (
+        run_new_sources_harvest,
+        run_product_harvest,
+    )
+
+    config = project_config(args.config)
+    cmd = str(args.harvest_command)
+    progress = lambda msg: print(msg, flush=True)  # noqa: E731
+
+    if cmd == "nuove-fonti" or cmd == "new-sources":
+        payload = run_new_sources_harvest(
+            config,
+            limit_per_source=max(0, int(args.limit_per_source)),
+            progress=progress,
+        )
+    elif cmd == "googlebooks":
+        payload = run_product_harvest(
+            config, "googlebooks", limit=max(0, int(args.limit)),
+            max_pages_per_query=max(1, int(args.max_pages)), progress=progress,
+        )
+    elif cmd == "musicbrainz":
+        payload = run_product_harvest(
+            config, "musicbrainz", limit=max(0, int(args.limit)),
+            media_filter=args.media, max_pages_per_prefix=max(1, int(args.max_pages)),
+            progress=progress,
+        )
+    elif cmd == "ebay":
+        payload = run_product_harvest(
+            config, "ebay", limit=max(0, int(args.limit)),
+            get_item_budget=max(0, int(args.get_item_budget)),
+            daily_getitem_cap=max(1, int(args.daily_cap)),
+            max_pages_per_target=max(1, int(args.max_pages)),
+            sort=args.sort, progress=progress,
+        )
+    elif cmd in {"medimops-niche", "medimops-niche-extra"}:
+        payload = run_product_harvest(
+            config, "medimops_niche", limit=max(0, int(args.limit)),
+            tokens=args.niches or None, max_pages=max(1, int(args.max_pages)),
+            progress=progress,
+        )
+    else:
+        raise ValueError(f"Harvest command non riconosciuto: {cmd}")
+
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+    else:
+        print("\n=== Riepilogo Harvesting ===")
+        if "per_source" in payload:
+            for src, data in payload["per_source"].items():
+                print(f"  {src}: nuovi={data.get('new_items', 0)}" + (f" (errore: {data['error']})" if data.get("error") else ""))
+            print(f"Totale codici nuovi unici: {payload.get('unique_new_codes')}")
+            print(f"File unico per lo scan globale: {payload.get('batch_codes_file')}")
+        else:
+            print(f"Fonte: {payload.get('source')} | nuovi: {payload.get('new_items', 0)} | duplicati: {payload.get('duplicates', 0)}")
+            if payload.get("market_counts"):
+                print(f"Distribuzione mercati: {payload['market_counts']}")
+            if payload.get("new_codes_file"):
+                print(f"File nuovi codici: {payload['new_codes_file']}")
+        print("Per cercare occasioni su tutti i prodotti Momox:")
+        target_file = payload.get("batch_codes_file") or payload.get("new_codes_file")
+        if target_file:
+            print(f"  arbitrage scan \"{target_file}\"")
+    return 0

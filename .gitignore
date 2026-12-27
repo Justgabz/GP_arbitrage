@@ -1,27 +1,59 @@
+# Virtual environments and Python caches
 .venv/
 venv/
 __pycache__/
 *.py[cod]
-.env
-.env.*
-!.env.example
-personal_experiment_1.0/estrazione_libri/vinted_item_cache.json
-personal_experiment_1.0/estrazione_libri/title_isbn_cache.json
-
-# Database, fixture live, snapshot ed export locali
-data/
-codes/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
+
+# Packaging
 build/
 dist/
 *.egg-info/
 
-# Dati personali legacy: restano nella storia Git, non vanno più aggiornati
+# Secrets: environment files are never committed (only the template)
+.env
+.env.*
+!.env.example
+
+# Local runtime data, databases, backups, caches, logs and exports
+data/
+codes/
+annunci_campione.json
+momox_results.json
+*.log
+*.tmp
+*.bak
+
+# Personal local scratch notes and scratch scripts (kept on disk, not published)
+appunti_veloci.md
+analisidee.md
+appunti_personali/
+comefareprofitto.txt
+comefaretest.txt
+da_integrare/
+
+# Legacy personal experiment caches and snapshots (historical files stay local)
+personal_experiment_1.0/estrazione_libri/vinted_item_cache.json
+personal_experiment_1.0/estrazione_libri/title_isbn_cache.json
 personal_experiment_1.0/momox_connector/momox_results.json
 personal_experiment_1.0/estrazione_libri/isbn_potenziali.csv
 personal_experiment_1.0/estrazione_libri/isbn_potenziali.txt
 personal_experiment_1.0/estrazione_libri/debug_catalog.html
 personal_experiment_1.0/estrazione_libri/checkpoint_ricerca_isbn.txt
 personal_experiment_1.0/occasioni.txt
+
+# Listing reliability filter runtime artifacts (only source code is tracked)
+temp/*
+!temp/filtro_annunci/
+temp/filtro_annunci/*
+!temp/filtro_annunci/filter.py
+!temp/filtro_annunci/regen_report_momox.py
+
+# OS files
+.DS_Store
+Thumbs.db
